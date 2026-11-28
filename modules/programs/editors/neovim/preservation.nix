@@ -1,5 +1,5 @@
 {
-  flake.aspects.editors.provides.neovim.provides.preservation.nixos =
+  flake.aspects.preservation.nixos =
     {
       lib,
       config,

@@ -2,7 +2,7 @@
   flake.aspects = { aspects, ... }: {
     desktop-cosmic = {
       includes = [
-        (aspects.desktop-common { })
+        (aspects.desktop-common._.configured { })
       ];
 
       nixos =

@@ -3,7 +3,7 @@ _: {
     "homebrew" = {
       includes = [
         aspects.programs
-        (aspects.desktop-networking {
+        (aspects.desktop-networking._.configured {
           networking = [
             "openvpn"
             "wireshark"

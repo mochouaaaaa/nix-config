@@ -21,8 +21,7 @@
             aspect = attrs.${name};
             path = prefix ++ [ name ];
             isPlatformAspect =
-              builtins.isAttrs aspect
-              && (builtins.hasAttr "nixos" aspect || builtins.hasAttr "darwin" aspect);
+              builtins.isAttrs aspect && (builtins.hasAttr "nixos" aspect || builtins.hasAttr "darwin" aspect);
             own = lib.optional isPlatformAspect {
               name = lib.concatStringsSep "-" path;
               inherit aspect;
@@ -77,7 +76,10 @@
             aspects.workstation
             aspects.desktop-api-clients
             (aspects.desktop-browsers {
-              browsers = [ "chromium" "firefox" ];
+              browsers = [
+                "chromium"
+                "firefox"
+              ];
             })
             aspects.darwin
             aspects."agents.codex"
@@ -110,22 +112,19 @@
             profile =
               hostProfiles.${host.hostName}
                 or (throw "Host '${host.username}@${host.hostName}' has no Host Profile.");
-            matchingAspects = lib.filter (
-              entry:
-              builtins.hasAttr profile.class entry.aspect
-            ) aspectEntries;
+            matchingAspects = lib.filter (entry: builtins.hasAttr profile.class entry.aspect) aspectEntries;
           in
           map (
             entry:
             lib.nameValuePair "host.${host.username}.${host.hostName}.${entry.name}" {
-              includes = [ entry.aspect ]
-                ++ lib.optional (builtins.hasAttr "homeManager" entry.aspect) (
-                  forwardHomeManager {
-                    inherit (host) username;
-                    intoClass = profile.class;
-                    inherit (entry) aspect;
-                  }
-                );
+              includes = [
+                entry.aspect
+              ]
+              ++ lib.optional (builtins.hasAttr "homeManager" entry.aspect) (forwardHomeManager {
+                inherit (host) username;
+                intoClass = profile.class;
+                inherit (entry) aspect;
+              });
               ${profile.class} = _: { };
             }
           ) matchingAspects
@@ -141,20 +140,14 @@
         roles = profile.roles ++ lib.optionals (host.hostName == "nixos") [ aspects.agenix ];
       in
       lib.nameValuePair "host.${host.username}.${host.hostName}" {
-        includes = lib.concatMap (
-          aspect:
-          [
-            aspect
-            (forwardHomeManager {
-              inherit (host) username;
-              intoClass = profile.class;
-              inherit aspect;
-            })
-          ]
-        ) roles
-        ++ lib.optionals (host.hostName == "nixos") [
-          aspects.editors._.neovim._.preservation
-        ];
+        includes = lib.concatMap (aspect: [
+          aspect
+          (forwardHomeManager {
+            inherit (host) username;
+            intoClass = profile.class;
+            inherit aspect;
+          })
+        ]) roles;
 
         ${profile.class} = _: { };
       }

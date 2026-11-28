@@ -2,7 +2,7 @@
   flake.aspects = { aspects, ... }: {
     desktop-niri = {
       includes = [
-        (aspects.desktop-common {
+        (aspects.desktop-common._.configured {
           browsers = [
             "firefox"
           ];

@@ -23,6 +23,12 @@ _: {
         aspects.cli._.yazi
         aspects.cli._.zoxide
         aspects.editors._.neovim
+        (aspects.agents._.configured {
+          codes = [
+            "codex"
+            "antigravity"
+          ];
+        })
       ];
 
       # Keep the aggregate available as a Home Manager module.

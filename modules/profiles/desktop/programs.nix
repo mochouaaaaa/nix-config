@@ -12,17 +12,17 @@
       {
         includes = [
           aspects.desktop-api-clients
-          (aspects.desktop-browsers { inherit browsers; })
+          (aspects.desktop-browsers._.configured { inherit browsers; })
           aspects.desktop-audio
-          (aspects.desktop-security { inherit security; })
-          (aspects.desktop-communication { inherit communication; })
-          (aspects.desktop-email { inherit email; })
+          (aspects.desktop-security._.configured { inherit security; })
+          (aspects.desktop-communication._.configured { inherit communication; })
+          (aspects.desktop-email._.configured { inherit email; })
           aspects.desktop-media
           aspects.desktop-notes
           aspects.desktop-remote
           aspects.desktop-office
-          (aspects.desktop-database { inherit databases; })
-          (aspects.desktop-networking { inherit networking; })
+          (aspects.desktop-database._.configured { inherit databases; })
+          (aspects.desktop-networking._.configured { inherit networking; })
         ];
 
         nixos = _: { };

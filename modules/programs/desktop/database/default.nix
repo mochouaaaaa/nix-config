@@ -1,6 +1,6 @@
 {
   flake.aspects = { aspects, ... }: {
-    desktop-database = { databases }: {
+    desktop-database.provides.configured = { databases }: {
       includes = [
         aspects.desktop-programs._.database._.clients
       ]

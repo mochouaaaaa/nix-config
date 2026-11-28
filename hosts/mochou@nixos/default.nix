@@ -14,7 +14,6 @@
 
     self.modules.nixos.services-virtualisation
     self.modules.nixos."host.${username}.${hostName}.desktop-niri"
-    self.modules.nixos."host.${username}.${hostName}.desktop-flatpak"
     self.modules.nixos.boot-loader-limine
     self.modules.nixos.hardware-hid-apple
     self.modules.nixos.hardware-kvm
@@ -27,7 +26,6 @@
     self.modules.nixos.services-brightness
     self.modules.nixos.services-uptermd
     self.modules.nixos.services-proxy
-    self.modules.nixos."host.${username}.${hostName}.services-ollama"
 
   ];
 

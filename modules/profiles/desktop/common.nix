@@ -1,6 +1,6 @@
 _: {
   flake.aspects = { aspects, ... }: {
-    desktop-common =
+    desktop-common.provides.configured =
       {
         browsers ? [
           "chromium"
