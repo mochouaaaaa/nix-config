@@ -10,14 +10,25 @@
     let
       flakeAspectsLib = inputs.flake-aspects.lib inputs.nixpkgs.lib;
 
+      # Forward the Home Manager implementation of every Aspect that also
+      # defines the target system class. The Aspect name is preserved by
+      # resolving the same Aspect from homeManager and importing it into the
+      # matching Host class under this user's Home Manager configuration.
       forwardHomeManager =
         {
           username,
           intoClass,
-          roles,
         }:
+        let
+          matchingAspects = lib.filterAttrs (
+            _name: aspect:
+            builtins.isAttrs aspect
+            && builtins.hasAttr "homeManager" aspect
+            && builtins.hasAttr intoClass aspect
+          ) aspects;
+        in
         flakeAspectsLib.forward {
-          each = roles;
+          each = lib.attrValues matchingAspects;
           fromClass = _: "homeManager";
           intoClass = _: intoClass;
           intoPath = _: [
@@ -96,14 +107,7 @@
           lib.mapAttrsToList (
             name: aspect:
             lib.nameValuePair "host.${host.username}.${host.hostName}.${name}" {
-              includes = [
-                aspect
-                (forwardHomeManager {
-                  inherit (host) username;
-                  intoClass = "nixos";
-                  roles = [ aspect ];
-                })
-              ];
+              includes = [ aspect ];
               nixos = _: { };
             }
           ) userScopedRoles
@@ -126,7 +130,6 @@
           (forwardHomeManager {
             inherit (host) username;
             intoClass = profile.class;
-            inherit roles;
           })
         ]
         ++ lib.optionals (host.hostName == "nixos") [
