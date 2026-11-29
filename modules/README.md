@@ -41,6 +41,8 @@ flake.aspects = { aspects, ... }: {
 - Aspect 生成的 `self.modules.<class>.<aspect>` 是 Host 的消费入口，不是仓库内部新模块的依赖声明方式。
 - Host Profile Aspect 使用 `host.<username>.<hostname>` 命名；用户名从 Host 元数据动态取得，并作为 Host Profile ID 的动态组成部分；它不应在公共模块中硬编码。
 - Host 目录通过 `self.modules.<class>."host.${username}.${hostName}"` 导入对应 Profile；`hostName` 与 `username` 均由 Host 注册器解析并作为 specialArgs 提供。
+- 需要 Host 专属入口的 Aspect，在定义文件中声明顶层 `hostScopedAspectPaths = [ "aspect-name" ]`。嵌套 Provider 使用点分路径，例如 `"services.provides.ollama"`；生成的 Host 模块名会去掉 `provides` 路径段并以连字符连接。
+- Host 专属入口通过显式路径注册，而不是遍历完整的 `aspects` fixpoint；后者会在定义 `flake.aspects` 时重新求值自身并造成无限递归。
 - 功能 Aspect 保持职责单一；聚合 Aspect 只组合其他能力，不应隐藏额外副作用。
 - 平台差异放在对应 class 中；跨平台 Aspect 只保留真正通用的配置。
 - Preservation、选项声明、系统基础设施等也以 Aspect 注册；它们仍然可以保持独立 ID 和按需组合。
