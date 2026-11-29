@@ -197,8 +197,6 @@
         inputs.flake-aspects.flakeModule
         inputs.home-manager.flakeModules.home-manager
 
-        # Host profile generation is a Flake-parts concern, not a system module.
-        ./flake/hosts.nix
         (inputs.import-tree ./modules)
       ];
     };
