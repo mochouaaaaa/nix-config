@@ -7,7 +7,7 @@
           inputs,
           lib,
           pkgs,
-          hostName,
+          host,
           ...
         }:
         let
@@ -31,7 +31,7 @@
               ];
               storageMode = "local";
               localStorageDir =
-                self.outPath + "/secrets/rekeyed/darwin/${pkgs.stdenv.hostPlatform.system}/${hostName}";
+                self.outPath + "/secrets/rekeyed/darwin/${pkgs.stdenv.hostPlatform.system}/${host.hostName}";
             };
           };
         };

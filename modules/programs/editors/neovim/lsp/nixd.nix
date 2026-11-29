@@ -6,12 +6,12 @@ let
     }:
     user:
     {
-      hostName,
+      host,
       ...
     }:
     let
       flakeExpr = "(builtins.getFlake (toString ./.))";
-      hostExpr = "${flakeExpr}.${configuration}.\"${user.userName}@${hostName}\"";
+      hostExpr = "${flakeExpr}.${configuration}.\"${user.userName}@${host.hostName}\"";
       optionsExpr = "${hostExpr}.options";
       nixpkgsExpr = "${hostExpr}.pkgs";
       homeManagerOptionsExpr = "${optionsExpr}.home-manager.users.type.getSubOptions []";

@@ -8,12 +8,12 @@ let
     {
       lib,
       pkgs,
-      hostName,
+      host,
       ...
     }:
     let
       flakeExpr = "(builtins.getFlake (builtins.toString ./.)).";
-      hostExpr = "${flakeExpr}${configuration}.\"${user.userName}@${hostName}\"";
+      hostExpr = "${flakeExpr}${configuration}.\"${user.userName}@${host.hostName}\"";
       optionsExpr = "${hostExpr}.options";
     in
     {

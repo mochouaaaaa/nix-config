@@ -9,7 +9,7 @@ _: {
           config,
           lib,
           pkgs,
-          hostName,
+          host,
           ...
         }:
         let
@@ -34,7 +34,7 @@ _: {
               ];
               storageMode = "local";
               localStorageDir =
-                self.outPath + "/secrets/rekeyed/nixos/${hostName}/${pkgs.stdenv.hostPlatform.system}";
+                self.outPath + "/secrets/rekeyed/nixos/${host.hostName}/${pkgs.stdenv.hostPlatform.system}";
             };
 
             secrets = {

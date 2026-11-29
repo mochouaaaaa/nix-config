@@ -7,7 +7,7 @@
       lib,
       pkgs,
       inputs,
-      hostName,
+      host,
       ...
     }:
     {
@@ -32,7 +32,7 @@
               storageMode = "local";
               localStorageDir =
                 self.outPath
-                + "/secrets/rekeyed/home/${config.home.username}/${hostName}/${pkgs.stdenv.hostPlatform.system}";
+                + "/secrets/rekeyed/home/${config.home.username}/${host.hostName}/${pkgs.stdenv.hostPlatform.system}";
             };
 
             secrets = {
