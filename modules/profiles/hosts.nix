@@ -1,5 +1,5 @@
 {
-  config,
+  hostRegistry,
   inputs,
   lib,
   ...
@@ -128,7 +128,7 @@
               ${profile.class} = _: { };
             }
           ) matchingAspects
-        ) (lib.attrValues config.hosts)
+        ) (lib.attrValues hostRegistry.hostMetadata)
       );
     in
     (lib.mapAttrs' (
