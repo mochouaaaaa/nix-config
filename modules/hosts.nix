@@ -28,8 +28,8 @@ let
     lib.concatMap (
       file:
       let
-        path = dir + "/\${file}";
-        type = entries.\${file};
+        path = dir + "/${file}";
+        type = entries.${file};
       in
       if type == "directory" then
         nixFiles path
@@ -42,23 +42,23 @@ let
   mkHost =
     name: host:
     {
-      \${host.system}.\${host.hostName} = {
+      ${host.system}.${host.hostName} = {
         inherit (host) system hostName;
-        aspect = den.aspects.hosts.\${name};
+        aspect = den.aspects.hosts.${name};
         intoAttr = [
           (if host.class == "darwin" then "darwinConfigurations" else "nixosConfigurations")
           name
         ];
         homeManagerNixpkgsInput = host.homeManagerNixpkgsInput;
 
-        users.\${host.username}.classes = [ "homeManager" ];
+        users.${host.username}.classes = [ "homeManager" ];
 
         home-manager.module =
-          inputs.\${host.homeManagerInput}.\${host.class + "Modules"}.home-manager;
+          inputs.${host.homeManagerInput}.${host.class + "Modules"}.home-manager;
 
         instantiate =
           args:
-          inputs.\${host.osInput}.lib.\${
+          inputs.${host.osInput}.lib.${
             if host.class == "darwin" then "darwinSystem" else "nixosSystem"
           } {
             inherit (args) modules;
@@ -74,7 +74,7 @@ let
         map (
           path:
           let
-            relativePath = lib.removePrefix "\${toString host.path}/" (toString path);
+            relativePath = lib.removePrefix "${toString host.path}/" (toString path);
             aspectName = lib.removeSuffix ".nix" (lib.replaceStrings [ "/" ] [ "." ] relativePath);
             imported = import path;
           in
@@ -84,7 +84,7 @@ let
               if relativePath == "versions.nix" then
                 imported
               else
-                { \${host.class} = imported; };
+                { ${host.class} = imported; };
           }
         ) (nixFiles host.path)
       );
@@ -98,7 +98,7 @@ let
         provides = aspects;
         includes = builtins.attrValues aspects;
 
-        \${host.class} = {
+        ${host.class} = {
           imports = lib.optionals (host.class == "nixos" && host.nixosWsl) [
             host.nixosWslModule
           ];
