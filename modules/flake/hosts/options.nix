@@ -1,4 +1,5 @@
 {
+  hostMetadata,
   lib,
   ...
 }:
@@ -55,41 +56,13 @@ let
       };
     };
   };
-
-  hostsDir = ../../../hosts;
-
-  hostDirectories = lib.filterAttrs (_: type: type == "directory") (builtins.readDir hostsDir);
-
-  loadHostMetadata =
-    name:
-    let
-      parts = lib.splitString "@" name;
-      validName = builtins.length parts == 2 && builtins.all (part: part != "") parts;
-      configPath = hostsDir + "/${name}/nixpkgs.json";
-
-      metadata =
-        if !validName then
-          throw "Invalid Host directory '${name}', expected <username>@<hostname>."
-        else
-          lib.importJSON configPath;
-    in
-    if !builtins.isAttrs metadata then
-      throw "${configPath} must contain a JSON object."
-    else
-      metadata
-      // {
-        username = builtins.elemAt parts 0;
-        hostName = builtins.elemAt parts 1;
-      };
-
-  hosts = lib.mapAttrs (name: _: loadHostMetadata name) hostDirectories;
 in
 {
   options.hosts = lib.mkOption {
     type = types.attrsOf hostType;
     readOnly = true;
-    description = "Host metadata loaded from hosts/*/nixpkgs.json.";
+    description = "Host metadata loaded once from hosts/*/nixpkgs.json in flake.nix.";
   };
 
-  config.hosts = hosts;
+  config.hosts = hostMetadata;
 }
