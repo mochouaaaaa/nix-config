@@ -159,15 +159,15 @@
         let
           parts = lib.splitString "@" name;
           validName = builtins.length parts == 2 && builtins.all (part: part != "");
-          configPath = hostsDir + "/\${name}/nixpkgs.json";
+          configPath = hostsDir + "/${name}/nixpkgs.json";
           metadata =
             if !validName then
-              throw "Invalid Host directory '\${name}', expected <username>@<hostname>."
+              throw "Invalid Host directory '${name}', expected <username>@<hostname>."
             else
               lib.importJSON configPath;
         in
         if !builtins.isAttrs metadata then
-          throw "\${configPath} must contain a JSON object."
+          throw "${configPath} must contain a JSON object."
         else
           metadata
           // {
