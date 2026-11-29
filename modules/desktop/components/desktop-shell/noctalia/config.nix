@@ -1,7 +1,5 @@
 {
-
   den.aspects.desktop-shell.provides.noctalia.homeManager = { lib, ... }: {
-
     systemd.user.services = {
       noctalia-shell = {
         Service = {
@@ -48,35 +46,39 @@
         };
       };
     };
-
   };
 
   den.aspects.preservation.includes = [
-    ({ user }: {
-      nixos = {
-      lib,
-      config,
-      options,
-      ...
-    }:
-    let
-      hasHM = options ? home-manager;
-    })
+    (
+      { user }:
+      {
+        nixos =
+          {
+            lib,
+            config,
+            options,
+            ...
+          }:
+          let
+            userName = user.userName;
+            hasHM = options ? home-manager;
+          in
+          {
+            profiles.preservation.users.${userName}.directories =
+              lib.optionals (
+                hasHM && config.home-manager.users.${userName}.programs.noctalia.enable
+              ) [
+                # ".cache/noctalia"
+                ".local/state/noctalia/chromium-based"
+                ".local/state/noctalia/clipboard"
+                ".local/state/noctalia/community-palettes"
+                ".local/state/noctalia/community-templates"
+                ".local/state/noctalia/notification_history_assets"
+                ".local/state/noctalia/plugin-cache"
+                ".local/state/noctalia/plugins"
+              ];
+          };
+      }
+    )
   ];
-    in
-    {
-      profiles.preservation.users.${username}.directories =
-        lib.optionals (hasHM && config.home-manager.users.${username}.programs.noctalia.enable)
-          [
-            # ".cache/noctalia"
-            ".local/state/noctalia/chromium-based"
-            ".local/state/noctalia/clipboard"
-            ".local/state/noctalia/community-palettes"
-            ".local/state/noctalia/community-templates"
-            ".local/state/noctalia/notification_history_assets"
-            ".local/state/noctalia/plugin-cache"
-            ".local/state/noctalia/plugins"
-          ];
-    };
-
 }
