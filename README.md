@@ -8,12 +8,12 @@
 
 ## 主机概览
 
-| Host | 平台 | 系统类型 | 用途 |
-| --- | --- | --- | --- |
-| `mochou@nixos` | `x86_64-linux` | NixOS | Linux 桌面 |
-| `mochou@remote` | `x86_64-linux` | NixOS | 远程安装与部署目标 |
-| `mochou@wsl` | `x86_64-linux` | NixOS-WSL | Windows Subsystem for Linux |
-| `mochou@darwin` | `x86_64-darwin` | nix-darwin | macOS |
+| Host            | 平台            | 系统类型   | 用途                        |
+| --------------- | --------------- | ---------- | --------------------------- |
+| `mochou@nixos`  | `x86_64-linux`  | NixOS      | Linux 桌面                  |
+| `mochou@remote` | `x86_64-linux`  | NixOS      | 用于远程安装与部署目标      |
+| `mochou@wsl`    | `x86_64-linux`  | NixOS-WSL  | Windows Subsystem for Linux |
+| `mochou@darwin` | `x86_64-darwin` | nix-darwin | macOS                       |
 
 Host 目录采用 `<username>@<hostname>` 命名，具体配置位于 [hosts/](./hosts/)。
 
@@ -47,18 +47,18 @@ Host 目录采用 `<username>@<hostname>` 命名，具体配置位于 [hosts/](.
 
 以下是仓库涉及的主要功能域，实际启用情况由各 Host 的模块组合决定。
 
-| 类别 | 组件 / 能力 |
-| --- | --- |
-| **系统平台** | [NixOS](https://nixos.org/)、[nix-darwin](https://github.com/nix-darwin/nix-darwin)、[Home Manager](https://github.com/nix-community/home-manager)、NixOS-WSL |
-| **桌面环境与合成器** | [Hyprland](https://hypr.land/)、[Niri](https://github.com/YaLTeR/niri)、[KDE Plasma](https://kde.org/)、[COSMIC](https://system76.com/cosmic) |
-| **桌面 Shell 与启动器** | [Noctalia](https://github.com/noctalia-dev/noctalia)、Umbriel、[Vicinae](https://github.com/vicinaehq/vicinae) |
-| **终端与输入** | [Kitty](https://github.com/kovidgoyal/kitty)、Rime |
-| **开发工具** | Go、Node.js、Python、Rust、[Visual Studio Code](https://code.visualstudio.com/)、Neovim |
-| **应用程序** | 浏览器、API 与数据库客户端、音频、通信、邮件、媒体、笔记、远程连接和办公软件 |
-| **AI Agent** | Codex、Claude Code、OpenCode、Gemini CLI 等 |
-| **密钥管理** | [agenix](https://github.com/ryantm/agenix) 与 [agenix-rekey](https://github.com/oddlama/agenix-rekey) |
-| **持久化** | [preservation](https://github.com/nix-community/preservation) |
-| **Flake 基础设施** | [flake-parts](https://github.com/hercules-ci/flake-parts)、[Den](https://github.com/denful/den)、[import-tree](https://github.com/vic/import-tree) |
+| 类别                    | 组件 / 能力                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **系统平台**            | [NixOS](https://nixos.org/)、[nix-darwin](https://github.com/nix-darwin/nix-darwin)、[Home Manager](https://github.com/nix-community/home-manager)、NixOS-WSL |
+| **桌面环境与合成器**    | [Hyprland](https://hypr.land/)、[Niri](https://github.com/YaLTeR/niri)、[KDE Plasma](https://kde.org/)、[COSMIC](https://system76.com/cosmic)                 |
+| **桌面 Shell 与启动器** | [Noctalia](https://github.com/noctalia-dev/noctalia)、Umbriel、[Vicinae](https://github.com/vicinaehq/vicinae)                                                |
+| **终端与输入**          | [Kitty](https://github.com/kovidgoyal/kitty)、Rime                                                                                                            |
+| **开发工具**            | Go、Node.js、Python、Rust、[Visual Studio Code](https://code.visualstudio.com/)、Neovim                                                                       |
+| **应用程序**            | 浏览器、API 与数据库客户端、音频、通信、邮件、媒体、笔记、远程连接和办公软件                                                                                  |
+| **AI Agent**            | Codex、Claude Code、OpenCode、Gemini CLI 等                                                                                                                   |
+| **密钥管理**            | [agenix](https://github.com/ryantm/agenix) 与 [agenix-rekey](https://github.com/oddlama/agenix-rekey)                                                         |
+| **持久化**              | [preservation](https://github.com/nix-community/preservation)                                                                                                 |
+| **Flake 基础设施**      | [flake-parts](https://github.com/hercules-ci/flake-parts)、[Den](https://github.com/denful/den)、[import-tree](https://github.com/vic/import-tree)            |
 
 ## 常用命令
 
