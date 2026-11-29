@@ -27,22 +27,22 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph Common["通用 Aspect / 横切能力"]
-    DB["desktop-base"]
-    DC["desktop-common"]
-    DU["desktop-user"]
+    DB["desktop.base"]
+    DC["desktop.base"]
+    DU["desktop.user"]
     DK["desktop.provides.keyring"]
     DN["desktop.nautilus"]
     DDA["desktop-default-apps"]
-    DFL["desktop-flatpak"]
+    DFL["desktop.flatpak"]
     PRES["preservation.nixos"]
   end
 
   subgraph Sessions["桌面会话 Aspect"]
-    HY["desktop-hyprland"]
-    NI["desktop-niri"]
-    UM["desktop-umbriel"]
-    KDE["desktop-kde"]
-    COS["desktop-cosmic"]
+    HY["desktop.sessions.hyprland"]
+    NI["desktop.sessions.niri"]
+    UM["desktop.sessions.umbriel"]
+    KDE["desktop.sessions.kde"]
+    COS["desktop.sessions.cosmic"]
   end
 
   subgraph Components["可复用组件"]
@@ -82,7 +82,7 @@ flowchart TD
   PRES -. "条件保留规则" .-> VC
 ```
 
-注意：图中的 `desktop-base`、`desktop-common`、`desktop-user` 是多个文件共同向同一 Aspect 写入配置，不代表它们通过 `includes` 自动继承到每个会话。它们是否生效取决于 Host/用户最终选择的 Aspect 集合及 Den 的组合配置。
+注意：图中的 `desktop.base`、`desktop.base`、`desktop.user` 是多个文件共同向同一 Aspect 写入配置，不代表它们通过 `includes` 自动继承到每个会话。它们是否生效取决于 Host/用户最终选择的 Aspect 集合及 Den 的组合配置。
 
 ## 3. 文件到 Aspect 的映射
 
@@ -90,19 +90,19 @@ flowchart TD
 
 | 文件 | 声明/修改的 Aspect | 作用 |
 |---|---|---|
-| `common/base.nix` | `desktop-base.nixos` | geoclue、UWSM、portal 基础设施 |
-| `common/graphics.nix` | `desktop-base.nixos` | Ozone/图形支持 |
-| `common/home-manager.nix` | `desktop-base.nixos` | HM 用户包路径链接 |
-| `common/misc.nix` | `desktop-base.nixos` | 打印、uinput |
-| `common/power.nix` | `desktop-base.nixos` | sysprof、power-profiles-daemon、upower |
-| `common/uwsm.nix` | `desktop-base.nixos` | UWSM |
-| `common/xserver.nix` | `desktop-base.nixos` | X server 基础设置 |
-| `common/accounts-daemon.nix` | `desktop-common.nixos` | accounts-daemon |
-| `common/appearance.nix` | `desktop-user.homeManager` | Xresources DPI、XDG 偏好、GTK |
-| `common/cursor.nix` | `desktop-user.homeManager` | Home Manager 光标主题 |
-| `common/xdg.nix` | `desktop-user.homeManager` | XDG user dirs、MIME、portal |
-| `common/user.nix` | `desktop-user.homeManager` | 用户头像 |
-| `common/mpris.nix` | `desktop-user.homeManager` | MPRIS proxy |
+| `common/base.nix` | `desktop.base.nixos` | geoclue、UWSM、portal 基础设施 |
+| `common/graphics.nix` | `desktop.base.nixos` | Ozone/图形支持 |
+| `common/home-manager.nix` | `desktop.base.nixos` | HM 用户包路径链接 |
+| `common/misc.nix` | `desktop.base.nixos` | 打印、uinput |
+| `common/power.nix` | `desktop.base.nixos` | sysprof、power-profiles-daemon、upower |
+| `common/uwsm.nix` | `desktop.base.nixos` | UWSM |
+| `common/xserver.nix` | `desktop.base.nixos` | X server 基础设置 |
+| `common/accounts-daemon.nix` | `desktop.base.nixos` | accounts-daemon |
+| `common/appearance.nix` | `desktop.user.homeManager` | Xresources DPI、XDG 偏好、GTK |
+| `common/cursor.nix` | `desktop.user.homeManager` | Home Manager 光标主题 |
+| `common/xdg.nix` | `desktop.user.homeManager` | XDG user dirs、MIME、portal |
+| `common/user.nix` | `desktop.user.homeManager` | 用户头像 |
+| `common/mpris.nix` | `desktop.user.homeManager` | MPRIS proxy |
 | `common/default-apps.nix` | `desktop-default-apps.homeManager` | MIME 默认应用 |
 | `common/keyring.nix` | `desktop.provides.keyring`、会话 includes、preservation | GNOME Keyring |
 | `common/nautilus.nix` | `desktop.nautilus.nixos`、会话 includes | Nautilus 与文件预览相关服务 |
@@ -118,9 +118,9 @@ flowchart TD
 - `hook.nix`：启动、锁屏/解锁、主题变化钩子
 
 桌面环境差异由独立文件叠加：
-- `desktop/hyprland.nix` → `desktop-hyprland.homeManager`
-- `desktop/niri.nix` → `desktop-niri.homeManager`
-- `desktop/umbriel.nix` → `desktop-umbriel.homeManager`
+- `desktop/hyprland.nix` → `desktop.sessions.hyprland.homeManager`
+- `desktop/niri.nix` → `desktop.sessions.niri.homeManager`
+- `desktop/umbriel.nix` → `desktop.sessions.umbriel.homeManager`
 
 这三份是对会话 Aspect 的补充配置，不是 Noctalia provider 的反向依赖。
 
@@ -174,11 +174,11 @@ flowchart LR
     NAU["desktop.nautilus"]
   end
   subgraph Consumer["会话消费者"]
-    H["desktop-hyprland"]
-    N["desktop-niri"]
-    U["desktop-umbriel"]
-    K["desktop-kde"]
-    C["desktop-cosmic"]
+    H["desktop.sessions.hyprland"]
+    N["desktop.sessions.niri"]
+    U["desktop.sessions.umbriel"]
+    K["desktop.sessions.kde"]
+    C["desktop.sessions.cosmic"]
   end
   NOCT --> H
   NOCT --> N
@@ -196,3 +196,16 @@ flowchart LR
 ```
 
 > 虚线的 Vicinae 会话关联表示仓库中存在会话专属配置文件；是否装载公共 Vicinae provider 仍由 Host 的 `launchers` 选择决定，不能仅凭文件存在断言它已启用。
+
+
+## Profiles 与 Host 组合
+
+Profiles 已拆分为独立场景角色，具体定义见 [Profiles README](../profiles/README.md)。
+
+- `profiles.desktop.base`：桌面基础能力，不隐式安装整套桌面应用。
+- `profiles.desktop.apps.*`：按浏览器、通信、办公、笔记、媒体、音频、游戏、远程、邮件、API 客户端、数据库和 Flatpak 分类的可选应用角色。
+- `profiles.desktop.sessions.*`：只负责对应桌面会话及会话专属组件，不再隐式包含 workstation。
+- `profiles.workstation.*`：CLI、编辑器、终端、开发语言和远程工作工具等工作站角色。
+- Host 显式组合桌面基础、桌面会话、应用类别和工作站角色。
+
+`_.` 仍是角色聚合器访问私有功能的命名空间；它不是面向 Host 的公共功能入口。

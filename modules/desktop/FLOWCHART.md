@@ -19,13 +19,13 @@ flowchart TD
   end
 
   subgraph BASE["公共桌面基础"]
-    BASE_ASPECT["desktop-base"]
-    COMMON_ASPECT["desktop-common"]
-    USER_ASPECT["desktop-user"]
+    BASE_ASPECT["desktop.base"]
+    COMMON_ASPECT["desktop.base"]
+    USER_ASPECT["desktop.user"]
     APPS_ASPECT["desktop-default-apps"]
     KEYRING["desktop.provides.keyring"]
     NAUTILUS["desktop.nautilus"]
-    FLATPAK["desktop-flatpak"]
+    FLATPAK["desktop.flatpak"]
   end
 
   subgraph PROVIDERS["可复用组件 Provider"]
@@ -34,11 +34,11 @@ flowchart TD
   end
 
   subgraph SESSIONS["桌面会话"]
-    HYPR["desktop-hyprland"]
-    NIRI["desktop-niri"]
-    UMBRIEL["desktop-umbriel"]
-    KDE["desktop-kde"]
-    COSMIC["desktop-cosmic"]
+    HYPR["desktop.sessions.hyprland"]
+    NIRI["desktop.sessions.niri"]
+    UMBRIEL["desktop.sessions.umbriel"]
+    KDE["desktop.sessions.kde"]
+    COSMIC["desktop.sessions.cosmic"]
   end
 
   subgraph DM["显示管理器"]
@@ -101,9 +101,9 @@ flowchart LR
   end
 
   subgraph ASPECTS["目标 Aspect"]
-    DB["desktop-base.nixos"]
-    DC["desktop-common.nixos"]
-    DU["desktop-user.homeManager"]
+    DB["desktop.base.nixos"]
+    DC["desktop.base.nixos"]
+    DU["desktop.user.homeManager"]
     DDA["desktop-default-apps.homeManager"]
     DKR["desktop.provides.keyring"]
     DNA["desktop.nautilus.nixos"]
@@ -139,11 +139,11 @@ flowchart TB
   end
 
   subgraph SESSION["Session Aspect"]
-    HYPR["desktop-hyprland"]
-    NIRI["desktop-niri"]
-    UMBRIEL["desktop-umbriel"]
-    KDE["desktop-kde"]
-    COSMIC["desktop-cosmic"]
+    HYPR["desktop.sessions.hyprland"]
+    NIRI["desktop.sessions.niri"]
+    UMBRIEL["desktop.sessions.umbriel"]
+    KDE["desktop.sessions.kde"]
+    COSMIC["desktop.sessions.cosmic"]
   end
 
   HYPR -->|"includes"| NOCT
@@ -167,16 +167,16 @@ flowchart LR
   subgraph HYPRLAND["Hyprland"]
     HN["sessions/hyprland/nixos.nix"]
     HH["sessions/hyprland/home-manager.nix"]
-    HN --> H["desktop-hyprland.nixos"]
-    HH --> HHM["desktop-hyprland.homeManager"]
+    HN --> H["desktop.sessions.hyprland.nixos"]
+    HH --> HHM["desktop.sessions.hyprland.homeManager"]
   end
 
   subgraph NIRI["Niri"]
     NN["sessions/niri/nixos.nix"]
     NH["sessions/niri/home-manager.nix"]
     NC["sessions/niri/config/*.nix"]
-    NN --> N["desktop-niri.nixos"]
-    NH --> NHM["desktop-niri.homeManager"]
+    NN --> N["desktop.sessions.niri.nixos"]
+    NH --> NHM["desktop.sessions.niri.homeManager"]
     NC -. "配置贡献" .-> NHM
   end
 
@@ -184,8 +184,8 @@ flowchart LR
     UN["sessions/umbriel/nixos.nix"]
     UH["sessions/umbriel/home-manager.nix"]
     UC["sessions/umbriel/config/*.nix"]
-    UN --> U["desktop-umbriel.nixos"]
-    UH --> UHM["desktop-umbriel.homeManager"]
+    UN --> U["desktop.sessions.umbriel.nixos"]
+    UH --> UHM["desktop.sessions.umbriel.homeManager"]
     UC -. "配置贡献" .-> UHM
   end
 
@@ -193,8 +193,8 @@ flowchart LR
     KN["sessions/kde/nixos.nix"]
     KH["sessions/kde/home-manager.nix"]
     KF["sessions/kde/fonts.nix"]
-    KN --> K["desktop-kde.nixos"]
-    KH --> KHM["desktop-kde.homeManager"]
+    KN --> K["desktop.sessions.kde.nixos"]
+    KH --> KHM["desktop.sessions.kde.homeManager"]
     KF -. "配置贡献" .-> KHM
   end
 
@@ -202,8 +202,8 @@ flowchart LR
     CN["sessions/cosmic/nixos.nix"]
     CH["sessions/cosmic/home-manager.nix"]
     CC["sessions/cosmic/config/*.nix"]
-    CN --> C["desktop-cosmic.nixos"]
-    CH --> CHM["desktop-cosmic.homeManager"]
+    CN --> C["desktop.sessions.cosmic.nixos"]
+    CH --> CHM["desktop.sessions.cosmic.homeManager"]
     CC -. "配置贡献" .-> CHM
   end
 ```
@@ -235,9 +235,9 @@ flowchart TD
     HY["vicinae/desktop/hyprland.nix"]
     NI["vicinae/desktop/niri.nix"]
     UM["vicinae/desktop/umbriel.nix"]
-    H["desktop-hyprland.homeManager"]
-    N["desktop-niri.homeManager"]
-    U["desktop-umbriel.homeManager"]
+    H["desktop.sessions.hyprland.homeManager"]
+    N["desktop.sessions.niri.homeManager"]
+    U["desktop.sessions.umbriel.homeManager"]
     HY -. "会话快捷键/规则" .-> H
     NI -. "会话快捷键/规则" .-> N
     UM -. "会话快捷键/规则" .-> U
@@ -286,3 +286,16 @@ flowchart LR
 3. `includes` 才表示明确的 Aspect 组合。动态选择（例如 `dm`、`launchers`）单独标识，不能理解成所有候选项都会启用。
 4. `preservation.nixos` 是横切配置贡献，不应画成桌面会话之间的依赖。
 5. 对 `config.programs.*` 等选项的读取属于配置数据依赖，不属于模块 `imports` 或 Aspect `includes`。
+
+
+## Profiles 与 Host 组合
+
+Profiles 已拆分为独立场景角色，具体定义见 [Profiles README](../profiles/README.md)。
+
+- `profiles.desktop.base`：桌面基础能力，不隐式安装整套桌面应用。
+- `profiles.desktop.apps.*`：按浏览器、通信、办公、笔记、媒体、音频、游戏、远程、邮件、API 客户端、数据库和 Flatpak 分类的可选应用角色。
+- `profiles.desktop.sessions.*`：只负责对应桌面会话及会话专属组件，不再隐式包含 workstation。
+- `profiles.workstation.*`：CLI、编辑器、终端、开发语言和远程工作工具等工作站角色。
+- Host 显式组合桌面基础、桌面会话、应用类别和工作站角色。
+
+`_.` 仍是角色聚合器访问私有功能的命名空间；它不是面向 Host 的公共功能入口。
