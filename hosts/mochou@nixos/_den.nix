@@ -21,19 +21,21 @@
     (security { disabled = [ ]; })
   ];
 
-  nixos = { hostName, system, ... }: {
+  nixos = { host, ... }: {
     profiles.hardware.kvm = {
       enable = true;
       cpuVendor = "amd";
       ignoreMsrs = true;
     };
+
     zramSwap = {
       enable = true;
       algorithm = "zstd";
       priority = 50;
       memoryPercent = 40;
     };
-    networking.hostName = hostName;
-    nixpkgs.hostPlatform = system;
+
+    networking.hostName = host.hostName;
+    nixpkgs.hostPlatform = host.system;
   };
 }

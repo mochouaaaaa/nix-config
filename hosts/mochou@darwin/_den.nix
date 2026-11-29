@@ -12,7 +12,7 @@
     den.aspects.programs.editors.vscode
   ];
 
-  darwin = { hostName, ... }: {
-    networking.hostName = hostName;
+  darwin = { host, ... }: {
+    networking.hostName = host.hostName;
   };
 }

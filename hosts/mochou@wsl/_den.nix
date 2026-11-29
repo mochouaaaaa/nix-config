@@ -8,20 +8,21 @@
     core
     profiles.cli.full
     programs.editors.vscode
+
+    ({ user }: {
+      nixos.wsl.defaultUser = user.userName;
+    })
   ];
 
-  nixos =
-    { username, system, hostName, ... }:
-    {
-      networking.hostName = hostName;
-      nixpkgs.hostPlatform = system;
-      wsl.enable = true;
-      wsl.defaultUser = username;
-      wsl.useWindowsDriver = true;
-      wsl.startMenuLaunchers = true;
-      wsl.usbip.enable = true;
-      wsl.ssh-agent.enable = true;
-      networking.resolvconf.enable = false;
-      programs.nix-ld.enable = true;
-    };
+  nixos = { host, ... }: {
+    networking.hostName = host.hostName;
+    nixpkgs.hostPlatform = host.system;
+    wsl.enable = true;
+    wsl.useWindowsDriver = true;
+    wsl.startMenuLaunchers = true;
+    wsl.usbip.enable = true;
+    wsl.ssh-agent.enable = true;
+    networking.resolvconf.enable = false;
+    programs.nix-ld.enable = true;
+  };
 }

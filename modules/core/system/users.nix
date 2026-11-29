@@ -1,86 +1,85 @@
-{
-
-  den.aspects.core = {
-
-    homeManager =
+_: {
+  den.aspects.core.includes = [
+    (
+      { user }:
+      let
+        username = user.userName;
+      in
       {
-        pkgs,
-        config,
-        username,
-        ...
-      }:
-      {
-        home =
+        homeManager =
+          { pkgs, ... }:
           let
             rootName = if pkgs.stdenv.isDarwin then "Users" else "home";
           in
           {
-            inherit username;
-            homeDirectory = "/${rootName}/${config.home.username}";
+            home = {
+              inherit username;
+              homeDirectory = "/\${rootName}/\${username}";
+            };
           };
-      };
 
-    darwin = { username, ... }: {
-      users.users.${username}.home = "/Users/${username}";
-    };
-
-    nixos =
-      {
-        lib,
-        pkgs,
-        config,
-        myvars,
-        username,
-        ...
-      }:
-      {
-        users = {
-          mutableUsers = false;
-          defaultUserShell = pkgs.zsh;
-          groups = {
-            "${username}" = { };
-            keys = { };
-            adbusers = { };
-            dialout = { };
-            plugdev = { };
-          };
+        darwin = {
+          users.users.\${username}.home = "/Users/\${username}";
         };
 
-        services.userborn.passwordFilesLocation = "/var/lib/nixos";
+        nixos =
+          {
+            lib,
+            pkgs,
+            config,
+            myvars,
+            ...
+          }:
+          {
+            users = {
+              mutableUsers = false;
+              defaultUserShell = pkgs.zsh;
+              groups = {
+                "\${username}" = { };
+                keys = { };
+                adbusers = { };
+                dialout = { };
+                plugdev = { };
+              };
+            };
 
-        users.users."${username}" = {
-          home = "/home/${username}";
+            services.userborn.passwordFilesLocation = "/var/lib/nixos";
 
-          inherit (myvars) initialHashedPassword;
-          isNormalUser = true;
-          extraGroups = [
-            username
-            "users"
-            "networkmanager"
-            "wheel"
-            "adbusers"
-            "plugdev"
-          ];
-        };
+            users.users."\${username}" = {
+              home = "/home/\${username}";
+              inherit (myvars) initialHashedPassword;
+              isNormalUser = true;
+              extraGroups = [
+                username
+                "users"
+                "networkmanager"
+                "wheel"
+                "adbusers"
+                "plugdev"
+              ];
+            };
 
-        users.users.root = {
-          inherit (myvars) initialHashedPassword;
-          openssh.authorizedKeys.keys = config.users.users."${username}".openssh.authorizedKeys.keys;
-        };
+            users.users.root = {
+              inherit (myvars) initialHashedPassword;
+              openssh.authorizedKeys.keys = config.users.users."\${username}".openssh.authorizedKeys.keys;
+            };
 
-        environment.etc =
-          let
-            autosubs = lib.pipe config.users.users [
-              lib.attrValues
-              (lib.filter (u: u.uid != null && u.isNormalUser))
-              (lib.concatMapStrings (u: "${toString u.uid}:${toString (100000 + u.uid * 65536)}:65536\\n"))
-            ];
-          in
-          lib.optionalAttrs config.services.userborn.enable {
-            subuid.text = autosubs;
-            subgid.text = autosubs;
+            environment.etc =
+              let
+                autosubs = lib.pipe config.users.users [
+                  lib.attrValues
+                  (lib.filter (u: u.uid != null && u.isNormalUser))
+                  (lib.concatMapStrings (
+                    u: "\${toString u.uid}:\${toString (100000 + u.uid * 65536)}:65536\\\\n"
+                  ))
+                ];
+              in
+              lib.optionalAttrs config.services.userborn.enable {
+                subuid.text = autosubs;
+                subgid.text = autosubs;
+              };
           };
-      };
-
-  };
+      }
+    )
+  ];
 }

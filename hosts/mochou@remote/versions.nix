@@ -1,5 +1,9 @@
-{ username, ... }:
 {
-  system.stateVersion = "26.05";
-  home-manager.users.${username}.home.stateVersion = "26.05";
+  nixos.system.stateVersion = "26.05";
+
+  includes = [
+    ({ user }: {
+      homeManager.home.stateVersion = "26.05";
+    })
+  ];
 }
