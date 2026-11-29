@@ -1,4 +1,6 @@
 {
+  hostScopedAspectPaths = [ "desktop-niri" ];
+
   flake.aspects = { aspects, ... }: {
     desktop-niri = {
       includes = [
