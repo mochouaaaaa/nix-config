@@ -1,4 +1,5 @@
 {
+  nixos = {
   lib,
   options,
   config,
@@ -25,4 +26,5 @@
       config.age.secrets.home_wifi_pwd.path
     ];
   };
+};
 }

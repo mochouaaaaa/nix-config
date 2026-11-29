@@ -1,4 +1,5 @@
-{ lib, ... }: {
+{
+  nixos = { lib, ... }: {
 
   networking = {
     # desktop need its cli for status bar
@@ -62,4 +63,5 @@
 
   };
 
+};
 }

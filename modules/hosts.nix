@@ -85,10 +85,7 @@ let
           {
             name = aspectName;
             value =
-              if relativePath == "versions.nix" then
-                imported
-              else
-                { ${host.class} = imported; };
+              imported;
           }
         ) (nixFiles host.path)
       );

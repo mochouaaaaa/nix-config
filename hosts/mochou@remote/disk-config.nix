@@ -1,4 +1,5 @@
-{ lib, inputs, ... }:
+{
+  nixos = { lib, inputs, ... }:
 let
   installDiskDevice = builtins.getEnv "INSTALL_DISK_DEVICE";
 in
@@ -83,4 +84,5 @@ in
       };
     };
   };
+};
 }

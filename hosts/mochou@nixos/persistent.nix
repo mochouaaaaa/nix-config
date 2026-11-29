@@ -1,4 +1,5 @@
-{ lib, ... }: {
+{
+  nixos = { lib, ... }: {
   fileSystems = {
     "/" = {
       device = lib.mkForce "tmpfs";
@@ -47,4 +48,5 @@
 
   powerManagement.cpuFreqGovernor = lib.mkDefault "powersave";
 
+};
 }
