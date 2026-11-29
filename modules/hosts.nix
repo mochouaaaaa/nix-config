@@ -79,7 +79,7 @@ let
           path:
           let
             relativePath = lib.removePrefix "${toString host.path}/" (toString path);
-            aspectName = lib.removeSuffix ".nix" (lib.replaceStrings [ "/" ] [ "." ] relativePath);
+            aspectName = lib.removeSuffix ".nix" (lib.replaceStrings [ "/" ] [ "-" ] relativePath);
             imported = import path;
           in
           {
