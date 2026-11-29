@@ -151,6 +151,6 @@
 
         ${profile.class} = _: { };
       }
-    ) config.hosts)
+    ) hostRegistry.hostMetadata)
     // hostScopedAspects;
 }
