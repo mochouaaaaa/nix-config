@@ -9,6 +9,8 @@
 - **Host Profile**集中声明每种 Host 角色选择的 Home Manager 角色，并将这些角色转发到 Host 元数据中的用户。
 - Host Profile Aspect ID 使用 `host.<username>.<hostname>`；用户名只从 Host 元数据取得，并动态组成唯一的 Host Profile ID；公共模块中不得硬编码具体用户名。
 - Host 目录通过 `self.modules.<class>."host.${username}.${hostName}"` 引入对应 Profile；`hostName` 与 `username` 均由 Host 注册器解析并作为 specialArgs 提供。
+- 需要 Host 专属模块入口的功能 Aspect，通过 `hostScopedAspectPaths` 显式登记；Host Profile 根据 Host 的 class 生成对应包装 Aspect，并用 `forward` 将该 Aspect 的 Home Manager class 转发到目标用户。
+- Host 专属 Aspect 登记与 `flake.aspects` 注册表分离，避免为了动态发现模块而遍历递归的 `aspects` fixpoint。
 - **Compatibility profile**为旧模块 ID 提供兼容入口，也放在本目录。
 - **Policy profile**表达可选系统策略，例如 FHS 兼容环境与性能调优（如 zram）。
 - 组合规则可以定义原有 Aspect ID；移动文件不改变 Aspect ID，因此消费者引用保持不变。
