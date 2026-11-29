@@ -148,7 +148,50 @@
 
   outputs =
     inputs:
-    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+    let
+      lib = inputs.nixpkgs.lib;
+      hostsDir = ./hosts;
+      hostDirectories = lib.filterAttrs (_: type: type == "directory") (builtins.readDir hostsDir);
+
+      # Parse Host metadata once, then share it with every flake-parts module.
+      hostMetadata = lib.mapAttrs (
+        name: _:
+        let
+          parts = lib.splitString "@" name;
+          validName = builtins.length parts == 2 && builtins.all (part: part != "");
+          configPath = hostsDir + "/\${name}/nixpkgs.json";
+          metadata =
+            if !validName then
+              throw "Invalid Host directory '\${name}', expected <username>@<hostname>."
+            else
+              lib.importJSON configPath;
+        in
+        if !builtins.isAttrs metadata then
+          throw "\${configPath} must contain a JSON object."
+        else
+          metadata
+          // {
+            username = builtins.elemAt parts 0;
+            hostName = builtins.elemAt parts 1;
+            "system-input" = metadata."system-input" or "nixpkgs";
+            "home-manager-nixpkgs" = metadata."home-manager-nixpkgs" or null;
+            "nixos-wsl-input" = metadata."nixos-wsl-input" or "nixos-wsl";
+            nixosWsl = metadata.nixosWsl or false;
+          }
+      ) hostDirectories;
+
+      hostRegistry = import ./lib/host-registry.nix {
+        inherit inputs lib;
+        hosts = hostMetadata;
+        hostsDir = hostsDir;
+      };
+    in
+    inputs.flake-parts.lib.mkFlake {
+      inherit inputs;
+      specialArgs = {
+        inherit hostMetadata hostRegistry;
+      };
+    } {
       imports = [
         inputs.flake-parts.flakeModules.modules
         inputs.flake-aspects.flakeModule
