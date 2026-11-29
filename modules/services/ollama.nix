@@ -15,20 +15,22 @@
       nixos = _: { };
     };
 
-    preservation.nixos =
-      {
+    preservation.includes = [
+      ({ user }: {
+        nixos = {
         lib,
         config,
-        username,
         ...
       }:
       {
-        profiles.preservation.users.${username}.directories =
-          lib.optionals config.home-manager.users.${username}.services.ollama.enable
+        profiles.preservation.users.${user.userName}.directories =
+          lib.optionals config.home-manager.users.${user.userName}.services.ollama.enable
             [
               ".ollama"
             ];
       };
+      })
+    ];
 
     "darwin".homeManager = { lib, ... }: {
       services.ollama.enable = lib.mkForce false;

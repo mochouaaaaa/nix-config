@@ -26,19 +26,21 @@
     };
 
     # GCR's D-Bus services are only needed on NixOS hosts that enable GPG.
-    "services.base".nixos =
-      {
+    "services.base".includes = [
+      ({ user }: {
+        nixos = {
         lib,
         pkgs,
         config,
-        username,
         ...
       }:
       {
-        services.dbus.packages = lib.optionals config.home-manager.users.${username}.programs.gpg.enable [
+        services.dbus.packages = lib.optionals config.home-manager.users.${user.userName}.programs.gpg.enable [
           pkgs.gcr_3
         ];
       };
+      })
+    ];
 
     # Linux hosts compose the reusable GPG Home Manager provider.
     linux.includes = [ den.aspects.security._.gpg ];

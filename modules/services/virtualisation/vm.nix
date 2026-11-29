@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    virtualisation.provides.vm = {
+    virtualisation.provides.vm = { user, ... }: {
       includes = [
       ];
 
@@ -9,7 +9,6 @@
           inputs,
           lib,
           pkgs,
-          username,
           ...
         }:
         let
@@ -19,7 +18,7 @@
 
             # The VM is built on the host, so force the guest Home Manager user
             # to use the flake-pinned dotfiles input instead of host-local paths.
-            home-manager.users.${username}.profiles.dotfiles = lib.mkForce inputs.dotfiles;
+            home-manager.users.${user.userName}.profiles.dotfiles = lib.mkForce inputs.dotfiles;
             home-manager.useUserPackages = lib.mkForce true;
 
             programs.hyprland.enable = lib.mkForce false;
@@ -76,8 +75,8 @@
             wantedBy = [ "sockets.target" ];
             socketConfig = {
               ListenStream = "/run/agenix-virtiofsd.sock";
-              SocketUser = username;
-              SocketGroup = username;
+              SocketUser = user.userName;
+              SocketGroup = user.userName;
               SocketMode = "0600";
               RemoveOnStop = true;
             };

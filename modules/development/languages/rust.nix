@@ -21,16 +21,18 @@
 
   };
 
-  den.aspects.preservation.nixos =
-    {
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos = {
       lib,
       pkgs,
       config,
-      username,
       ...
     }:
     let
-      homePackages = config.home-manager.users.${username}.home.packages;
+      homePackages = config.home-manager.users.${user.userName}.home.packages;
+    })
+  ];
     in
     {
       profiles.preservation.users.${username}.directories =

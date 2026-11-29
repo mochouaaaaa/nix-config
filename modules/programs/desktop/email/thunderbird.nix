@@ -1,6 +1,6 @@
 { den, ... }: {
   den.aspects = {
-    email.provides.thunderbird = {
+    email.provides.thunderbird = { user, ... }: {
       includes = [
         den.aspects."programs.email"
       ];
@@ -9,7 +9,6 @@
         {
           pkgs,
           config,
-          username,
           ...
         }:
         let
@@ -21,22 +20,22 @@
           };
         in
         {
-          home.file.".thunderbird/${username}/chrome/thunderbird-gnome-theme".source =
+          home.file.".thunderbird/${user.userName}/chrome/thunderbird-gnome-theme".source =
             thunderbird-gnome-theme;
 
           xdg.mimeApps.defaultApplicationPackages = [ config.programs.thunderbird.package ];
         };
     };
 
-    "programs.email".homeManager =
-      {
+    "programs.email".includes = [
+      ({ user }: {
+        homeManager = {
         lib,
-        username,
         ...
       }:
       let
         emailAccounts = {
-          ${username} = {
+          ${user.userName} = {
             address = "mm.mochou@gmail.com";
             userName = "mm.mochou@gmail.com";
             realName = "mochou";
@@ -58,6 +57,8 @@
             };
           };
         };
+      })
+    ];
       in
       {
         accounts.email.accounts = lib.mapAttrs (_: account: account) emailAccounts;
@@ -125,19 +126,21 @@
         };
       };
 
-    preservation.nixos =
-      {
+    preservation.includes = [
+      ({ user }: {
+        nixos = {
         lib,
         config,
-        username,
         ...
       }:
       {
-        profiles.preservation.users.${username}.directories =
-          lib.optionals config.home-manager.users.${username}.programs.thunderbird.enable
+        profiles.preservation.users.${user.userName}.directories =
+          lib.optionals config.home-manager.users.${user.userName}.programs.thunderbird.enable
             [
               ".thunderbird/"
             ];
       };
+      })
+    ];
   };
 }

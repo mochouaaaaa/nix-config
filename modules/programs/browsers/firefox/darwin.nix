@@ -1,12 +1,12 @@
 {
-  den.aspects.darwin.homeManager =
-    {
+  den.aspects.darwin.includes = [
+    ({ user }: {
+      homeManager = {
       pkgs,
-      username,
       ...
     }:
     {
-      home.file."Library/Application Support/Firefox/Profiles/${username}/chrome".source =
+      home.file."Library/Application Support/Firefox/Profiles/${user.userName}/chrome".source =
         let
           themes = pkgs.stdenv.mkDerivation {
             name = "firefox-themes";
@@ -26,7 +26,7 @@
 
       programs.firefox = {
         package = pkgs.firefox-bin;
-        profiles."${username}" = {
+        profiles."${user.userName}" = {
           isDefault = true;
           settings = {
             "browser.uidensity" = 0;
@@ -34,4 +34,6 @@
         };
       };
     };
+    })
+  ];
 }

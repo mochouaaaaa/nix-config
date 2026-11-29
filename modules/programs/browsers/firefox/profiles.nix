@@ -1,14 +1,16 @@
 {
-  den.aspects.browsers.provides.firefox.homeManager =
-    {
+  den.aspects.browsers.provides.firefox.includes = [
+    ({ user }: {
+      homeManager = {
       lib,
       pkgs,
       config,
-      username,
       ...
     }:
     let
       inherit (lib) genAttrs;
+    })
+  ];
 
       nixSearchEngine = name: template: alias: {
         ${name} = {

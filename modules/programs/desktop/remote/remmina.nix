@@ -9,16 +9,16 @@
     };
   };
 
-  den.aspects.preservation.nixos =
-    {
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos = {
       lib,
       config,
-      username,
       ...
     }:
     {
-      profiles.preservation.users.${username}.directories =
-        lib.optionals config.home-manager.users.${username}.services.remmina.enable
+      profiles.preservation.users.${user.userName}.directories =
+        lib.optionals config.home-manager.users.${user.userName}.services.remmina.enable
           [
             # ======================================
             # Remote
@@ -27,5 +27,7 @@
             ".local/share/remmina"
           ];
     };
+    })
+  ];
 
 }

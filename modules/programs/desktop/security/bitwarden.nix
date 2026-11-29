@@ -1,8 +1,8 @@
 {
-  den.aspects.security.provides.bitwarden.homeManager =
-    {
+  den.aspects.security.provides.bitwarden.includes = [
+    ({ user }: {
+      homeManager = {
       pkgs,
-      username,
       ...
     }:
     {
@@ -21,7 +21,7 @@
         ];
       };
 
-      programs.firefox.profiles."${username}" = {
+      programs.firefox.profiles."${user.userName}" = {
         extensions = {
           force = true;
           packages = [
@@ -51,17 +51,21 @@
       };
 
     };
+    })
+  ];
 
-  den.aspects.preservation.nixos =
-    {
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos = {
       lib,
       pkgs,
       config,
-      username,
       ...
     }:
     let
-      homePackages = config.home-manager.users.${username}.home.packages or [ ];
+      homePackages = config.home-manager.users.${user.userName}.home.packages or [ ];
+    })
+  ];
     in
     {
       profiles.preservation.users.${username}.directories =

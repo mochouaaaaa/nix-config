@@ -1,9 +1,9 @@
 {
   den.aspects = {
-    services.provides.samba.nixos =
-      {
+    services.provides.samba.includes = [
+      ({ user }: {
+        nixos = {
         pkgs,
-        username,
         ...
       }:
       {
@@ -19,14 +19,14 @@
               security = "user";
             };
             Share = {
-              path = "/home/${username}/Share";
+              path = "/home/${user.userName}/Share";
               browseable = "yes";
               "read only" = "no";
               "guest ok" = "no";
               "create mask" = "0644";
               "directory mask" = "0755";
-              "force user" = username;
-              "force group" = username;
+              "force user" = user.userName;
+              "force group" = user.userName;
             };
           };
         };
@@ -37,18 +37,22 @@
         };
 
       };
+      })
+    ];
 
-    preservation.nixos =
-      {
+    preservation.includes = [
+      ({ user }: {
+        nixos = {
         lib,
         config,
-        username,
         ...
       }:
       {
-        profiles.preservation.users.${username}.directories = lib.optionals config.services.samba.enable [
+        profiles.preservation.users.${user.userName}.directories = lib.optionals config.services.samba.enable [
           "Share/"
         ];
       };
+      })
+    ];
   };
 }

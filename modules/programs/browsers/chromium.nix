@@ -50,16 +50,16 @@ _: {
       };
     };
 
-    preservation.nixos =
-      {
+    preservation.includes = [
+      ({ user }: {
+        nixos = {
         lib,
         config,
-        username,
         ...
       }:
       {
-        profiles.preservation.users.${username}.directories =
-          lib.optionals config.home-manager.users.${username}.programs.chromium.enable
+        profiles.preservation.users.${user.userName}.directories =
+          lib.optionals config.home-manager.users.${user.userName}.programs.chromium.enable
             [
               ".config/chromium"
               ".cache/chromium"
@@ -67,5 +67,7 @@ _: {
               ".cache/google-chrome"
             ];
       };
+      })
+    ];
   };
 }

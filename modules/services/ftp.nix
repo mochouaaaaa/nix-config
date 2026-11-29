@@ -1,8 +1,8 @@
 {
   den.aspects = {
-    services.provides.ftp.nixos =
-      {
-        username,
+    services.provides.ftp.includes = [
+      ({ user }: {
+        nixos = {
         ...
       }:
       {
@@ -10,9 +10,9 @@
           enable = true;
           writeEnable = true;
           localUsers = true;
-          localRoot = "/home/${username}";
+          localRoot = "/home/${user.userName}";
           userlistEnable = true;
-          userlist = [ username ];
+          userlist = [ user.userName ];
           chrootlocalUser = true;
           # allowWriteableChroot = true;  # 安全风险，默认关闭
           extraConfig = ''
@@ -32,5 +32,7 @@
           ];
         };
       };
+      })
+    ];
   };
 }

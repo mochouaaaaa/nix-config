@@ -4,7 +4,7 @@
 }:
 let
 
-  mkNixConfig = nixpkgsInput: pkgs: username: {
+  mkNixConfig = nixpkgsInput: pkgs: userName: {
     package = pkgs.nix;
 
     nixPath = [ "nixpkgs=${nixpkgsInput}" ];
@@ -81,7 +81,7 @@ let
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       ];
 
-      trusted-users = [ username ];
+      trusted-users = [ userName ];
     };
   };
 
@@ -107,17 +107,16 @@ in
       };
     };
 
-    core = {
+    core.includes = [ ({ user }: {
       nixos =
         {
           lib,
           pkgs,
-          username,
           osInput,
           ...
         }:
         {
-          nix = lib.recursiveUpdate (mkNixConfig inputs.${osInput} pkgs username) {
+          nix = lib.recursiveUpdate (mkNixConfig inputs.${osInput} pkgs user.userName) {
             optimise.dates = "weekly";
           };
         };
@@ -126,12 +125,11 @@ in
         {
           lib,
           pkgs,
-          username,
           osInput,
           ...
         }:
         {
-          nix = lib.recursiveUpdate (mkNixConfig inputs.${osInput} pkgs username) {
+          nix = lib.recursiveUpdate (mkNixConfig inputs.${osInput} pkgs user.userName) {
             settings = {
               sandbox = "relaxed";
             }
@@ -141,7 +139,7 @@ in
           };
         };
 
-    };
+    }) ];
   };
 
 }

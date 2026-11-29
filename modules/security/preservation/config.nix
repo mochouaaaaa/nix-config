@@ -1,14 +1,16 @@
 {
-  den.aspects.preservation.nixos =
-    {
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos = {
       lib,
       inputs,
       config,
-      username,
       ...
     }:
     let
       cfg = config.profiles.preservation;
+    })
+  ];
     in
     {
       imports = [

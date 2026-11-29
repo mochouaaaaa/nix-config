@@ -1,10 +1,10 @@
 {
-  den.aspects.cli.provides.git.homeManager =
-    {
+  den.aspects.cli.provides.git.includes = [
+    ({ user }: {
+      homeManager = {
       config,
       pkgs,
 
-      username,
       myvars,
       ...
     }:
@@ -75,7 +75,7 @@
 
           settings = {
             user = {
-              name = username;
+              name = user.userName;
               email = myvars.useremail;
             };
 
@@ -117,4 +117,6 @@
       };
 
     };
+    })
+  ];
 }

@@ -9,12 +9,11 @@
       ];
     };
 
-    shell.provides.zsh-generic =
-      { class, ... }:
+    shell.provides.zsh-generic = { user, class, ... }:
       lib.optionalAttrs (class == "nixos" || class == "darwin") {
 
-        ${class} = { pkgs, username, ... }: {
-          users.users.${username}.description = "${username}. up up up!";
+        ${class} = { pkgs, ... }: {
+          users.users.${user.userName}.description = "${user.userName}. up up up!";
           programs.zsh = {
             enable = true;
             enableCompletion = false;

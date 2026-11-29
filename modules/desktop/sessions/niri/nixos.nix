@@ -2,15 +2,17 @@
   den.aspects = {
     desktop.sessions.niri = {
 
-      nixos =
-        {
+      includes = [
+        ({ user }: {
+          nixos = {
           config,
           lib,
-          username,
           ...
         }:
         let
           nixosNiri = config.programs.niri;
+        })
+      ];
         in
         {
           programs.niri = {

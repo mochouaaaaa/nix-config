@@ -18,15 +18,15 @@
         };
       };
 
-    preservation.nixos =
-      {
+    preservation.includes = [
+      ({ user }: {
+        nixos = {
         lib,
         config,
-        username,
         ...
       }:
       {
-        profiles.preservation.users.${username}.directories =
+        profiles.preservation.users.${user.userName}.directories =
           lib.optionals config.programs.evolution.enable
             [
               ".config/evolution"
@@ -34,5 +34,7 @@
               ".cache/evolution"
             ];
       };
+      })
+    ];
   };
 }

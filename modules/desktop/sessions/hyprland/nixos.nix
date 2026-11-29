@@ -2,17 +2,19 @@
   den.aspects = {
     desktop.sessions.hyprland = {
 
-      nixos =
-        {
+      includes = [
+        ({ user }: {
+          nixos = {
           lib,
           pkgs,
           inputs,
           config,
-          username,
           ...
         }:
         let
           nixosHyprland = config.programs.hyprland;
+        })
+      ];
         in
         {
           programs.hyprland = {

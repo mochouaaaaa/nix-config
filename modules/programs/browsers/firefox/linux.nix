@@ -1,18 +1,18 @@
 {
-  den.aspects.browsers.provides.firefox.homeManager =
-    {
+  den.aspects.browsers.provides.firefox.includes = [
+    ({ user }: {
+      homeManager = {
       lib,
       config,
       pkgs,
 
-      username,
       ...
     }:
     {
       services.psd.enable = false;
 
       programs.firefox = {
-        profiles.${username} = {
+        profiles.${user.userName} = {
           settings = {
             # "ui.key.menuAccessKey" = 0;
             #
@@ -38,22 +38,26 @@
       };
 
     };
+    })
+  ];
 
-  den.aspects.preservation.nixos =
-    {
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos = {
       lib,
       config,
-      username,
       ...
     }:
     {
-      profiles.preservation.users.${username}.directories =
-        lib.optionals config.home-manager.users.${username}.programs.firefox.enable
+      profiles.preservation.users.${user.userName}.directories =
+        lib.optionals config.home-manager.users.${user.userName}.programs.firefox.enable
           [
             ".mozilla"
             ".config/mozilla"
             ".cache/mozilla"
           ];
     };
+    })
+  ];
 
 }

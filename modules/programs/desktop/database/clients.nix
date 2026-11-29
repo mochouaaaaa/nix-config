@@ -33,16 +33,18 @@ in
 
   # Preserve TinyRDM data only when its package is in the user's effective
   # Home Manager package set.
-  den.aspects.preservation.nixos =
-    {
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos = {
       lib,
       pkgs,
       config,
-      username,
       ...
     }:
     let
-      homePackages = config.home-manager.users.${username}.home.packages or [ ];
+      homePackages = config.home-manager.users.${user.userName}.home.packages or [ ];
+    })
+  ];
       tiny-rdm = mkTinyRdm pkgs;
     in
     {

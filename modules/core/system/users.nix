@@ -3,7 +3,7 @@ _: {
     (
       { user }:
       let
-        username = user.userName;
+        userName = user.userName;
       in
       {
         homeManager =
@@ -13,13 +13,13 @@ _: {
           in
           {
             home = {
-              inherit username;
-              homeDirectory = "/${rootName}/${username}";
+              username = userName;
+              homeDirectory = "/${rootName}/${userName}";
             };
           };
 
         darwin = {
-          users.users.${username}.home = "/Users/${username}";
+          users.users.${userName}.home = "/Users/${userName}";
         };
 
         nixos =
@@ -35,7 +35,7 @@ _: {
               mutableUsers = false;
               defaultUserShell = pkgs.zsh;
               groups = {
-                "${username}" = { };
+                "${userName}" = { };
                 keys = { };
                 adbusers = { };
                 dialout = { };
@@ -45,12 +45,12 @@ _: {
 
             services.userborn.passwordFilesLocation = "/var/lib/nixos";
 
-            users.users."${username}" = {
-              home = "/home/${username}";
+            users.users."${userName}" = {
+              home = "/home/${userName}";
               inherit (myvars) initialHashedPassword;
               isNormalUser = true;
               extraGroups = [
-                username
+                userName
                 "users"
                 "networkmanager"
                 "wheel"
@@ -61,7 +61,7 @@ _: {
 
             users.users.root = {
               inherit (myvars) initialHashedPassword;
-              openssh.authorizedKeys.keys = config.users.users."${username}".openssh.authorizedKeys.keys;
+              openssh.authorizedKeys.keys = config.users.users."${userName}".openssh.authorizedKeys.keys;
             };
 
             environment.etc =

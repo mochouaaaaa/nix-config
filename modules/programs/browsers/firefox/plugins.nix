@@ -1,12 +1,14 @@
 {
-  den.aspects.browsers.provides.firefox.homeManager =
-    {
+  den.aspects.browsers.provides.firefox.includes = [
+    ({ user }: {
+      homeManager = {
       pkgs,
-      username,
       ...
     }:
     let
       rycee-addons = pkgs.nur.repos.rycee.firefox-addons;
+    })
+  ];
 
       # --- Custom Plugin Derivations ---
       bewlybewly-plugin = rycee-addons.buildFirefoxXpiAddon rec {

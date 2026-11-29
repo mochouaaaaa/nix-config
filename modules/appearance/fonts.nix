@@ -78,12 +78,12 @@
           };
         };
 
-      nixos =
-        {
+      includes = [
+        ({ user }: {
+          nixos = {
           lib,
           options,
           pkgs,
-          username,
           ...
         }:
         {
@@ -114,10 +114,12 @@
               };
             }
             (lib.mkIf (options ? home-manager) {
-              home-manager.users.${username}.profiles.fonts.default = lib.mkForce "Monaco Fira Nerd";
+              home-manager.users.${user.userName}.profiles.fonts.default = lib.mkForce "Monaco Fira Nerd";
             })
           ];
         };
+        })
+      ];
 
       darwin = { pkgs, ... }: {
         fonts.packages = with pkgs; [

@@ -138,19 +138,21 @@
 
   };
 
-  den.aspects.preservation.nixos =
-    {
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos = {
       lib,
       config,
-      username,
       ...
     }:
     {
-      profiles.preservation.users.${username}.directories =
-        lib.optionals config.home-manager.users.${username}.programs.uv.enable
+      profiles.preservation.users.${user.userName}.directories =
+        lib.optionals config.home-manager.users.${user.userName}.programs.uv.enable
           [
             ".local/share/uv"
           ];
     };
+    })
+  ];
 
 }

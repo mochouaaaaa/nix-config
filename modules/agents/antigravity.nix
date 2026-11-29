@@ -15,17 +15,19 @@
     };
   };
 
-  den.aspects.preservation.nixos =
-    {
-      username,
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos = {
       lib,
       config,
       ...
     }:
     {
-      profiles.preservation.users.${username}.directories =
-        lib.optional config.home-manager.users.${username}.programs.antigravity-cli.enable
+      profiles.preservation.users.${user.userName}.directories =
+        lib.optional config.home-manager.users.${user.userName}.programs.antigravity-cli.enable
           ".antigravity-ide";
     };
+    })
+  ];
 
 }

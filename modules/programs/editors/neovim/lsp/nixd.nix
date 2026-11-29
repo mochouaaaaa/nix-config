@@ -4,14 +4,14 @@ let
       configuration,
       systemOptionName,
     }:
+    user:
     {
-      username,
       hostName,
       ...
     }:
     let
       flakeExpr = "(builtins.getFlake (toString ./.))";
-      hostExpr = "${flakeExpr}.${configuration}.\"${username}@${hostName}\"";
+      hostExpr = "${flakeExpr}.${configuration}.\"${user.userName}@${hostName}\"";
       optionsExpr = "${hostExpr}.options";
       nixpkgsExpr = "${hostExpr}.pkgs";
       homeManagerOptionsExpr = "${optionsExpr}.home-manager.users.type.getSubOptions []";
@@ -58,13 +58,21 @@ in
     ];
   };
 
-  den.aspects.darwin.homeManager = mkNixdConfig {
+  den.aspects.darwin.includes = [
+    ({ user }: {
+      homeManager = mkNixdConfig {
     configuration = "darwinConfigurations";
     systemOptionName = "darwin";
-  };
+  } user;
+    })
+  ];
 
-  den.aspects.linux.homeManager = mkNixdConfig {
+  den.aspects.linux.includes = [
+    ({ user }: {
+      homeManager = mkNixdConfig {
     configuration = "nixosConfigurations";
     systemOptionName = "nixos";
-  };
+  } user;
+    })
+  ];
 }

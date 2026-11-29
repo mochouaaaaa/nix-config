@@ -20,9 +20,12 @@
       };
     };
 
-  den.aspects.preservation.nixos =
-    { lib, config, options, username, ... }:
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos = { lib, config, options, ... }:
     let hasHm = options ? home-manager;
+    })
+  ];
     in
     {
       profiles.preservation.users.${username}.directories =

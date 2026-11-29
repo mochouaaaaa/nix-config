@@ -70,16 +70,18 @@
 
     # Preserve global package-manager state only when installed through Home Manager.
     # Project-local Node.js runtimes are intentionally not inferred here.
-    preservation.nixos =
-      {
+    preservation.includes = [
+      ({ user }: {
+        nixos = {
         lib,
         pkgs,
         config,
-        username,
         ...
       }:
       let
-        homePackages = config.home-manager.users.${username}.home.packages;
+        homePackages = config.home-manager.users.${user.userName}.home.packages;
+      })
+    ];
         pnpm = config.home-manager.users.${username}.programs.pnpm;
       in
       {

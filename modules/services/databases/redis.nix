@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    databases.provides.redis = {
+    databases.provides.redis = { user, ... }: {
 
       darwin = {
         services = {
@@ -17,7 +17,6 @@
         {
           config,
 
-          username,
           ...
         }:
         {
@@ -57,7 +56,7 @@
             unixSocketPerm = 660;
           };
 
-          users.users.${username}.extraGroups = [ "redis-main" ];
+          users.users.${user.userName}.extraGroups = [ "redis-main" ];
 
           networking.firewall.extraInputRules = ''
             ip saddr 192.168.1.0/24 tcp dport ${config.services.redis.services."main".port} accept

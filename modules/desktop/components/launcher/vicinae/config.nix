@@ -118,20 +118,22 @@
       };
     };
 
-  den.aspects.preservation.nixos =
-    {
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos = {
       lib,
       config,
-      username,
       ...
     }:
     {
-      profiles.preservation.users.${username}.directories =
-        lib.optionals config.home-manager.users.${username}.programs.vicinae.enable
+      profiles.preservation.users.${user.userName}.directories =
+        lib.optionals config.home-manager.users.${user.userName}.programs.vicinae.enable
           [
             ".local/state/vicinae"
             ".local/share/vicinae"
           ];
     };
+    })
+  ];
 
 }

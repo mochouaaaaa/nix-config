@@ -1,12 +1,13 @@
 {
-  den.aspects."system.defaults"."darwin" =
-    { username, ... }:
+  den.aspects."system.defaults".includes = [
+    ({ user }: {
+      darwin = { ... }:
     {
       # system.defaults.smb.NetBIOSName = hostname;
 
       networking = {
         # hostName = hostname;
-        computerName = "${username}’s MacBook Pro";
+        computerName = "${user.userName}’s MacBook Pro";
         knownNetworkServices = [
           "Wi-Fi"
           "Ethernet Adaptor"
@@ -20,4 +21,6 @@
         ];
       };
     };
+    })
+  ];
 }

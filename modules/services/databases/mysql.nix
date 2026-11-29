@@ -1,7 +1,6 @@
 {
-  den.aspects = {
-
-    databaes.provides.mysql.darwin = {
+  den.aspects.databaes.provides.mysql = {
+    darwin = {
       # SET PASSWORD FOR 'root'@'localhost' = PASSWORD('P@ssw0rd');
       homebrew.brews = [
         {
@@ -12,39 +11,31 @@
           conflicts_with = [ "mariadb" ];
         }
       ];
+    };
 
-      nixos =
-        {
-          pkgs,
+    includes = [
+      ({ user }: {
+        nixos =
+          { pkgs, ... }:
+          {
+            # networking.firewall.allowedTCPPorts = [ 3306 ];
+            # networking.firewall.interfaces."enp3s0".allowedTCPPorts = [ 3306 ];
 
-          username,
-          ...
-        }:
-        {
-          # networking.firewall.allowedTCPPorts = [ 3306 ];
-
-          # networking.firewall.interfaces."enp3s0".allowedTCPPorts = [ 3306 ];
-
-          services = {
-            mysql = {
+            services.mysql = {
               enable = true;
               package = pkgs.mariadb;
-              # user = user;
-              # group = user;
               ensureUsers = [
                 {
-                  name = username;
+                  name = user.userName;
                   ensurePermissions = {
                     "*.*" = "ALL PRIVILEGES";
                   };
                 }
               ];
-              ensureDatabases = [
-                username
-              ];
+              ensureDatabases = [ user.userName ];
               replication = {
                 role = "master";
-                masterUser = username;
+                masterUser = user.userName;
                 masterPassword = "P@ssw0rd";
                 slaveHost = "%";
               };
@@ -67,8 +58,7 @@
               };
             };
           };
-
-        };
-    };
+      })
+    ];
   };
 }

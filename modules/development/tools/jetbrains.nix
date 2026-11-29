@@ -5,17 +5,19 @@
     ];
   };
 
-  den.aspects.preservation.nixos =
-    {
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos = {
       inputs,
       lib,
       pkgs,
       config,
-      username,
       ...
     }:
     let
-      homePackages = config.home-manager.users.${username}.home.packages;
+      homePackages = config.home-manager.users.${user.userName}.home.packages;
+    })
+  ];
       jetbra = inputs.mochou_nur.packages.${pkgs.stdenv.hostPlatform.system}.jetbra-free;
     in
     {

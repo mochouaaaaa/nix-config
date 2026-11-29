@@ -1,11 +1,11 @@
 {
-  den.aspects.virtualisation.provides.podman.nixos =
-    {
+  den.aspects.virtualisation.provides.podman.includes = [
+    ({ user }: {
+      nixos = {
       lib,
       pkgs,
       config,
 
-      username,
       ...
     }:
     {
@@ -13,7 +13,7 @@
       config = lib.mkMerge [
 
         {
-          users.users.${username}.extraGroups = [
+          users.users.${user.userName}.extraGroups = [
             "podman"
           ];
 
@@ -60,7 +60,7 @@
         }
 
         (lib.mkIf (config ? home-manager) {
-          home-manager.users.${username} = {
+          home-manager.users.${user.userName} = {
             home.shellAliases.lazydocker = ''DOCKER_HOST="unix://$XDG_RUNTIME_DIR/podman/podman.sock" lazydocker'';
 
             programs.lazydocker = {
@@ -72,6 +72,8 @@
       ];
 
     };
+    })
+  ];
 
   den.aspects.preservation.nixos = { lib, config, ... }: {
     # Podman 的持久化目录（不是 Docker）

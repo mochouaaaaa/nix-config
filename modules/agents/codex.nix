@@ -10,16 +10,18 @@
     };
   };
 
-  den.aspects.preservation.nixos =
-    {
-      username,
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos = {
       lib,
       config,
       ...
     }:
     {
-      profiles.preservation.users.${username}.directories =
-        lib.optional config.home-manager.users.${username}.programs.codex.enable
+      profiles.preservation.users.${user.userName}.directories =
+        lib.optional config.home-manager.users.${user.userName}.programs.codex.enable
           ".config/codex";
     };
+    })
+  ];
 }

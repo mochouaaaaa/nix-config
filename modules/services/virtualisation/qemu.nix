@@ -5,14 +5,14 @@
     ];
   };
 
-  den.aspects.virtualisation.provides.qemu.nixos =
-    {
+  den.aspects.virtualisation.provides.qemu.includes = [
+    ({ user }: {
+      nixos = {
       pkgs,
-      username,
       ...
     }:
     {
-      users.users.${username}.extraGroups = [ "libvirtd" ];
+      users.users.${user.userName}.extraGroups = [ "libvirtd" ];
 
       environment.systemPackages = with pkgs; [
         virt-manager
@@ -55,4 +55,6 @@
         ];
       };
     };
+    })
+  ];
 }

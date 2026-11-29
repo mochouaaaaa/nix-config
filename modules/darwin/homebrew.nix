@@ -1,6 +1,6 @@
 { den, ... }: {
   den.aspects = {
-    "homebrew" = {
+    "homebrew" = { user, ... }: {
       includes = [
         den.aspects.programs
         (den.aspects.desktop-programs.networking.configured {
@@ -13,7 +13,7 @@
       ];
 
       darwin =
-        { username, ... }:
+        { ... }:
         {
           # Homebrew mirrors are only relevant when Homebrew is enabled.
           environment.variables = {
@@ -68,7 +68,7 @@
             ];
 
             caskArgs = {
-              appdir = "/Users/${username}/Applications";
+              appdir = "/Users/${user.userName}/Applications";
               no_quarantine = true;
             };
           };

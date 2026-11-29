@@ -4,16 +4,16 @@ let
       configuration,
       systemOptionName,
     }:
+    user:
     {
       lib,
       pkgs,
-      username,
       hostName,
       ...
     }:
     let
       flakeExpr = "(builtins.getFlake (builtins.toString ./.)).";
-      hostExpr = "${flakeExpr}${configuration}.\"${username}@${hostName}\"";
+      hostExpr = "${flakeExpr}${configuration}.\"${user.userName}@${hostName}\"";
       optionsExpr = "${hostExpr}.options";
     in
     {
@@ -39,13 +39,21 @@ in
     };
 
   # Platform modules provide the matching flake output and option namespace.
-  den.aspects.darwin.homeManager = mkNixdConfig {
+  den.aspects.darwin.includes = [
+    ({ user }: {
+      homeManager = mkNixdConfig {
     configuration = "darwinConfigurations";
     systemOptionName = "nix-darwin";
-  };
+  } user;
+    })
+  ];
 
-  den.aspects.linux.homeManager = mkNixdConfig {
+  den.aspects.linux.includes = [
+    ({ user }: {
+      homeManager = mkNixdConfig {
     configuration = "nixosConfigurations";
     systemOptionName = "nixos";
-  };
+  } user;
+    })
+  ];
 }

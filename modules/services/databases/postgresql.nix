@@ -1,11 +1,11 @@
 {
   den.aspects = {
 
-    databases.provides.postgresql.nixos =
-      {
+    databases.provides.postgresql.includes = [
+      ({ user }: {
+        nixos = {
         pkgs,
 
-        username,
         ...
       }:
       {
@@ -17,7 +17,7 @@
 
           # 密码不要硬编码；用 agenix 或首次部署后手动设置
           initialScript = pkgs.writeText "init-sql-script" ''
-            ALTER USER "${username}" WITH PASSWORD 'CHANGE_ME';
+            ALTER USER "${user.userName}" WITH PASSWORD 'CHANGE_ME';
           '';
 
           authentication = ''
@@ -37,11 +37,11 @@
             # log_destination = "syslog";
           };
 
-          ensureDatabases = [ username ];
+          ensureDatabases = [ user.userName ];
 
           ensureUsers = [
             {
-              name = username;
+              name = user.userName;
               ensureClauses = {
                 createdb = true;
                 # superuser = true;
@@ -52,5 +52,7 @@
           ];
         };
       };
+      })
+    ];
   };
 }
