@@ -42,7 +42,7 @@ let
   mkHost =
     name: host:
     {
-      ${host.system}.${host.hostName} = {
+      ${name} = {
         inherit (host) system hostName;
         aspect = den.aspects.hosts.${name};
         intoAttr = [
