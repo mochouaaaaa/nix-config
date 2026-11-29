@@ -1,9 +1,6 @@
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-umbriel = {
-      includes = [
-        (aspects.desktop-common._.configured { })
-      ];
 
       nixos = {
         programs.umbriel = {

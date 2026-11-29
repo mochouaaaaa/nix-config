@@ -1,9 +1,6 @@
 _: {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-user = {
-      includes = [
-        aspects.shortcuts
-      ];
 
       homeManager =
         { pkgs, myvars, ... }:

@@ -1,5 +1,5 @@
-_: {
-  flake.aspects = { aspects, ... }: {
+{ den, ... }: {
+  den.aspects = {
     "desktop.nautilus".nixos = { pkgs, ... }: {
       programs.nautilus-open-any-terminal = {
         enable = true;
@@ -31,7 +31,7 @@ _: {
       };
     };
 
-    desktop-hyprland.includes = [ aspects."desktop.nautilus" ];
-    desktop-niri.includes = [ aspects."desktop.nautilus" ];
+    desktop-hyprland.includes = [ den.aspects."desktop.nautilus" ];
+    desktop-niri.includes = [ den.aspects."desktop.nautilus" ];
   };
 }

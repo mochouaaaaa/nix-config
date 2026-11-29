@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-programs.provides.communication.provides.tencent.homeManager =
+  den.aspects.communication.provides.tencent.homeManager =
     {
       pkgs,
       ...
@@ -14,7 +14,7 @@
       ];
     };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       lib,
       pkgs,

@@ -1,5 +1,5 @@
 {
-  flake.aspects.launcher.provides.vicinae.homeManager =
+  den.aspects.launcher.provides.vicinae.homeManager =
     {
       lib,
       pkgs,
@@ -118,7 +118,7 @@
       };
     };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       lib,
       config,

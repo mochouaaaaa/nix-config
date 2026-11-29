@@ -1,5 +1,5 @@
 {
-  flake.aspects.services.provides.virtualisation.provides.podman.nixos =
+  den.aspects.virtualisation.provides.podman.nixos =
     {
       lib,
       pkgs,
@@ -73,7 +73,7 @@
 
     };
 
-  flake.aspects.preservation.nixos = { lib, config, ... }: {
+  den.aspects.preservation.nixos = { lib, config, ... }: {
     # Podman 的持久化目录（不是 Docker）
     profiles.preservation.directories = lib.optionals config.virtualisation.podman.enable [
       "/var/lib/cni"

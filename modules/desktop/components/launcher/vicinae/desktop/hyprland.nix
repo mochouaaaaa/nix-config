@@ -1,6 +1,5 @@
 {
-  flake.aspects = { aspects, ... }: {
-    includes = [ aspects.launcher._.vicinae ];
+  den.aspects = {
 
     desktop-hyprland.homeManager = { lib, ... }: {
       # programs.vicinae = {

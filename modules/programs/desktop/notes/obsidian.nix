@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-programs.provides.notes.provides.obsidian.homeManager = { pkgs, ... }: {
+  den.aspects.desktop-programs.provides.notes.provides.obsidian.homeManager = { pkgs, ... }: {
     programs.obsidian = {
       enable = true;
       cli.enable = true;
@@ -10,7 +10,7 @@
     };
   };
 
-  flake.aspects."programs".darwin = {
+  den.aspects."programs".darwin = {
     homebrew.casks = [ "obsidian" ];
   };
 }

@@ -1,8 +1,8 @@
-_: {
-  flake.aspects = { aspects, ... }: {
-    desktop-programs.provides.email.provides.thunderbird = {
+{ den, ... }: {
+  den.aspects = {
+    email.provides.thunderbird = {
       includes = [
-        aspects."programs.email"
+        den.aspects."programs.email"
       ];
 
       homeManager =

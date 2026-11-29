@@ -1,5 +1,5 @@
 {
-  flake.aspects = {
+  den.aspects = {
     cli.provides.nh.homeManager = { config, ... }: {
       programs.nh = {
         enable = true;

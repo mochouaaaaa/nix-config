@@ -1,8 +1,9 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-notes.includes = [
-      aspects.desktop-programs._.notes._.joplin
-      aspects.desktop-programs._.notes._.obsidian
+      den.aspects.desktop-programs._.notes._.joplin
+      den.aspects.desktop-programs._.notes._.obsidian
     ];
   };
 }

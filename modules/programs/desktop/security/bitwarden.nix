@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-programs.provides.security.provides.bitwarden.homeManager =
+  den.aspects.security.provides.bitwarden.homeManager =
     {
       pkgs,
       username,
@@ -52,7 +52,7 @@
 
     };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       lib,
       pkgs,

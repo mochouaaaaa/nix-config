@@ -1,10 +1,11 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
-    desktop-database.provides.configured = { databases }: {
+  den.aspects = {
+    desktop-database-cli = { databases }: {
       includes = [
-        aspects.desktop-programs._.database._.clients
+        den.aspects.database._.clients
       ]
-      ++ map (database: aspects.desktop-programs._.database._.${database}) databases;
+      ++ map (database: den.aspects.database._.${database}) databases;
       nixos = _: { };
       darwin = _: { };
       homeManager = _: { };

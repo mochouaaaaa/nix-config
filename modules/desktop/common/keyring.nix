@@ -1,5 +1,5 @@
-_: {
-  flake.aspects = { aspects, ... }: {
+{ den, ... }: {
+  den.aspects = {
     preservation.nixos =
       {
         lib,
@@ -18,7 +18,7 @@ _: {
             ];
       };
 
-    "desktop.keyring".nixos = _: {
+    desktop.provides.keyring = _: {
       services = {
         gnome = {
           gnome-keyring.enable = true;
@@ -27,7 +27,7 @@ _: {
       };
     };
 
-    desktop-hyprland.includes = [ aspects."desktop.keyring" ];
-    desktop-niri.includes = [ aspects."desktop.keyring" ];
+    desktop-hyprland.includes = [ den.aspects.desktop._.keyring ];
+    desktop-niri.includes = [ den.aspects.desktop._.keyring ];
   };
 }

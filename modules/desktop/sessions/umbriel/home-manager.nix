@@ -1,8 +1,9 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-umbriel = {
       includes = [
-        aspects."desktop.shell.noctalia"
+        den.aspects.desktop-shell.provides.noctalia
       ];
 
       homeManager = { inputs, ... }: {

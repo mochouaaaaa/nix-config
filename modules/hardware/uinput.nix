@@ -1,5 +1,5 @@
 {
-  flake.aspects.hardware.provides.uinput.nixos = {
+  den.aspects.hardware.provides.uinput.nixos = {
     hardware.uinput.enable = true;
   };
 }

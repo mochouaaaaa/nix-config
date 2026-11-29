@@ -1,7 +1,7 @@
 {
   # Antigravity CLI is an AI coding agent; delegate installation and configuration
   # to Home Manager's native program module.
-  flake.aspects = {
+  den.aspects = {
     agents.provides.antigravity.homeManager = {
       programs = {
         # antigravity-ide = {
@@ -15,7 +15,7 @@
     };
   };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       username,
       lib,

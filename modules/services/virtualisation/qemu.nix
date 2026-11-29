@@ -1,11 +1,11 @@
 {
-  flake.aspects.preservation.nixos = { lib, config, ... }: {
+  den.aspects.preservation.nixos = { lib, config, ... }: {
     profiles.preservation.directories = lib.optionals config.virtualisation.libvirtd.enable [
       "/var/lib/libvirt"
     ];
   };
 
-  flake.aspects.services.provides.virtualisation.provides.qemu.nixos =
+  den.aspects.virtualisation.provides.qemu.nixos =
     {
       pkgs,
       username,

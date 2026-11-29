@@ -50,7 +50,7 @@ let
     };
 in
 {
-  flake.aspects.editors.provides.neovim.provides.lsp.provides.nixd.homeManager = { pkgs, ... }: {
+  den.aspects.editors.provides.neovim.homeManager = { pkgs, ... }: {
     programs.neovim.extraPackages = with pkgs; [
       nil
       nixd
@@ -58,12 +58,12 @@ in
     ];
   };
 
-  flake.aspects.darwin.homeManager = mkNixdConfig {
+  den.aspects.darwin.homeManager = mkNixdConfig {
     configuration = "darwinConfigurations";
     systemOptionName = "darwin";
   };
 
-  flake.aspects.linux.homeManager = mkNixdConfig {
+  den.aspects.linux.homeManager = mkNixdConfig {
     configuration = "nixosConfigurations";
     systemOptionName = "nixos";
   };

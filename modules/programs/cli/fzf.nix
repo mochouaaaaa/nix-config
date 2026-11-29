@@ -1,6 +1,6 @@
 {
 
-  flake.aspects = {
+  den.aspects = {
     cli.provides.fzf.homeManager =
       {
         lib,

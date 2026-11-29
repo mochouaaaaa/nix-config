@@ -1,5 +1,5 @@
 {
-  flake.aspects = {
+  den.aspects = {
     agents.provides.codex.homeManager = { lib, pkgs, ... }: {
       programs.codex = {
         enable = true;
@@ -10,7 +10,7 @@
     };
   };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       username,
       lib,

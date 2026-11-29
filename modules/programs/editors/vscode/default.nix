@@ -1,7 +1,4 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
-    desktop-vscode.includes = [
-      aspects.editors._.vscode
-    ];
-  };
+  den.aspects.desktop-vscode.includes = [ den.aspects.editors._.vscode ];
 }

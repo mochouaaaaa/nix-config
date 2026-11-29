@@ -1,5 +1,5 @@
 {
-  flake.aspects = {
+  den.aspects = {
     desktop-flatpak = {
       homeManager =
         {

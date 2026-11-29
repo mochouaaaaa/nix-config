@@ -1,6 +1,7 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
-    "core.appimage".nixos =
+  den.aspects = {
+    core.provides.appimage.nixos =
       { pkgs, ... }:
       {
         programs.appimage = {
@@ -19,7 +20,7 @@
       };
 
     desktop-base.includes = [
-      aspects."core.appimage"
+      den.aspects.core._.appimage
     ];
   };
 }

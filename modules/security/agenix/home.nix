@@ -1,6 +1,6 @@
 {
 
-  flake.aspects."agenix".homeManager =
+  den.aspects.agenix.homeManager =
     {
       self,
       config,

@@ -1,9 +1,6 @@
 _: {
-  flake.aspects = { aspects, ... }: {
-    desktop-programs.provides.browsers.provides.chromium = {
-      includes = [
-        aspects."programs.chromium"
-      ];
+  den.aspects = {
+    browsers.provides.chromium = {
 
       homeManager = {
         programs.chromium = {

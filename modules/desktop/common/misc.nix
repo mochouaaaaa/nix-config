@@ -1,5 +1,6 @@
 {
-  flake.aspects.desktop-base.nixos = {
+  den.aspects.desktop-base.nixos = {
+
     services.printing.enable = true;
 
     services.udev.extraRules = ''

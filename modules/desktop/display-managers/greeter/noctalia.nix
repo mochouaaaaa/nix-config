@@ -1,11 +1,7 @@
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
 
-    desktop-hyprland.includes = [ aspects.greeter._.noctalia ];
-    desktop-niri.includes = [ aspects.greeter._.noctalia ];
-    desktop-umbriel.includes = [ aspects.greeter._.noctalia ];
-
-    greeter.provides.noctalia.nixos =
+    display-managers.provides.noctalia.nixos =
       { lib, pkgs, ... }:
       {
         services.displayManager = {

@@ -1,9 +1,6 @@
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-cosmic = {
-      includes = [
-        (aspects.desktop-common._.configured { })
-      ];
 
       nixos =
         { pkgs, ... }:

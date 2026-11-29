@@ -1,5 +1,5 @@
 {
-  flake.aspects = {
+  den.aspects = {
     cli.provides.zoxide.homeManager = { config, ... }: {
       home.shellAliases.j = "z";
 

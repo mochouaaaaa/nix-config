@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-umbriel.homeManager = {
+  den.aspects.desktop-umbriel.homeManager = {
 
     programs.umbriel.settings.layer_rule = [
       {

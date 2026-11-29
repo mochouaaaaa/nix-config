@@ -132,6 +132,22 @@
         "type": "github"
       }
     },
+    "den": {
+      "locked": {
+        "lastModified": 1794889876,
+        "narHash": "sha256-4RqSFoccwakuCWob78d28kUOjuHdhT1TVETLNaX8NdA=",
+        "owner": "denful",
+        "repo": "den",
+        "rev": "12b2146708a7bc96f26604ae6dd4fd1d0c0d4691",
+        "type": "github"
+      },
+      "original": {
+        "owner": "denful",
+        "ref": "v0.20.0",
+        "repo": "den",
+        "type": "github"
+      }
+    },
     "deploy-rs": {
       "inputs": {
         "flake-compat": "flake-compat_3",
@@ -232,21 +248,6 @@
         "owner": "mochouaaaaa",
         "ref": "master",
         "repo": "dotfile",
-        "type": "github"
-      }
-    },
-    "flake-aspects": {
-      "locked": {
-        "lastModified": 1788209328,
-        "narHash": "sha256-LTU8Ea+VbDtPtOFOAufZHe+cW1ISdEt96Au0+cIUZ4Y=",
-        "owner": "denful",
-        "repo": "flake-aspects",
-        "rev": "e5bbf7be955e8289d545c783673808b18d48c780",
-        "type": "github"
-      },
-      "original": {
-        "owner": "denful",
-        "repo": "flake-aspects",
         "type": "github"
       }
     },
@@ -1537,10 +1538,10 @@
         "agenix-rekey": "agenix-rekey",
         "apple-emoji-font": "apple-emoji-font",
         "cosmic-manager": "cosmic-manager",
+        "den": "den",
         "deploy-rs": "deploy-rs",
         "disko": "disko",
         "dotfiles": "dotfiles",
-        "flake-aspects": "flake-aspects",
         "flake-parts": "flake-parts_3",
         "git-hooks-nix": "git-hooks-nix",
         "home-manager": "home-manager",

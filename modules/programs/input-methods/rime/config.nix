@@ -1,5 +1,5 @@
 {
-  flake.aspects.inputs.provides.rime.homeManager =
+  den.aspects.inputs.provides.rime.homeManager =
     {
       lib,
       pkgs,

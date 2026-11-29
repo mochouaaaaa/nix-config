@@ -1,5 +1,5 @@
 {
-  flake.aspects.darwin.homeManager =
+  den.aspects.darwin.homeManager =
     {
       pkgs,
       username,

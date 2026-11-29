@@ -1,5 +1,5 @@
 {
-  flake.aspects.programs.provides.shells.zsh.homeManager =
+  den.aspects.shell.provides.zsh.homeManager =
     let
       proxy_config = ''
         proxy() {

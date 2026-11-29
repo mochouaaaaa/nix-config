@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.aspects."core".homeManager =
+  den.aspects.core.homeManager =
     {
       lib,
       config,

@@ -1,34 +1,12 @@
-{ inputs, ... }:
+_:
 
-let
-  flakeAspectsLib = inputs.flake-aspects.lib inputs.nixpkgs.lib;
-in
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     darwin = {
-      includes = [
-        (flakeAspectsLib.forward {
-          each = [ null ];
-          fromClass = _: "generic";
-          intoClass = _: "homeManager";
-          intoPath = _: [ ];
-          fromAspect = _: aspects."session-variables";
-        })
-      ];
       homeManager = _: { };
     };
 
-    "linux" = {
-      includes = [
-        (flakeAspectsLib.forward {
-          each = [ null ];
-          fromClass = _: "generic";
-          intoClass = _: "homeManager";
-          intoPath = _: [ ];
-          fromAspect = _: aspects."session-variables";
-        })
-      ];
-
+    linux = {
       homeManager =
         { config, ... }:
         let
@@ -39,7 +17,7 @@ in
         };
     };
 
-    "session-variables".generic =
+    session-variables.generic =
       { config, ... }:
       let
         c = config.xdg.configHome;

@@ -6,42 +6,45 @@ let
   };
 in
 {
-  flake.aspects.core.provides.nixpkgs.homeManager =
-    {
-      self,
-      lib,
-      inputs,
-      osConfig,
+  den.aspects.core = {
+    homeManager =
+      {
+        self,
+        lib,
+        inputs,
+        osConfig,
 
-      homeManagerNixpkgsInput,
-      ...
-    }:
-    {
+        homeManagerNixpkgsInput,
+        ...
+      }:
+      {
 
-      config = {
-        nixpkgs = lib.optionalAttrs (osConfig == null || !osConfig.home-manager.useGlobalPkgs) {
-          inherit config;
-          overlays = [ self.overlays.home-manager ];
-        };
+        config = {
+          nixpkgs = lib.optionalAttrs (osConfig == null || !osConfig.home-manager.useGlobalPkgs) {
+            inherit config;
+            overlays = [ self.overlays.home-manager ];
+          };
 
-        _module.args = lib.optionalAttrs (homeManagerNixpkgsInput != null) {
-          pkgsPath = inputs.${homeManagerNixpkgsInput}.outPath;
+          _module.args = lib.optionalAttrs (homeManagerNixpkgsInput != null) {
+            pkgsPath = inputs.${homeManagerNixpkgsInput}.outPath;
+          };
         };
       };
 
+    nixos = { self, ... }: {
+      nixpkgs = {
+        inherit config;
+        overlays = [ self.overlays.nixos ];
+      };
     };
 
-  flake.aspects.core.provides.nixpkgs.nixos = { self, ... }: {
-    nixpkgs = {
-      inherit config;
-      overlays = [ self.overlays.nixos ];
+    darwin = { self, ... }: {
+      nixpkgs = {
+        inherit config;
+        overlays = [ self.overlays.darwin ];
+      };
     };
+
   };
 
-  flake.aspects.core.provides.nixpkgs.darwin = { self, ... }: {
-    nixpkgs = {
-      inherit config;
-      overlays = [ self.overlays.darwin ];
-    };
-  };
 }

@@ -1,5 +1,5 @@
 {
-  flake.aspects.cli.provides.system-ssh.homeManager = { lib, config, ... }: {
+  den.aspects.cli.provides.system-ssh.homeManager = { lib, config, ... }: {
     programs.ssh = {
       enable = true;
       enableDefaultConfig = false;
@@ -36,7 +36,7 @@
 
   };
 
-  flake.aspects.darwin.homeManager = {
+  den.aspects.darwin.homeManager = {
     programs.ssh.settings."github.com".UseKeychain = "yes";
   };
 }

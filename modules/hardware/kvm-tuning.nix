@@ -1,5 +1,5 @@
 {
-  flake.aspects.hardware.provides.kvm.nixos =
+  den.aspects.hardware.provides.kvm.nixos =
     { lib, config, ... }:
     let
       cfg = config.profiles.hardware.kvm;
@@ -29,19 +29,4 @@
       };
     };
 
-  # Extend the shared assertions aspect; it is imported by the core NixOS aspect.
-  flake.aspects.assertions.nixos =
-    { lib, options, ... }:
-    {
-      assertions = [
-        {
-          assertion = lib.hasAttrByPath [ "profiles" "hardware" "kvm" ] options;
-          message = ''
-            KVM configuration is enabled in the host, but the KVM module is not imported.
-
-            Import self.modules.nixos.hardware-kvm in the host configuration.
-          '';
-        }
-      ];
-    };
 }

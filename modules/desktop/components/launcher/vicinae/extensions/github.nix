@@ -1,5 +1,5 @@
 {
-  flake.aspects.launcher.providers.vicinae.homeManager =
+  den.aspects.launcher.provides.vicinae.homeManager =
     { config, ... }:
     let
       extensions = config.profiles.vicinae.extensions;

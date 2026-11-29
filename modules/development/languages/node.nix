@@ -1,5 +1,6 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     "programs.node.26-11".homeManager =
       { lib, options, ... }:
       let
@@ -16,9 +17,9 @@
         };
       };
 
-    development-node = {
+    development.provides.node = {
       includes = [
-        aspects."programs.node.26-11"
+        den.aspects."programs.node.26-11"
       ];
 
       homeManager = { pkgs, ... }: {

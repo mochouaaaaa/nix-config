@@ -1,8 +1,9 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-remote.includes = [
-      aspects.desktop-programs._.remote._.remmina
-      aspects.desktop-programs._.remote._.rustdesk
+      den.aspects.desktop-programs._.remote._.remmina
+      den.aspects.desktop-programs._.remote._.rustdesk
     ];
   };
 }

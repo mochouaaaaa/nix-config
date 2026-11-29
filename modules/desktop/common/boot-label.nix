@@ -9,7 +9,7 @@ let
   };
 in
 {
-  flake.aspects = _: {
+  den.aspects = {
     desktop-hyprland.nixos = mkDesktop "Hyprland";
     desktop-niri.nixos = mkDesktop "Niri";
     desktop-umbriel.nixos = mkDesktop "Umbriel";

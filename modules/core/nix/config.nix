@@ -88,55 +88,60 @@ let
 in
 {
 
-  flake.aspects.core.nixos =
-    {
-      lib,
-      pkgs,
-      username,
-      osInput,
-      ...
-    }:
-    {
-      nix = lib.recursiveUpdate (mkNixConfig inputs.${osInput} pkgs username) {
-        optimise.dates = "weekly";
-      };
-    };
-
-  # Lix is provided by the NixOS overlay; keep this opt-in module NixOS-only.
-  flake.aspects."lix".nixos = { lib, pkgs, ... }: {
-    nix = {
-      package = lib.mkForce pkgs.lixPackageSets.git.lix;
-      settings = {
-        extra-deprecated-features = [
-          "or-as-identifier"
-          "broken-string-escape"
-          "broken-string-indentation"
-        ];
-        experimental-features = lib.mkForce [
-          "flakes"
-          "nix-command"
-          "auto-allocate-uids"
-        ];
-      };
-    };
-  };
-
-  flake.aspects."core"."darwin" =
-    {
-      lib,
-      pkgs,
-      username,
-      osInput,
-      ...
-    }:
-    {
-      nix = lib.recursiveUpdate (mkNixConfig inputs.${osInput} pkgs username) {
+  den.aspects = {
+    lix.nixos = { lib, pkgs, ... }: {
+      nix = {
+        package = lib.mkForce pkgs.lixPackageSets.git.lix;
         settings = {
-          sandbox = "relaxed";
-        }
-        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isAarch64 {
-          extra-platforms = "x86_64-darwin";
+          extra-deprecated-features = [
+            "or-as-identifier"
+            "broken-string-escape"
+            "broken-string-indentation"
+          ];
+          experimental-features = lib.mkForce [
+            "flakes"
+            "nix-command"
+            "auto-allocate-uids"
+          ];
         };
       };
     };
+
+    core = {
+      nixos =
+        {
+          lib,
+          pkgs,
+          username,
+          osInput,
+          ...
+        }:
+        {
+          nix = lib.recursiveUpdate (mkNixConfig inputs.${osInput} pkgs username) {
+            optimise.dates = "weekly";
+          };
+        };
+
+      darwin =
+        {
+          lib,
+          pkgs,
+          username,
+          osInput,
+          ...
+        }:
+        {
+          nix = lib.recursiveUpdate (mkNixConfig inputs.${osInput} pkgs username) {
+            settings = {
+              sandbox = "relaxed";
+            }
+            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isAarch64 {
+              extra-platforms = "x86_64-darwin";
+            };
+          };
+        };
+
+    };
+  };
+
 }

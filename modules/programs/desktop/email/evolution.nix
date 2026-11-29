@@ -1,7 +1,8 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
-    desktop-programs.provides.email.provides.evolution = {
-      includes = [ aspects."programs.evolution" ];
+  den.aspects = {
+    email.provides.evolution = {
+      includes = [ den.aspects."programs.evolution" ];
       nixos = _: { };
     };
 

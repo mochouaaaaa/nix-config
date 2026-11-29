@@ -1,11 +1,7 @@
 {
-  flake.aspects = { aspects, ... }: {
-    desktop-programs.provides.database.provides.postgresql = {
-      includes = [ aspects.services._.postgresql ];
-      nixos = _: { };
-    };
+  den.aspects = {
 
-    services.provides.postgresql.nixos =
+    databases.provides.postgresql.nixos =
       {
         pkgs,
 

@@ -1,50 +1,42 @@
-_: {
-  flake.aspects = { aspects, ... }: {
-    desktop-common.provides.configured =
-      {
-        browsers ? [
-          "chromium"
-          "firefox"
-        ],
-        security ? [
-          "authenticator"
-          "bitwarden"
-        ],
-        communication ? [
-          "discord"
-          "materialgram"
-          "tencent"
-        ],
-        email ? "evolution",
-        databases ? [
-          "mysql"
-          "postgresql"
-          "redis"
-        ],
-        networking ? [
-          "openvpn"
-          "wireshark"
-        ],
-      }:
-      {
-        includes = [
-          aspects.desktop-base
-          aspects.desktop-hardware
-          aspects.desktop-user
-          (aspects.desktop-programs._.configured {
-            inherit
-              browsers
-              security
-              communication
-              email
-              databases
-              networking
-              ;
-          })
-        ];
+{ den, ... }: {
+  den.aspects = {
+    desktop-common = {
 
-        nixos = _: { };
-        homeManager = _: { };
-      };
+      includes = with den.aspects; [
+        core
+        cli
+
+        desktop-base
+        desktop-hardware
+        desktop-user
+
+        hardware
+        security
+        desktop-security
+
+        desktop-flatpak
+        desktop-remote
+        desktop-office
+        desktop-notes
+        desktop-networking
+        desktop-media
+        desktop-gaming
+        (desktop-email { email = "evolution"; })
+        desktop-audio
+        desktop-api-clients
+        desktop-database-cli
+
+        (desktop-communication {
+          communication = [
+            "discord"
+            "materialgram"
+            "tencent"
+          ];
+        })
+      ];
+
+      nixos = _: { };
+      homeManager = _: { };
+    };
   };
 }

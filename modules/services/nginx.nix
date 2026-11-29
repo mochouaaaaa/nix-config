@@ -1,13 +1,15 @@
 {
-  flake.aspects.services.provides.nginx.nixos = {
+  den.aspects = {
+    services.provides.nginx.nixos = {
 
-    services.nginx = {
-      enable = true;
+      services.nginx = {
+        enable = true;
+      };
+
+      networking.firewall.allowedTCPPorts = [
+        80
+        443
+      ];
     };
-
-    networking.firewall.allowedTCPPorts = [
-      80
-      443
-    ];
   };
 }

@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-programs.provides.browsers.provides.firefox.homeManager =
+  den.aspects.browsers.provides.firefox.homeManager =
     { pkgs, ... }:
     {
       programs.firefox = {

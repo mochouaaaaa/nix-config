@@ -1,5 +1,5 @@
 {
-  flake.aspects.editors.provides.neovim.provides.plugins.provides.treesitter.homeManager =
+  den.aspects.editors.provides.neovim.homeManager =
     {
       pkgs,
       ...

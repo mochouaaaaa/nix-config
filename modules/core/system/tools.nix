@@ -1,5 +1,5 @@
 {
-  flake.aspects.core.provides.tools.nixos = { pkgs, ... }: {
+  den.aspects.core.nixos = { pkgs, ... }: {
     environment = {
       localBinInPath = true;
       systemPackages = with pkgs; [

@@ -1,10 +1,11 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-audio.includes = [
-      aspects.desktop-programs._.audio._.tools
+      den.aspects.audio._.tools
     ];
 
-    desktop-programs.provides.audio.provides.tools.homeManager = { pkgs, ... }: {
+    audio.provides.tools.homeManager = { pkgs, ... }: {
       home.packages = with pkgs; [
         pavucontrol
         playerctl

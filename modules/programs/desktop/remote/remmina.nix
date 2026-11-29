@@ -1,6 +1,6 @@
 {
 
-  flake.aspects.desktop-programs.provides.remote.provides.remmina.homeManager = {
+  den.aspects.desktop-programs.provides.remote.provides.remmina.homeManager = {
     services.remmina = {
       enable = true;
       systemdService = {
@@ -9,7 +9,7 @@
     };
   };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       lib,
       config,

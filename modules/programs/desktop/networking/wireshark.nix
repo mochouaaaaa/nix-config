@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-programs.provides.networking.provides.wireshark = {
+  den.aspects.desktop-programs.provides.networking.provides.wireshark = {
     nixos =
       { pkgs, username, ... }:
       {

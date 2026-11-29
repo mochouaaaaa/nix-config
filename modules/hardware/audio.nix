@@ -1,5 +1,5 @@
 {
-  flake.aspects.hardware.provides.audio.nixos =
+  den.aspects.hardware.provides.audio.nixos =
     {
       pkgs,
       ...

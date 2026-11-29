@@ -1,10 +1,7 @@
-_: {
-  flake.aspects = { aspects, ... }: {
+{
+  den.aspects = {
+
     desktop-base = {
-      includes = [
-        aspects.security._.desktop
-        aspects.appearance
-      ];
 
       nixos =
         { pkgs, ... }:

@@ -1,7 +1,8 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-office.includes = [
-      aspects.desktop-programs._.office._.wps
+      den.aspects.desktop-programs._.office._.wps
     ];
   };
 }

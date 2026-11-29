@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-programs.provides.gaming.provides.steam.nixos =
+  den.aspects.gaming.provides.steam.nixos =
     { pkgs, ... }:
     {
       hardware.steam-hardware.enable = true;
@@ -23,7 +23,7 @@
       };
     };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       lib,
       config,

@@ -1,5 +1,5 @@
 {
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     { lib, ... }:
 
     let

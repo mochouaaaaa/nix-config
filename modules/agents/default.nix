@@ -1,8 +1,16 @@
+{ den, lib, ... }:
+let
+  allAgents = builtins.attrNames den.aspects.agents._;
+in
 {
-  flake.aspects = { aspects, ... }: {
-    agents.provides.configured = { codes }: {
-      includes = map (code: aspects.agents._.${code}) codes;
-      homeManager = _: { };
+
+  den.aspects.agents =
+    {
+      disabled ? [ ],
+      ...
+    }:
+    {
+      includes = map (h: den.aspects.agents._.${h}) (lib.subtractLists disabled allAgents);
     };
-  };
+
 }

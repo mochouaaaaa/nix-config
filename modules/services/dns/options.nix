@@ -1,5 +1,5 @@
 {
-  flake.aspects.services.provides.dns.nixos =
+  den.aspects.services.provides.dns.nixos =
     {
       lib,
       ...

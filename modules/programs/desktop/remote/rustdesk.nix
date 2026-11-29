@@ -1,11 +1,11 @@
 {
-  flake.aspects.desktop-programs.provides.remote.provides.rustdesk.nixos = { pkgs, ... }: {
+  den.aspects.desktop-programs.provides.remote.provides.rustdesk.nixos = { pkgs, ... }: {
     environment.systemPackages = [
       pkgs.rustdesk-flutter
     ];
   };
 
-  flake.aspects.desktop-remote.darwin = {
+  den.aspects.desktop-remote.darwin = {
     homebrew.casks = [ "rustdesk" ];
   };
 }

@@ -1,11 +1,11 @@
 {
-  flake.aspects.development-ides.homeManager = { inputs, pkgs, ... }: {
+  den.aspects.development-ides.homeManager = { inputs, pkgs, ... }: {
     home.packages = [
       inputs.mochou_nur.packages.${pkgs.stdenv.hostPlatform.system}.jetbra-free
     ];
   };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       inputs,
       lib,

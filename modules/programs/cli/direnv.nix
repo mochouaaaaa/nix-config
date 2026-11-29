@@ -1,5 +1,6 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     cli.provides.direnvCompat = {
       homeManager =
         { lib, options, ... }:
@@ -19,7 +20,7 @@
 
     cli.provides.direnv = {
       includes = [
-        aspects.cli._.direnvCompat
+        den.aspects.cli._.direnvCompat
       ];
 
       homeManager =

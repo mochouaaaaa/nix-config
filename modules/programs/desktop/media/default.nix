@@ -1,9 +1,10 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-media.includes = [
-      aspects.desktop-programs._.media._.live
-      aspects.desktop-programs._.media._.mpv
-      aspects.desktop-programs._.media._.splayer
+      den.aspects.media._.live
+      den.aspects.media._.mpv
+      den.aspects.media._.splayer
     ];
   };
 }

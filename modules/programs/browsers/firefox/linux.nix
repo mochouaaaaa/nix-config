@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-programs.provides.browsers.provides.firefox.homeManager =
+  den.aspects.browsers.provides.firefox.homeManager =
     {
       lib,
       config,
@@ -39,7 +39,7 @@
 
     };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       lib,
       config,

@@ -1,5 +1,5 @@
 {
-  flake.aspects.editors.provides.neovim.provides.tooling.provides.languages.homeManager =
+  den.aspects.editors.provides.neovim.homeManager =
     {
       pkgs,
       ...

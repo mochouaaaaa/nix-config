@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-vscode.homeManager =
+  den.aspects.editors.provides.vscode.homeManager =
     {
       lib,
       pkgs,

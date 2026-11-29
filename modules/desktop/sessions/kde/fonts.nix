@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-kde.homeManager =
+  den.aspects.desktop-kde.homeManager =
     { config, ... }:
     let
       fontConfig = {

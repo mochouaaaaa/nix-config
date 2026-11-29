@@ -1,5 +1,5 @@
 {
-  flake.aspects.linux.homeManager =
+  den.aspects.linux.homeManager =
     {
       lib,
       pkgs,
@@ -39,7 +39,7 @@
 
     };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       lib,
       config,
@@ -58,7 +58,7 @@
           ];
     };
 
-  flake.aspects.desktop-kde.homeManager = {
+  den.aspects.desktop-kde.homeManager = {
     programs.kitty.extraConfig = "# hide_window_decorations yes";
   };
 

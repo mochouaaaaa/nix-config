@@ -1,21 +1,8 @@
-{ inputs, ... }:
+_:
 
-let
-  flakeAspectsLib = inputs.flake-aspects.lib inputs.nixpkgs.lib;
-in
 {
-  flake.aspects = { aspects, ... }: {
-    "desktop.default-apps" = {
-      includes = [
-        (flakeAspectsLib.forward {
-          each = [ null ];
-          fromClass = _: "homeManager";
-          intoClass = _: "generic";
-          intoPath = _: [ ];
-          fromAspect = _: aspects."desktop.default-apps";
-        })
-      ];
-
+  den.aspects = {
+    desktop-default-apps = {
       homeManager =
         { pkgs, ... }:
         let

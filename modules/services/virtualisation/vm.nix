@@ -1,22 +1,7 @@
-{ inputs, ... }:
-
-let
-  flakeAspectsLib = inputs.flake-aspects.lib inputs.nixpkgs.lib;
-in
 {
-  flake.aspects = { aspects, ... }: {
-    services.provides.virtualisation.provides.vm = {
+  den.aspects = {
+    virtualisation.provides.vm = {
       includes = [
-        (flakeAspectsLib.forward {
-          each = [ null ];
-          fromClass = _: "nixos";
-          intoClass = _: "nixos";
-          intoPath = _: [
-            "virtualisation"
-            "vmVariantWithDisko"
-          ];
-          fromAspect = _: aspects.appearance;
-        })
       ];
 
       nixos =

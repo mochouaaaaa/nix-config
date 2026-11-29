@@ -1,5 +1,5 @@
 {
-  flake.aspects = {
+  den.aspects = {
     cli.provides.ripgrep.homeManager = { pkgs, ... }: {
 
       programs.ripgrep = {

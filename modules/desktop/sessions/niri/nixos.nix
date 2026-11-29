@@ -1,15 +1,6 @@
 {
-  hostScopedAspectPaths = [ "desktop-niri" ];
-
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-niri = {
-      includes = [
-        (aspects.desktop-common._.configured {
-          browsers = [
-            "firefox"
-          ];
-        })
-      ];
 
       nixos =
         {

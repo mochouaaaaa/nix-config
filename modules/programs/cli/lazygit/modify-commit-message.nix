@@ -1,5 +1,5 @@
 {
-  flake.aspects = {
+  den.aspects = {
     cli.provides.lazygit.homeManager = { pkgs, ... }: {
       programs.lazygit =
         let

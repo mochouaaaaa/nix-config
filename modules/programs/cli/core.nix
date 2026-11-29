@@ -1,5 +1,5 @@
 {
-  flake.aspects = {
+  den.aspects = {
     cli.provides.core = {
       homeManager = { pkgs, ... }: {
 

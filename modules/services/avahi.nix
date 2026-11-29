@@ -1,11 +1,13 @@
 {
-  flake.aspects.services.provides.avahi.nixos = {
+  den.aspects = {
+    services.provides.avahi.nixos = {
 
-    services.avahi = {
-      enable = true;
-      nssmdns4 = true;
-      openFirewall = true;
+      services.avahi = {
+        enable = true;
+        nssmdns4 = true;
+        openFirewall = true;
+      };
+
     };
-
   };
 }

@@ -1,5 +1,5 @@
 {
-  flake.aspects = {
+  den.aspects = {
     cli.provides.fd.homeManager = {
       programs.fd = {
         enable = true;

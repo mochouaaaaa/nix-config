@@ -1,5 +1,5 @@
 {
-  flake.aspects."core".homeManager = { config, ... }: {
+  den.aspects.core.homeManager = { config, ... }: {
     xdg = {
       enable = true;
       localBinInPath = true;

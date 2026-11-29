@@ -19,10 +19,6 @@
 
       packages.agenix = config.agenix-rekey.package;
 
-      # agenix-rekey.nixosConfigurations = inputs.self.nixosConfigurations;
-      # agenix-rekey.darwinConfigurations = inputs.self.darwinConfigurations;
-      # agenix-rekey.homeConfigurations = inputs.self.homeConfigurations;
-
       agenix-rekey.nixosConfigurations = filterAgenixConfigurations inputs.self.nixosConfigurations;
       agenix-rekey.darwinConfigurations = filterAgenixConfigurations inputs.self.darwinConfigurations;
       agenix-rekey.homeConfigurations = filterAgenixConfigurations inputs.self.homeConfigurations;

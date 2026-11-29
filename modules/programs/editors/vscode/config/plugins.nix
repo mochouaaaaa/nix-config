@@ -1,5 +1,5 @@
 {
-  flake.aspects.editors.provides.vscode.homeManager =
+  den.aspects.editors.provides.vscode.homeManager =
     { pkgs, ... }:
     let
       inherit (pkgs.vscode-utils) buildVscodeMarketplaceExtension;

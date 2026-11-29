@@ -1,11 +1,6 @@
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     editors.provides.neovim = {
-      includes = [
-        aspects.editors._.neovim._.plugins
-        aspects.editors._.neovim._.lsp
-        aspects.editors._.neovim._.tooling
-      ];
 
       homeManager =
         {

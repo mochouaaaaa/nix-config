@@ -1,24 +1,6 @@
-{ inputs, ... }:
-
-let
-  flakeAspectsLib = inputs.flake-aspects.lib inputs.nixpkgs.lib;
-in
 {
-  flake.aspects = { aspects, ... }: {
-    "agenix" = {
-      includes = [
-        (flakeAspectsLib.forward {
-          each = [ null ];
-          fromClass = _: "homeManager";
-          intoClass = _: "darwin";
-          intoPath = _: [
-            "home-manager"
-            "sharedModules"
-          ];
-          fromAspect = _: aspects.agenix;
-        })
-      ];
-
+  den.aspects = {
+    agenix = {
       darwin =
         {
           self,

@@ -1,6 +1,6 @@
 {
 
-  flake.aspects.desktop-kitty.homeManager =
+  den.aspects.desktop-kitty.homeManager =
     {
       lib,
       pkgs,

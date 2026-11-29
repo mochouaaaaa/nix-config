@@ -1,7 +1,8 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
-    desktop-security.provides.configured = { security }: {
-      includes = map (program: aspects.desktop-programs._.security._.${program}) security;
+  den.aspects = {
+    desktop-security = { security }: {
+      includes = map (program: den.aspects.desktop-programs._.security._.${program}) security;
       homeManager = _: { };
     };
   };

@@ -1,5 +1,5 @@
 {
-  flake.aspects = {
+  den.aspects = {
     cli.provides.eza.homeManager = { config, ... }: {
       home.shellAliases.tree = "eza --tree";
 

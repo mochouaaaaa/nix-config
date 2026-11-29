@@ -1,5 +1,5 @@
 {
-  flake.aspects.services.provides.virtualisation.provides.virtualbox.nixos =
+  den.aspects.virtualisation.provides.virtualbox.nixos =
     {
       username,
       ...

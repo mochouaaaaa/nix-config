@@ -1,5 +1,5 @@
 {
-  flake.aspects = {
+  den.aspects = {
     services.provides.ollama = {
       homeManager = { pkgs, ... }: {
         services.ollama = {

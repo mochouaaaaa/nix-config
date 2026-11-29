@@ -1,5 +1,5 @@
 {
-  flake.aspects.cli.provides.git.homeManager =
+  den.aspects.cli.provides.git.homeManager =
     {
       config,
       pkgs,

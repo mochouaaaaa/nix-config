@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-programs.provides.communication.provides.discord.homeManager =
+  den.aspects.communication.provides.discord.homeManager =
     {
       pkgs,
       ...
@@ -15,7 +15,7 @@
 
     };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       lib,
       config,

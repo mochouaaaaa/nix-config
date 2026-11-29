@@ -1,8 +1,8 @@
-_: {
-  flake.aspects = { aspects, ... }: {
-    services.provides.dns.provides.mosdns = {
+{ den, ... }: {
+  den.aspects = {
+    services-dns.provides.mosdns = {
       includes = [
-        aspects.services._.dns
+        den.aspects.services._.dns
       ];
 
       nixos =

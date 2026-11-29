@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-programs.provides.media.provides.live.homeManager =
+  den.aspects.media.provides.live.homeManager =
     {
       pkgs,
       ...
@@ -42,7 +42,7 @@
 
     };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       lib,
       pkgs,

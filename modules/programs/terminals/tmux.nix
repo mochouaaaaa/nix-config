@@ -1,5 +1,5 @@
 {
-  flake.aspects.cli.provides.terminals-tmux.homeManager =
+  den.aspects.cli.provides.terminals-tmux.homeManager =
     {
       lib,
       pkgs,

@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-programs.provides.security.provides.authenticator.homeManager =
+  den.aspects.security.provides.authenticator.homeManager =
     {
       pkgs,
       ...
@@ -11,7 +11,7 @@
       ];
     };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       lib,
       pkgs,

@@ -1,5 +1,5 @@
 {
-  flake.aspects."system.defaults"."darwin" =
+  den.aspects."system.defaults"."darwin" =
     { username, ... }:
     {
       # system.defaults.smb.NetBIOSName = hostname;

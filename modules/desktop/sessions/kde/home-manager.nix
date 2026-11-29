@@ -1,8 +1,9 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-kde = {
       includes = [
-        aspects."desktop.default-apps"
+        den.aspects.desktop-default-apps
       ];
 
       homeManager = { inputs, ... }: {

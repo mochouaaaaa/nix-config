@@ -29,7 +29,7 @@ let
 in
 {
   # Keep nixd available even when Neovim is disabled.
-  flake.aspects.editors.provides.vscode.homeManager =
+  den.aspects.editors.provides.vscode.homeManager =
     { pkgs, ... }:
     {
       home.packages = [
@@ -39,12 +39,12 @@ in
     };
 
   # Platform modules provide the matching flake output and option namespace.
-  flake.aspects.darwin.homeManager = mkNixdConfig {
+  den.aspects.darwin.homeManager = mkNixdConfig {
     configuration = "darwinConfigurations";
     systemOptionName = "nix-darwin";
   };
 
-  flake.aspects.linux.homeManager = mkNixdConfig {
+  den.aspects.linux.homeManager = mkNixdConfig {
     configuration = "nixosConfigurations";
     systemOptionName = "nixos";
   };

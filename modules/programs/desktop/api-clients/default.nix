@@ -1,7 +1,8 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-api-clients.includes = [
-      aspects.desktop-programs._.api-clients
+      den.aspects.desktop-programs._.api-clients
     ];
 
     desktop-programs.provides.api-clients.homeManager = { pkgs, lib, ... }: {

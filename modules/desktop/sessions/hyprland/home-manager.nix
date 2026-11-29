@@ -1,9 +1,10 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     desktop-hyprland = {
       includes = [
-        aspects."desktop.shell.noctalia"
-        aspects."desktop.default-apps"
+        den.aspects.desktop-shell.provides.noctalia
+        den.aspects.desktop-default-apps
       ];
 
       homeManager =

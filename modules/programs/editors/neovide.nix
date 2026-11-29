@@ -1,13 +1,13 @@
 {
 
-  flake.aspects.darwin.homeManager = { lib, ... }: {
+  den.aspects.darwin.homeManager = { lib, ... }: {
     programs.neovide.package = null;
     programs.neovide.settings = {
       frame = lib.mkForce "transparent";
     };
   };
 
-  flake.aspects.editors.provides.neovide.homeManager =
+  den.aspects.editors.provides.neovide.homeManager =
     {
       lib,
       config,
@@ -48,7 +48,7 @@
       };
     };
 
-  flake.aspects.desktop-niri.homeManager = {
+  den.aspects.desktop-niri.homeManager = {
     wayland.windowManager.niri.settings = {
       _children = [
         {

@@ -1,12 +1,12 @@
 {
 
-  flake.aspects."programs".darwin = {
+  den.aspects."programs".darwin = {
     homebrew.casks = [
       "kitty"
     ];
   };
 
-  flake.aspects.darwin.homeManager =
+  den.aspects.darwin.homeManager =
     { lib, ... }:
     {
       programs.kitty = {

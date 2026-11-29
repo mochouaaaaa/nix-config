@@ -1,15 +1,15 @@
-_: {
-  flake.aspects = { aspects, ... }: {
+{ den, ... }: {
+  den.aspects = {
     "homebrew" = {
       includes = [
-        aspects.programs
-        (aspects.desktop-networking._.configured {
+        den.aspects.programs
+        (den.aspects.desktop-networking._.configured {
           networking = [
             "openvpn"
             "wireshark"
           ];
         })
-        aspects.desktop-remote
+        den.aspects.desktop-remote
       ];
 
       darwin =

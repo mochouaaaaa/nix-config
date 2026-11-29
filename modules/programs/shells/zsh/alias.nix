@@ -1,5 +1,5 @@
 {
-  flake.aspects.cli.provides.shells-zsh.homeManager =
+  den.aspects.shell.provides.zsh.homeManager =
     {
       lib,
       pkgs,

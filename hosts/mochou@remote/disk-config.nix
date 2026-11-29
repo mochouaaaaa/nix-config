@@ -1,8 +1,11 @@
-{ lib, ... }:
+{ lib, inputs, ... }:
 let
   installDiskDevice = builtins.getEnv "INSTALL_DISK_DEVICE";
 in
 {
+
+  imports = [ inputs.disko.nixosModules.disko ];
+
   disko.devices.disk.main = {
     type = "disk";
     device = lib.mkDefault (if installDiskDevice != "" then installDiskDevice else "/dev/vda");

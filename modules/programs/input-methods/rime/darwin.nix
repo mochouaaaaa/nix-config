@@ -1,5 +1,6 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     "programs".darwin = {
       homebrew.casks = [
         "squirrel-app" # input method for Chinese, rime-squirrel
@@ -8,7 +9,7 @@
 
     darwin = {
       includes = [
-        aspects.inputs._.rime
+        den.aspects.inputs._.rime
       ];
 
       homeManager =

@@ -1,5 +1,6 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
+  den.aspects = {
     security.provides.gpg.homeManager = { pkgs, config, ... }: {
       programs.gpg.enable = true;
 
@@ -40,6 +41,6 @@
       };
 
     # Linux hosts compose the reusable GPG Home Manager provider.
-    linux.includes = [ aspects.security._.gpg ];
+    linux.includes = [ den.aspects.security._.gpg ];
   };
 }

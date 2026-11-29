@@ -1,5 +1,5 @@
 {
-  flake.aspects.desktop-programs.provides.communication.provides.materialgram.homeManager =
+  den.aspects.communication.provides.materialgram.homeManager =
     {
       pkgs,
       ...
@@ -10,7 +10,7 @@
       ];
     };
 
-  flake.aspects.preservation.nixos =
+  den.aspects.preservation.nixos =
     {
       lib,
       pkgs,

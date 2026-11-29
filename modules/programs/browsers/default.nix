@@ -1,8 +1,14 @@
+{ den, ... }:
 {
-  flake.aspects = { aspects, ... }: {
-    desktop-browsers.provides.configured = { browsers }: {
-      includes = map (browser: aspects.desktop-programs._.browsers._.${browser}) browsers;
-      homeManager = _: { };
+  den.aspects = {
+
+    browsers = { browsers, ... }: {
+      includes = map (bw: den.aspects.browsers._.${bw}) browsers;
     };
+
+    desktop-user = {
+      includes = [ (den.aspects.browsers { browsers = [ "firefox" ]; }) ];
+    };
+
   };
 }
