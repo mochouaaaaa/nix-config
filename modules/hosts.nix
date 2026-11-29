@@ -64,6 +64,10 @@ let
             inherit (args) modules;
             specialArgs = moduleArgs host;
           };
+      }
+      // lib.optionalAttrs host.nixosWsl {
+        wsl.enable = true;
+        wsl.module = host.nixosWslModule;
       };
     };
 
@@ -98,12 +102,7 @@ let
         provides = aspects;
         includes = builtins.attrValues aspects;
 
-        ${host.class} = {
-          imports = lib.optionals (host.class == "nixos" && host.nixosWsl) [
-            host.nixosWslModule
-          ];
-          home-manager.extraSpecialArgs = moduleArgs host;
-        };
+        ${host.class}.home-manager.extraSpecialArgs = moduleArgs host;
       };
     };
 in
