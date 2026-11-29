@@ -158,7 +158,7 @@
         name: _:
         let
           parts = lib.splitString "@" name;
-          validName = builtins.length parts == 2 && builtins.all (part: part != "");
+          validName = builtins.length parts == 2 && lib.all (part: part != "") parts;
           configPath = hostsDir + "/${name}/nixpkgs.json";
           metadata =
             if !validName then
