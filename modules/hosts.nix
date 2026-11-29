@@ -44,7 +44,11 @@ let
     {
       \${host.system}.\${host.hostName} = {
         inherit (host) system hostName;
-        inherit name;
+        aspect = den.aspects.hosts.\${name};
+        intoAttr = [
+          (if host.class == "darwin" then "darwinConfigurations" else "nixosConfigurations")
+          name
+        ];
         homeManagerNixpkgsInput = host.homeManagerNixpkgsInput;
 
         users.\${host.username}.classes = [ "homeManager" ];
@@ -112,7 +116,7 @@ in
     lib.mapAttrsToList mkHost registry.hosts
   );
 
-  den.aspects = builtins.listToAttrs (
+  den.aspects.hosts = builtins.listToAttrs (
     lib.mapAttrsToList mkAspect registry.hosts
   );
 }
