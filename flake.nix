@@ -1,5 +1,5 @@
 {
-  description = "Mochou's nix configuration for both NixOS & Nix & macOS";
+  description = "Mochou's Nix configuration for NixOS, nix-darwin, and Home Manager";
 
   # Nix configuration here affects flake evaluation and fetching, not deployed system settings.
   nixConfig = {
