@@ -1,6 +1,6 @@
 {
 
-  den.aspects.desktop-hyprland.homeManager = { mylib, ... }: {
+  den.aspects.desktop.sessions.hyprland.homeManager = { mylib, ... }: {
     programs.noctalia = mylib.mkForceRecursive {
       settings = {
         bar = {

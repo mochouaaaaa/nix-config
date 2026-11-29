@@ -1,26 +1,44 @@
 { den, ... }: {
-  # Platform-neutral workstation role. Platform-specific integration remains
-  # in homeManager.linux and homeManager.darwin.
-  den.aspects = {
-    workstation = {
-      includes = with den.aspects; [
-        cli
-        desktop-vscode
-        desktop-kitty
+  den.aspects.profiles.workstation.base = {
+    includes = [
+      den.aspects.profiles.cli.base
+      den.aspects.programs.editors.vscode
+      den.aspects.programs.terminals.kitty
+    ];
+    homeManager = _: { };
+  };
 
-        (developments-languages {
-          languages = [
-            "python"
-            "go"
-            "rust"
-            "node"
-          ];
-        })
+  den.aspects.profiles.workstation.development = { languages ? [ "python" "go" "rust" "node" ], ... }: {
+    includes = [
+      den.aspects.profiles.workstation.base
+      den.aspects.profiles.cli.development
+      (den.aspects.development.languages { inherit languages; })
+    ];
+    homeManager = _: { };
+  };
 
-      ];
+  den.aspects.profiles.workstation.system = {
+    includes = [
+      den.aspects.profiles.workstation.base
+      den.aspects.profiles.cli.system
+    ];
+    homeManager = _: { };
+  };
 
-      # Keep the aggregate available as a Home Manager module.
-      homeManager = _: { };
-    };
+  den.aspects.profiles.workstation.remote = {
+    includes = [
+      den.aspects.profiles.workstation.base
+      den.aspects.programs.desktop.remote
+    ];
+    homeManager = _: { };
+  };
+
+  den.aspects.profiles.workstation.full = {
+    includes = [
+      den.aspects.profiles.workstation.development
+      den.aspects.profiles.workstation.system
+      den.aspects.profiles.workstation.remote
+    ];
+    homeManager = _: { };
   };
 }

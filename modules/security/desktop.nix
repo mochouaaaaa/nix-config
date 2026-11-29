@@ -1,8 +1,7 @@
 {
-  den.aspects.desktop-common.nixos = {
+  den.aspects.desktop.base.nixos = {
     security = {
       polkit.enable = true;
-
       pam.services = {
         swaylock = { };
         hyprlock = { };

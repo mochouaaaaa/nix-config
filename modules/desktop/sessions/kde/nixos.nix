@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    desktop-kde = {
+    desktop.sessions.kde = {
 
       nixos =
         {

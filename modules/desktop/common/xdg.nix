@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-user.homeManager =
+  den.aspects.desktop.user.homeManager =
     {
       lib,
       config,

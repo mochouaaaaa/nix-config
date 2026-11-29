@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-kde.homeManager =
+  den.aspects.desktop.sessions.kde.homeManager =
     { config, ... }:
     let
       fontConfig = {

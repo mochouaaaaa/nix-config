@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    desktop-kde = {
+    desktop.sessions.kde = {
       includes = [
         den.aspects.desktop-default-apps
       ];

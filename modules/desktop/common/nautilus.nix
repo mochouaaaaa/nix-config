@@ -31,7 +31,7 @@
       };
     };
 
-    desktop-hyprland.includes = [ den.aspects."desktop.nautilus" ];
-    desktop-niri.includes = [ den.aspects."desktop.nautilus" ];
+    desktop.sessions.hyprland.includes = [ den.aspects."desktop.nautilus" ];
+    desktop.sessions.niri.includes = [ den.aspects."desktop.nautilus" ];
   };
 }

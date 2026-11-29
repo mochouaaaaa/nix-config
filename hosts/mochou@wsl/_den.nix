@@ -5,24 +5,16 @@
   includes = with den.aspects; [
     wsl
     linux
-
     core
-    cli
-
-    desktop-vscode
+    profiles.cli.full
+    programs.editors.vscode
   ];
 
   nixos =
-    {
-      username,
-      system,
-      hostName,
-      ...
-    }:
+    { username, system, hostName, ... }:
     {
       networking.hostName = hostName;
       nixpkgs.hostPlatform = system;
-
       wsl.enable = true;
       wsl.defaultUser = username;
       wsl.useWindowsDriver = true;
@@ -30,9 +22,6 @@
       wsl.usbip.enable = true;
       wsl.ssh-agent.enable = true;
       networking.resolvconf.enable = false;
-
       programs.nix-ld.enable = true;
-
     };
-
 }

@@ -1,14 +1,10 @@
 { den, ... }:
 {
-  den.aspects = {
+  den.aspects.display-managers = { dm, ... }: {
+    includes = [ den.aspects.display-managers._.${dm} ];
+  };
 
-    display-managers = { dm, ... }: {
-      includes = [ den.aspects.display-managers._.${dm} ];
-    };
-
-    desktop-user = {
-      includes = [ den.aspects.display-managers._.noctalia ];
-    };
-
+  den.aspects.desktop.user = {
+    includes = [ den.aspects.display-managers._.noctalia ];
   };
 }

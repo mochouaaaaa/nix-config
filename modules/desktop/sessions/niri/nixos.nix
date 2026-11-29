@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    desktop-niri = {
+    desktop.sessions.niri = {
 
       nixos =
         {

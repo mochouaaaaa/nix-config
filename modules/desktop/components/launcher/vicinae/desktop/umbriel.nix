@@ -1,7 +1,7 @@
 {
   den.aspects = {
 
-    desktop-umbriel.homeManager = {
+    desktop.sessions.umbriel.homeManager = {
       programs.umbriel.settings = {
         layer_rule = [
           {

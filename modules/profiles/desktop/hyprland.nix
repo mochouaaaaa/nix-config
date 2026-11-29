@@ -1,14 +1,7 @@
 { den, ... }: {
-  den.aspects = {
-
-    desktop-hyprland = {
-      includes = with den.aspects; [
-        desktop-common
-        workstation
-      ];
-
-      nixos = { };
-    };
-
+  den.aspects.profiles.desktop.sessions.hyprland = {
+    includes = [ den.aspects.desktop.sessions.hyprland ];
+    nixos = _: { };
+    homeManager = _: { };
   };
 }

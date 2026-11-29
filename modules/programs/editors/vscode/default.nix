@@ -1,4 +1,6 @@
 { den, ... }:
 {
-  den.aspects.desktop-vscode.includes = [ den.aspects.editors._.vscode ];
+  den.aspects.programs.editors.vscode.includes = [
+    den.aspects.editors._.vscode
+  ];
 }

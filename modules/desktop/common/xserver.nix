@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-base.nixos = { pkgs, ... }: {
+  den.aspects.desktop.base.nixos = { pkgs, ... }: {
     services.xserver = {
       enable = true;
       excludePackages = with pkgs; [

@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-base.nixos = {
+  den.aspects.desktop.base.nixos = {
     services = {
       sysprof.enable = true;
       power-profiles-daemon.enable = true;

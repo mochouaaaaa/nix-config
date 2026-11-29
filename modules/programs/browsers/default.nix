@@ -1,14 +1,10 @@
 { den, ... }:
 {
-  den.aspects = {
+  den.aspects.browsers = { browsers, ... }: {
+    includes = map (browser: den.aspects.browsers._.${browser}) browsers;
+  };
 
-    browsers = { browsers, ... }: {
-      includes = map (bw: den.aspects.browsers._.${bw}) browsers;
-    };
-
-    desktop-user = {
-      includes = [ (den.aspects.browsers { browsers = [ "firefox" ]; }) ];
-    };
-
+  den.aspects.desktop.user = {
+    includes = [ (den.aspects.browsers { browsers = [ "firefox" ]; }) ];
   };
 }

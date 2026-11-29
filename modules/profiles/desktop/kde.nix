@@ -1,13 +1,7 @@
 { den, ... }: {
-  den.aspects = {
-
-    desktop-kde = {
-      includes = with den.aspects; [
-        desktop-common
-      ];
-
-      nixos = { };
-    };
-
+  den.aspects.profiles.desktop.sessions.kde = {
+    includes = [ den.aspects.desktop.sessions.kde ];
+    nixos = _: { };
+    homeManager = _: { };
   };
 }

@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-common.nixos = {
+  den.aspects.desktop.base.nixos = {
     services.accounts-daemon.enable = true;
   };
 }

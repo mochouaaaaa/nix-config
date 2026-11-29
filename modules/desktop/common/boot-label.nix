@@ -10,9 +10,9 @@ let
 in
 {
   den.aspects = {
-    desktop-hyprland.nixos = mkDesktop "Hyprland";
-    desktop-niri.nixos = mkDesktop "Niri";
-    desktop-umbriel.nixos = mkDesktop "Umbriel";
-    desktop-kde.nixos = mkDesktop "KDE";
+    desktop.sessions.hyprland.nixos = mkDesktop "Hyprland";
+    desktop.sessions.niri.nixos = mkDesktop "Niri";
+    desktop.sessions.umbriel.nixos = mkDesktop "Umbriel";
+    desktop.sessions.kde.nixos = mkDesktop "KDE";
   };
 }

@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    desktop-hyprland = {
+    desktop.sessions.hyprland = {
       includes = [
         den.aspects.desktop-shell.provides.noctalia
         den.aspects.desktop-default-apps

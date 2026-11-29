@@ -1,6 +1,6 @@
 {
 
-  den.aspects.desktop-niri.homeManager = { mylib, ... }: {
+  den.aspects.desktop.sessions.niri.homeManager = { mylib, ... }: {
     programs.noctalia = mylib.mkForceRecursive {
       settings = {
         bar = {

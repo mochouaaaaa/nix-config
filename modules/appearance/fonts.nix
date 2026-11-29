@@ -1,7 +1,7 @@
 { inputs, den, ... }: {
 
   den.aspects = {
-    desktop-user.includes = [ den.aspects.appearance ];
+    desktop.user.includes = [ den.aspects.appearance ];
     appearance = {
       homeManager =
         {

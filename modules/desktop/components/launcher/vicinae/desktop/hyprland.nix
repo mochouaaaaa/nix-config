@@ -1,7 +1,7 @@
 {
   den.aspects = {
 
-    desktop-hyprland.homeManager = { lib, ... }: {
+    desktop.sessions.hyprland.homeManager = { lib, ... }: {
       # programs.vicinae = {
       #   systemd = {
       #     enable = lib.mkForce false;

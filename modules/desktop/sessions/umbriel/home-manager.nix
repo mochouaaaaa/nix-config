@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    desktop-umbriel = {
+    desktop.sessions.umbriel = {
       includes = [
         den.aspects.desktop-shell.provides.noctalia
       ];

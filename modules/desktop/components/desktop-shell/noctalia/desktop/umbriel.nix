@@ -1,6 +1,6 @@
 {
 
-  den.aspects.desktop-umbriel.homeManager = { config, mylib, ... }: {
+  den.aspects.desktop.sessions.umbriel.homeManager = { config, mylib, ... }: {
     programs.noctalia = mylib.mkForceRecursive {
       systemd.enable = false;
       settings = {

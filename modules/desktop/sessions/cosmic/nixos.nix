@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    desktop-cosmic = {
+    desktop.sessions.cosmic = {
 
       nixos =
         { pkgs, ... }:

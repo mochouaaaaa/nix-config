@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    desktop-niri = {
+    desktop.sessions.niri = {
       includes = [
         den.aspects.desktop-shell.provides.noctalia
         den.aspects.desktop-default-apps

@@ -1,7 +1,7 @@
 {
   den.aspects = {
 
-    desktop-niri = {
+    desktop.sessions.niri = {
 
       homeManager = _: {
         # programs.vicinae = {

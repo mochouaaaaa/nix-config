@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    desktop-umbriel = {
+    desktop.sessions.umbriel = {
 
       nixos = {
         programs.umbriel = {

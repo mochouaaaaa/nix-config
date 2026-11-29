@@ -1,13 +1,7 @@
 { den, ... }: {
-  den.aspects = {
-
-    desktop-umbriel = {
-      includes = with den.aspects; [
-        desktop-common
-      ];
-
-      nixos = { };
-    };
-
+  den.aspects.profiles.desktop.sessions.umbriel = {
+    includes = [ den.aspects.desktop.sessions.umbriel ];
+    nixos = _: { };
+    homeManager = _: { };
   };
 }

@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    desktop-hyprland = {
+    desktop.sessions.hyprland = {
 
       nixos =
         {
