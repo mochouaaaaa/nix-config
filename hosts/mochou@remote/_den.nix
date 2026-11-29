@@ -7,7 +7,7 @@
     preservation
 
     ({ user }: {
-      nixos.users.users.${user.userName}.openssh.authorizedKeys.keys = [
+      nixos.users.users.\${user.userName}.openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIECNEOhSUgaHrFy8WYaHcFTTyeBDaS2bNXj/mE7RCkGo nn.mochou+github@gmail.com"
       ];
     })

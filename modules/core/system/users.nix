@@ -14,12 +14,12 @@ _: {
           {
             home = {
               inherit username;
-              homeDirectory = "/${rootName}/${username}";
+              homeDirectory = "/\${rootName}/\${username}";
             };
           };
 
         darwin = {
-          users.users.${username}.home = "/Users/${username}";
+          users.users.\${username}.home = "/Users/\${username}";
         };
 
         nixos =
@@ -35,7 +35,7 @@ _: {
               mutableUsers = false;
               defaultUserShell = pkgs.zsh;
               groups = {
-                "${username}" = { };
+                "\${username}" = { };
                 keys = { };
                 adbusers = { };
                 dialout = { };
@@ -45,8 +45,8 @@ _: {
 
             services.userborn.passwordFilesLocation = "/var/lib/nixos";
 
-            users.users."${username}" = {
-              home = "/home/${username}";
+            users.users."\${username}" = {
+              home = "/home/\${username}";
               inherit (myvars) initialHashedPassword;
               isNormalUser = true;
               extraGroups = [
@@ -61,7 +61,7 @@ _: {
 
             users.users.root = {
               inherit (myvars) initialHashedPassword;
-              openssh.authorizedKeys.keys = config.users.users."${username}".openssh.authorizedKeys.keys;
+              openssh.authorizedKeys.keys = config.users.users."\${username}".openssh.authorizedKeys.keys;
             };
 
             environment.etc =
@@ -70,7 +70,7 @@ _: {
                   lib.attrValues
                   (lib.filter (u: u.uid != null && u.isNormalUser))
                   (lib.concatMapStrings (
-                    u: "${toString u.uid}:${toString (100000 + u.uid * 65536)}:65536\\n"
+                    u: "\${toString u.uid}:\${toString (100000 + u.uid * 65536)}:65536\\\\n"
                   ))
                 ];
               in
