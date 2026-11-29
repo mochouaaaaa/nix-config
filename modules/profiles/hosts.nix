@@ -1,41 +1,24 @@
 {
+  config,
   hostRegistry,
   inputs,
   lib,
   ...
 }:
 {
+  options.hostScopedAspectPaths = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    default = [ ];
+    description = ''
+      Aspect paths that need a Host-scoped module entry. Paths use the
+      flake.aspects tree, with "provides" as an explicit path component.
+    '';
+  };
+
   flake.aspects =
     { aspects, ... }:
     let
       flakeAspectsLib = inputs.flake-aspects.lib inputs.nixpkgs.lib;
-
-      # Collect every named platform Aspect, including nested providers.
-      # Provider paths are flattened to match the existing Host module names
-      # (for example services.provides.ollama -> services-ollama).
-      collectAspects =
-        prefix: attrs:
-        lib.concatMap (
-          name:
-          let
-            aspect = attrs.${name};
-            path = prefix ++ [ name ];
-            isPlatformAspect =
-              builtins.isAttrs aspect && (builtins.hasAttr "nixos" aspect || builtins.hasAttr "darwin" aspect);
-            own = lib.optional isPlatformAspect {
-              name = lib.concatStringsSep "-" path;
-              inherit aspect;
-            };
-            nested =
-              if builtins.isAttrs aspect && builtins.hasAttr "provides" aspect then
-                collectAspects path aspect.provides
-              else
-                [ ];
-          in
-          own ++ nested
-        ) (builtins.attrNames attrs);
-
-      aspectEntries = collectAspects [ ] aspects;
 
       forwardHomeManager =
         {
@@ -54,6 +37,23 @@
           ];
           fromAspect = item: item;
         };
+
+      # Resolve only explicitly registered paths. Enumerating the complete
+      # aspects fixpoint here would make flake.aspects depend on itself.
+      resolveHostScopedAspect =
+        aspectPath:
+        let
+          path = lib.splitString "." aspectPath;
+          aspect = lib.attrByPath path
+            (throw "Unknown Host-scoped Aspect path '${aspectPath}'.")
+            aspects;
+          name = lib.concatStringsSep "-" (lib.filter (part: part != "provides") path);
+        in
+        {
+          inherit name aspect;
+        };
+
+      hostScopedEntries = map resolveHostScopedAspect (lib.unique config.hostScopedAspectPaths);
 
       # Host names identify the machine role; usernames come from Host metadata.
       hostProfiles = {
@@ -105,14 +105,14 @@
         };
       };
 
-      hostScopedAspects = lib.listToAttrs (
+      hostScopedModules = lib.listToAttrs (
         lib.concatMap (
           host:
           let
             profile =
               hostProfiles.${host.hostName}
                 or (throw "Host '${host.username}@${host.hostName}' has no Host Profile.");
-            matchingAspects = lib.filter (entry: builtins.hasAttr profile.class entry.aspect) aspectEntries;
+            matchingAspects = lib.filter (entry: builtins.hasAttr profile.class entry.aspect) hostScopedEntries;
           in
           map (
             entry:
@@ -152,5 +152,5 @@
         ${profile.class} = _: { };
       }
     ) hostRegistry.hostMetadata)
-    // hostScopedAspects;
+    // hostScopedModules;
 }
