@@ -5,16 +5,17 @@ let
     inputs.nur.overlays.default
     inputs.vscode-extensions.overlays.default
     (
-      _final: prev:
+      final: prev:
       let
         system = prev.stdenv.hostPlatform.system;
         channel =
           input:
           import input {
             inherit system;
+            # nixpkgs releases can have incompatible internal config defaults.
             config = {
-              allowBroken = true;
-              allowUnfree = true;
+              inherit (final.config) allowBroken allowUnfree;
+              permittedInsecurePackages = final.config.permittedInsecurePackages or [ ];
             };
           };
         pinnedDarwin = channel inputs.nixpkgs-darwin;
@@ -40,7 +41,7 @@ let
   ];
 in
 {
-  den.aspects.core = {
+  den.aspects.nixpkgs = {
     nixos.nixpkgs.overlays = [
       (lib.composeManyExtensions [
         common

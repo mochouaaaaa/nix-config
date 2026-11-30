@@ -1,4 +1,4 @@
-_:
+{ den, ... }:
 let
   config = {
     allowBroken = true;
@@ -6,35 +6,15 @@ let
   };
 in
 {
-  den.aspects.core = {
+  den.schema.host.includes = [ den.aspects.nixpkgs ];
+
+  den.aspects.nixpkgs = {
+    os.nixpkgs = { inherit config; };
+
     homeManager =
-      {
-        lib,
-        osConfig,
-        ...
-      }:
-      {
-
-        config = {
-          nixpkgs = lib.optionalAttrs (osConfig == null || !osConfig.home-manager.useGlobalPkgs) {
-            inherit config;
-          };
-
-        };
+      { lib, osConfig, ... }:
+      lib.optionalAttrs (osConfig == null || !osConfig.home-manager.useGlobalPkgs) {
+        nixpkgs = { inherit config; };
       };
-
-    nixos = _: {
-      nixpkgs = {
-        inherit config;
-      };
-    };
-
-    darwin = _: {
-      nixpkgs = {
-        inherit config;
-      };
-    };
-
   };
-
 }
