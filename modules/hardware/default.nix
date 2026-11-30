@@ -9,8 +9,6 @@ in
       ...
     }:
     {
-      includes = map
-        (name: den.aspects.hardware._.${name})
-        (lib.subtractLists disabled allHardwares);
+      includes = map (name: den.aspects.hardware._.${name}) (lib.subtractLists disabled allHardwares);
     };
 }

@@ -1,25 +1,27 @@
 {
+  den.default.nixos = { lib, ... }: {
+    options.profiles.hardware.kvm = {
+      enable = lib.mkEnableOption "KVM tuning (nested virtualization and optional MSR handling)";
+
+      cpuVendor = lib.mkOption {
+        type = lib.types.enum [
+          "amd"
+          "intel"
+        ];
+        default = "amd";
+        description = "CPU vendor used to select the KVM kernel module.";
+      };
+
+      ignoreMsrs = lib.mkEnableOption "Ignore unhandled MSR accesses (needed by some macOS guests).";
+    };
+  };
+
   den.aspects.hardware.provides.kvm.nixos =
     { lib, config, ... }:
     let
       cfg = config.profiles.hardware.kvm;
     in
     {
-      options.profiles.hardware.kvm = {
-        enable = lib.mkEnableOption "KVM tuning (nested virtualization and optional MSR handling)";
-
-        cpuVendor = lib.mkOption {
-          type = lib.types.enum [
-            "amd"
-            "intel"
-          ];
-          default = "amd";
-          description = "CPU vendor used to select the KVM kernel module.";
-        };
-
-        ignoreMsrs = lib.mkEnableOption "Ignore unhandled MSR accesses (needed by some macOS guests).";
-      };
-
       config = lib.mkIf cfg.enable {
         boot.extraModprobeConfig = lib.concatStringsSep "\n" (
           lib.optional (cfg.cpuVendor == "amd") "options kvm_amd nested=1"

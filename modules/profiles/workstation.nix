@@ -8,14 +8,24 @@
     homeManager = _: { };
   };
 
-  den.aspects.profiles.workstation.development = { languages ? [ "python" "go" "rust" "node" ], ... }: {
-    includes = [
-      den.aspects.profiles.workstation.base
-      den.aspects.profiles.cli.development
-      (den.aspects.development.languages { inherit languages; })
-    ];
-    homeManager = _: { };
-  };
+  den.aspects.profiles.workstation.development =
+    {
+      languages ? [
+        "python"
+        "go"
+        "rust"
+        "node"
+      ],
+      ...
+    }:
+    {
+      includes = [
+        den.aspects.profiles.workstation.base
+        den.aspects.profiles.cli.development
+        (den.aspects.development.languages { inherit languages; })
+      ];
+      homeManager = _: { };
+    };
 
   den.aspects.profiles.workstation.system = {
     includes = [

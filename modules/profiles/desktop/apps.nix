@@ -8,7 +8,22 @@
   den.aspects.profiles.desktop.apps.communication = {
     includes = [
       (den.aspects.programs.desktop.communication {
-        communication = [ "discord" "materialgram" "tencent" ];
+        communication = [
+          "discord"
+          "materialgram"
+          "tencent"
+        ];
+      })
+    ];
+  };
+
+  den.aspects.profiles.desktop.apps.inputs = {
+    includes = [
+      (den.aspects.inputs {
+        inputs = [
+          "xremap"
+          "rime"
+        ];
       })
     ];
   };
@@ -47,11 +62,16 @@
     includes = [ den.aspects.programs.desktop.api-clients ];
   };
 
-  den.aspects.profiles.desktop.apps.database = { databases ? [ ], ... }: {
-    includes = [
-      (den.aspects.programs.desktop.database { inherit databases; })
-    ];
-  };
+  den.aspects.profiles.desktop.apps.database =
+    {
+      databases ? [ ],
+      ...
+    }:
+    {
+      includes = [
+        (den.aspects.programs.desktop.database { inherit databases; })
+      ];
+    };
 
   den.aspects.profiles.desktop.apps.flatpak = {
     includes = [ den.aspects.desktop.flatpak ];
@@ -60,6 +80,7 @@
   den.aspects.profiles.desktop.full = {
     includes = [
       den.aspects.profiles.desktop.base
+      den.aspects.profiles.desktop.apps.inputs
       den.aspects.profiles.desktop.apps.browsers
       den.aspects.profiles.desktop.apps.communication
       den.aspects.profiles.desktop.apps.office
