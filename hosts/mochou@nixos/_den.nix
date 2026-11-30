@@ -2,6 +2,8 @@
 {
   includes = with den.aspects; [
     linux
+
+    profiles.cli.full
     profiles.desktop.full
     profiles.desktop.sessions.niri
     profiles.workstation.development
@@ -14,7 +16,10 @@
     (services-dns { enabled = [ "mosdns" ]; })
     (services-proxy { enabled = [ "dae-mihomo" ]; })
     (virtualisations {
-      enabled = [ "podman" "qemu" ];
+      enabled = [
+        "podman"
+        "qemu"
+      ];
     })
     (services { disabled = [ ]; })
     (hardware { disabled = [ ]; })

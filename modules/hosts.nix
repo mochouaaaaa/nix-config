@@ -1,24 +1,43 @@
 {
   inputs,
   lib,
-  self,
   config,
   den,
   ...
 }:
 
 let
-  registry = import ../lib/host-registry.nix {
-    inherit inputs lib;
-    inherit (config) hosts;
-    hostsDir = ../hosts;
-  };
+  hostsDir = ../hosts;
+  hostDirectories = lib.filterAttrs (_: type: type == "directory") (builtins.readDir hostsDir);
 
-  moduleArgs = host: {
-    inherit inputs self;
-    inherit (host) homeManagerNixpkgsInput;
-    inherit (config) myvars;
-  };
+  resolveHost =
+    name: _:
+    let
+      parts = lib.splitString "@" name;
+      versionsPath = hostsDir + "/${name}/versions.nix";
+      metadata =
+        if builtins.length parts != 2 || builtins.any (part: part == "") parts then
+          throw "Invalid Host directory '${name}', expected <username>@<hostname>."
+        else if !builtins.pathExists versionsPath then
+          throw "Host '${name}' is missing versions.nix."
+        else
+          (import versionsPath).host or (throw "Host '${name}' must define host.system in versions.nix.");
+      system = metadata.system or (throw "Host '${name}' must define host.system in versions.nix.");
+    in
+    {
+      username = builtins.elemAt parts 0;
+      hostName = builtins.elemAt parts 1;
+      inherit system;
+      wsl = metadata.wsl or { };
+      path = hostsDir + "/${name}";
+    };
+
+  hosts = lib.mapAttrs resolveHost hostDirectories;
+  hostMetadata = lib.mapAttrs (name: host: {
+    inherit (host) username hostName system;
+    class = config.den.hosts.${host.system}.${name}.class;
+    nixosWsl = host.wsl.enable or false;
+  }) hosts;
 
   nixFiles =
     dir:
@@ -39,80 +58,63 @@ let
         [ ]
     ) (builtins.attrNames entries);
 
-  mkHost =
-    name: host:
-    {
-      ${name} = {
-        inherit (host) system hostName;
-        aspect = den.aspects.hosts.${name};
-        intoAttr = [
-          (if host.class == "darwin" then "darwinConfigurations" else "nixosConfigurations")
-          name
-        ];
-        homeManagerNixpkgsInput = host.homeManagerNixpkgsInput;
+  mkHost = name: host: {
+    inherit (host) system hostName wsl;
+    aspect = den.aspects.hosts.${name};
+    users.${host.username}.classes = [ "homeManager" ];
+  };
 
-        users.${host.username}.classes = [ "homeManager" ];
+  mkAspect = _: host: {
+    includes =
+      map (
+        path:
+        let
+          imported = import path;
+        in
+        if path == host.path + "/versions.nix" then builtins.removeAttrs imported [ "host" ] else imported
+      ) (nixFiles host.path)
+      ++ [ (import (host.path + "/_den.nix") { inherit den; }) ];
 
-        home-manager.module =
-          inputs.${host.homeManagerInput}.${host.class + "Modules"}.home-manager;
-
-        instantiate =
-          args:
-          inputs.${host.osInput}.lib.${
-            if host.class == "darwin" then "darwinSystem" else "nixosSystem"
-          } {
-            inherit (args) modules;
-            specialArgs = moduleArgs host;
-          };
-      }
-      // lib.optionalAttrs host.nixosWsl {
-        wsl.enable = true;
-        wsl.module = host.nixosWslModule;
-      };
-    };
-
-  mkAspect =
-    name: host:
-    let
-      hostFiles = lib.listToAttrs (
-        map (
-          path:
-          let
-            relativePath = lib.removePrefix "${toString host.path}/" (toString path);
-            aspectName = lib.removeSuffix ".nix" (lib.replaceStrings [ "/" ] [ "-" ] relativePath);
-            imported = import path;
-          in
-          {
-            name = aspectName;
-            value =
-              imported;
-          }
-        ) (nixFiles host.path)
-      );
-
-      composition = import (host.path + "/_den.nix") { inherit den; };
-      aspects = hostFiles // { inherit composition; };
-    in
-    {
-      inherit name;
-      value = {
-        provides = aspects;
-        includes = builtins.attrValues aspects;
-
-        ${host.class}.home-manager.extraSpecialArgs = moduleArgs host;
-      };
-    };
+    os.home-manager.extraSpecialArgs = { inherit inputs; };
+  };
 in
 {
-  flake.lib.hostMetadata = registry.hostMetadata;
+  den.default = {
+    os._module.args = {
+      inherit (inputs) self;
+      inherit (config) myvars;
+    };
+    homeManager._module.args = {
+      inherit (inputs) self;
+      inherit (config) myvars;
+    };
+  };
+
+  flake.lib.hostMetadata = builtins.deepSeq hostMetadata hostMetadata;
 
   den.schema.user.includes = [ den.batteries.host-aspects ];
+  den.schema.host = { config, ... }: {
+    instantiate =
+      args:
+      (
+        if config.class == "darwin" then
+          (if config.system == "x86_64-darwin" then inputs.nix-darwin else inputs.darwin).lib.darwinSystem
+        else
+          inputs.nixpkgs.lib.nixosSystem
+      )
+        {
+          inherit (args) modules;
+          specialArgs = { inherit inputs; };
+        };
+    home-manager.module = lib.mkIf (config.class == "darwin") (
+      if config.system == "x86_64-darwin" then
+        inputs.home-manager-darwin.darwinModules.home-manager
+      else
+        inputs.home-manager.darwinModules.home-manager
+    );
+  };
 
-  den.hosts = lib.foldl' lib.recursiveUpdate { } (
-    lib.mapAttrsToList mkHost registry.hosts
-  );
+  den.hosts = lib.mapAttrs mkHost hosts;
 
-  den.aspects.hosts = builtins.listToAttrs (
-    lib.mapAttrsToList mkAspect registry.hosts
-  );
+  den.aspects.hosts = lib.mapAttrs mkAspect hosts;
 }
