@@ -7,9 +7,6 @@
       ...
     }:
     {
-      # This aspect configures Rime themes, so include its option/provider aspect.
-      includes = [ den.aspects.inputs._.rime ];
-
       profiles.rime.themes = {
         dark = "noctalia";
         light = "noctalia";

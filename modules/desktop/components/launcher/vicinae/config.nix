@@ -1,10 +1,23 @@
 {
-  den.aspects.launcher.provides.vicinae.homeManager =
+  den.default.homeManager =
     {
       lib,
       pkgs,
-      config,
       inputs,
+      ...
+    }:
+    {
+      options.profiles.vicinae.extensions = lib.mkOption {
+        type = lib.types.attrsOf lib.types.package;
+        default = inputs.vicinae-extensions.packages.${pkgs.stdenv.hostPlatform.system};
+        readOnly = true;
+      };
+    };
+
+  den.aspects.launcher.provides.vicinae.homeManager =
+    {
+      lib,
+      config,
       ...
     }:
     let
@@ -13,14 +26,6 @@
       defaultFont = config.profiles.fonts.default or "Monaco Nerd Font";
     in
     {
-
-      options.profiles.vicinae = {
-        extensions = lib.mkOption {
-          type = lib.types.attrsOf lib.types.package;
-          default = inputs.vicinae-extensions.packages.${pkgs.stdenv.hostPlatform.system};
-          readOnly = true;
-        };
-      };
 
       config = {
 
@@ -120,19 +125,20 @@
 
   den.aspects.preservation.includes = [
     ({ user }: {
-      nixos = {
-      lib,
-      config,
-      ...
-    }:
-    {
-      profiles.preservation.users.${user.userName}.directories =
-        lib.optionals config.home-manager.users.${user.userName}.programs.vicinae.enable
-          [
-            ".local/state/vicinae"
-            ".local/share/vicinae"
-          ];
-    };
+      nixos =
+        {
+          lib,
+          config,
+          ...
+        }:
+        {
+          profiles.preservation.users.${user.userName}.directories =
+            lib.optionals config.home-manager.users.${user.userName}.programs.vicinae.enable
+              [
+                ".local/state/vicinae"
+                ".local/share/vicinae"
+              ];
+        };
     })
   ];
 

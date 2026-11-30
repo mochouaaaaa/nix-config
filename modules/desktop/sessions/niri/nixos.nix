@@ -13,7 +13,7 @@
               }:
               let
                 nixosNiri = config.programs.niri;
-                userName = user.userName;
+                inherit (user) userName;
               in
               {
                 programs.niri = {

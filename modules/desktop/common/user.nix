@@ -1,6 +1,7 @@
 _: {
   den.aspects.desktop.user = {
-    homeManager = { pkgs, myvars, ... }:
+    homeManager =
+      { pkgs, myvars, ... }:
       let
         face = pkgs.fetchurl {
           url = "https://github.com/${myvars.githubUsername}.png";

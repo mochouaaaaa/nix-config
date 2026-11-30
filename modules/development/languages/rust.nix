@@ -33,15 +33,16 @@
             ...
           }:
           let
-            userName = user.userName;
+            inherit (user) userName;
             homePackages = config.home-manager.users.${userName}.home.packages;
           in
           {
             profiles.preservation.users.${userName}.directories =
-              lib.optionals (lib.elem pkgs.rustup homePackages) [
-                ".local/share/cargo"
-                ".local/share/rustup"
-              ];
+              lib.optionals (lib.elem pkgs.rustup homePackages)
+                [
+                  ".local/share/cargo"
+                  ".local/share/rustup"
+                ];
           };
       }
     )

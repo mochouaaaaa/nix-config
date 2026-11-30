@@ -2,21 +2,22 @@
   den.aspects = {
     preservation.includes = [
       ({ user }: {
-        nixos = {
-        lib,
-        config,
-        ...
-      }:
-      {
-        profiles.preservation.users.${user.userName}.directories =
-          lib.optionals config.services.gnome.gnome-keyring.enable
-            [
-              {
-                directory = ".local/share/keyrings";
-                mode = "0700";
-              }
-            ];
-      };
+        nixos =
+          {
+            lib,
+            config,
+            ...
+          }:
+          {
+            profiles.preservation.users.${user.userName}.directories =
+              lib.optionals config.services.gnome.gnome-keyring.enable
+                [
+                  {
+                    directory = ".local/share/keyrings";
+                    mode = "0700";
+                  }
+                ];
+          };
       })
     ];
 

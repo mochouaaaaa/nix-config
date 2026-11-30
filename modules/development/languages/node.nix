@@ -82,7 +82,7 @@
               ...
             }:
             let
-              userName = user.userName;
+              inherit (user) userName;
               homeConfig = config.home-manager.users.${userName};
               homePackages = homeConfig.home.packages;
               pnpm = homeConfig.programs.pnpm;

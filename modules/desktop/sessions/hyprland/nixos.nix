@@ -15,7 +15,7 @@
               }:
               let
                 nixosHyprland = config.programs.hyprland;
-                userName = user.userName;
+                inherit (user) userName;
               in
               {
                 programs.hyprland = {

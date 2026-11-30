@@ -60,23 +60,22 @@
             ...
           }:
           let
-            userName = user.userName;
+            inherit (user) userName;
             hasHM = options ? home-manager;
           in
           {
             profiles.preservation.users.${userName}.directories =
-              lib.optionals (
-                hasHM && config.home-manager.users.${userName}.programs.noctalia.enable
-              ) [
-                # ".cache/noctalia"
-                ".local/state/noctalia/chromium-based"
-                ".local/state/noctalia/clipboard"
-                ".local/state/noctalia/community-palettes"
-                ".local/state/noctalia/community-templates"
-                ".local/state/noctalia/notification_history_assets"
-                ".local/state/noctalia/plugin-cache"
-                ".local/state/noctalia/plugins"
-              ];
+              lib.optionals (hasHM && config.home-manager.users.${userName}.programs.noctalia.enable)
+                [
+                  # ".cache/noctalia"
+                  ".local/state/noctalia/chromium-based"
+                  ".local/state/noctalia/clipboard"
+                  ".local/state/noctalia/community-palettes"
+                  ".local/state/noctalia/community-templates"
+                  ".local/state/noctalia/notification_history_assets"
+                  ".local/state/noctalia/plugin-cache"
+                  ".local/state/noctalia/plugins"
+                ];
           };
       }
     )

@@ -1,7 +1,13 @@
 {
   den.aspects.desktop.flatpak = {
     homeManager =
-      { inputs, lib, pkgs, config, ... }:
+      {
+        inputs,
+        lib,
+        pkgs,
+        config,
+        ...
+      }:
       {
         imports = [ inputs.nix-flatpak.homeManagerModules.nix-flatpak ];
         home.packages = with pkgs; [ flatpak ];
@@ -36,19 +42,24 @@
     nixos = _: { };
   };
 
-  den.aspects.preservation.nixos =
-    { lib, config, username, ... }:
-    let
-      flatpakEnabled = config.home-manager.users.${username}.services.flatpak.enable or false;
-    in
-    {
-      profiles.preservation = lib.mkIf flatpakEnabled {
-        users.${username}.directories = [
-          ".local/share/containers"
-          ".local/share/flatpak"
-          ".var/app"
-        ];
-        directories = [ "/var/lib/flatpak" ];
-      };
-    };
+  den.aspects.preservation.includes = [
+    ({ user }: {
+      nixos =
+        { lib, config, ... }:
+        let
+          inherit (user) userName;
+          flatpakEnabled = config.home-manager.users.${userName}.services.flatpak.enable or false;
+        in
+        {
+          profiles.preservation = lib.mkIf flatpakEnabled {
+            users.${userName}.directories = [
+              ".local/share/containers"
+              ".local/share/flatpak"
+              ".var/app"
+            ];
+            directories = [ "/var/lib/flatpak" ];
+          };
+        };
+    })
+  ];
 }
