@@ -15,25 +15,30 @@
     };
 
   den.aspects.preservation.includes = [
-    ({ user }: {
-      nixos = {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
-    let
-      homePackages = config.home-manager.users.${user.userName}.home.packages or [ ];
-    })
+    (
+      { user }:
+      {
+        nixos =
+          {
+            lib,
+            pkgs,
+            config,
+            ...
+          }:
+          let
+            userName = user.userName;
+            homePackages = config.home-manager.users.${userName}.home.packages or [ ];
+          in
+          {
+            profiles.preservation.users.${userName}.directories =
+              lib.optionals (lib.elem pkgs.fractal homePackages) [
+                ".local/share/fractal"
+                ".cache/fractal"
+              ]
+              ++ lib.optionals (pkgs ? qq && lib.elem pkgs.qq homePackages) [ ".config/QQ" ];
+          };
+      }
+    )
   ];
-    in
-    {
-      profiles.preservation.users.${username}.directories =
-        lib.optionals (lib.elem pkgs.fractal homePackages) [
-          ".local/share/fractal"
-          ".cache/fractal"
-        ]
-        ++ lib.optionals (pkgs ? qq && lib.elem pkgs.qq homePackages) [ ".config/QQ" ];
-    };
 
 }

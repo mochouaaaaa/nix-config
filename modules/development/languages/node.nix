@@ -71,24 +71,30 @@
     # Preserve global package-manager state only when installed through Home Manager.
     # Project-local Node.js runtimes are intentionally not inferred here.
     preservation.includes = [
-      ({ user }: {
-        nixos = {
-        lib,
-        pkgs,
-        config,
-        ...
-      }:
-      let
-        homePackages = config.home-manager.users.${user.userName}.home.packages;
-      })
+      (
+        { user }:
+        {
+          nixos =
+            {
+              lib,
+              pkgs,
+              config,
+              ...
+            }:
+            let
+              userName = user.userName;
+              homeConfig = config.home-manager.users.${userName};
+              homePackages = homeConfig.home.packages;
+              pnpm = homeConfig.programs.pnpm;
+            in
+            {
+              profiles.preservation.users.${userName}.directories =
+                lib.optionals (lib.elem pkgs.nodejs homePackages) [ ".npm" ]
+                ++ lib.optionals (lib.elem pkgs.yarn homePackages) [ ".yarn" ]
+                ++ lib.optionals pnpm.enable [ ".local/share/pnpm" ];
+            };
+        }
+      )
     ];
-        pnpm = config.home-manager.users.${username}.programs.pnpm;
-      in
-      {
-        profiles.preservation.users.${username}.directories =
-          lib.optionals (lib.elem pkgs.nodejs homePackages) [ ".npm" ]
-          ++ lib.optionals (lib.elem pkgs.yarn homePackages) [ ".yarn" ]
-          ++ lib.optionals pnpm.enable [ ".local/share/pnpm" ];
-      };
   };
 }

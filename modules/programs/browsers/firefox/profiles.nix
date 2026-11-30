@@ -9,9 +9,6 @@
     }:
     let
       inherit (lib) genAttrs;
-    })
-  ];
-
       nixSearchEngine = name: template: alias: {
         ${name} = {
           urls = [
@@ -302,7 +299,7 @@
         enable = true;
         languagePacks = [ "zh-CN" ];
 
-        profiles.${username} = {
+        profiles.${user.userName} = {
           isDefault = true;
           containersForce = true;
           containers = {
@@ -358,4 +355,6 @@
         };
       };
     };
+    })
+  ];
 }

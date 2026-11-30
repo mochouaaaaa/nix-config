@@ -22,24 +22,28 @@
   };
 
   den.aspects.preservation.includes = [
-    ({ user }: {
-      nixos = {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
-    let
-      homePackages = config.home-manager.users.${user.userName}.home.packages;
-    })
+    (
+      { user }:
+      {
+        nixos =
+          {
+            lib,
+            pkgs,
+            config,
+            ...
+          }:
+          let
+            userName = user.userName;
+            homePackages = config.home-manager.users.${userName}.home.packages;
+          in
+          {
+            profiles.preservation.users.${userName}.directories =
+              lib.optionals (lib.elem pkgs.rustup homePackages) [
+                ".local/share/cargo"
+                ".local/share/rustup"
+              ];
+          };
+      }
+    )
   ];
-    in
-    {
-      profiles.preservation.users.${username}.directories =
-        lib.optionals (lib.elem pkgs.rustup homePackages)
-          [
-            ".local/share/cargo"
-            ".local/share/rustup"
-          ];
-    };
 }

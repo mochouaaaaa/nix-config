@@ -21,18 +21,31 @@
     };
 
   den.aspects.preservation.includes = [
-    ({ user }: {
-      nixos = { lib, config, options, ... }:
-    let hasHm = options ? home-manager;
-    })
+    (
+      { user }:
+      {
+        nixos =
+          {
+            lib,
+            config,
+            options,
+            ...
+          }:
+          let
+            userName = user.userName;
+            hasHm = options ? home-manager;
+          in
+          {
+            profiles.preservation.users.${userName}.directories =
+              lib.optionals (
+                hasHm && config.home-manager.users.${userName}.programs.kitty.enable
+              ) [
+                ".config/kitty"
+              ];
+          };
+      }
+    )
   ];
-    in
-    {
-      profiles.preservation.users.${username}.directories =
-        lib.optionals (hasHm && config.home-manager.users.${username}.programs.kitty.enable) [
-          ".config/kitty"
-        ];
-    };
 
   den.aspects.desktop.sessions.kde.homeManager = {
     programs.kitty.extraConfig = "# hide_window_decorations yes";

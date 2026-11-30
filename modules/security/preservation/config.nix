@@ -1,18 +1,20 @@
 {
   den.aspects.preservation.includes = [
-    ({ user }: {
-      nixos = {
-      lib,
-      inputs,
-      config,
-      ...
-    }:
-    let
-      cfg = config.profiles.preservation;
-    })
-  ];
-    in
-    {
+    (
+      { user }:
+      {
+        nixos =
+          {
+            lib,
+            inputs,
+            config,
+            ...
+          }:
+          let
+            userName = user.userName;
+            cfg = config.profiles.preservation;
+          in
+          {
       imports = [
         inputs.preservation.nixosModules.default
       ];
@@ -24,7 +26,7 @@
       preservation.enable = true;
       preservation.preserveAt.${cfg.storagePath} = {
         inherit (cfg) directories files;
-        users.${username} = cfg.users.${username} or { };
+        users.${userName} = cfg.users.${userName} or { };
       };
 
       profiles.preservation = {
@@ -57,7 +59,7 @@
           }
         ];
 
-        users.${username} = {
+        users.${userName} = {
           commonMountOptions = [ "x-gvfs-hide" ];
           directories = [
             ".icons"
@@ -125,18 +127,18 @@
       systemd.tmpfiles.settings.preservation =
         let
           permission = {
-            user = username;
+            user = userName;
             group = "users";
             mode = "0755";
           };
         in
         {
-          "/home/${username}/.config".d = permission;
-          "/home/${username}/.cache".d = permission;
-          "/home/${username}/.local".d = permission;
-          "/home/${username}/.local/share".d = permission;
-          "/home/${username}/.local/state".d = permission;
-          "/home/${username}/.local/state/nix".d = permission;
+          "/home/${userName}/.config".d = permission;
+          "/home/${userName}/.cache".d = permission;
+          "/home/${userName}/.local".d = permission;
+          "/home/${userName}/.local/share".d = permission;
+          "/home/${userName}/.local/state".d = permission;
+          "/home/${userName}/.local/state/nix".d = permission;
         };
 
       systemd.suppressedSystemUnits = [ "systemd-machine-id-commit.service" ];
@@ -152,5 +154,8 @@
         ];
       };
 
-    };
+          };
+      }
+    )
+  ];
 }
