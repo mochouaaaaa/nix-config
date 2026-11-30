@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-niri.homeManager = { lib, pkgs, ... }: {
+  den.aspects.desktop.sessions.niri.homeManager = { lib, pkgs, ... }: {
 
     wayland.windowManager.niri.settings.binds =
       let

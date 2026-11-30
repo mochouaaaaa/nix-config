@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-niri.homeManager = {
+  den.aspects.desktop.sessions.niri.homeManager = {
 
     wayland.windowManager.niri.settings = {
       _children = [
