@@ -34,24 +34,28 @@ in
   # Preserve TinyRDM data only when its package is in the user's effective
   # Home Manager package set.
   den.aspects.preservation.includes = [
-    ({ user }: {
-      nixos = {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
-    let
-      homePackages = config.home-manager.users.${user.userName}.home.packages or [ ];
-    })
+    (
+      { user }:
+      {
+        nixos =
+          {
+            lib,
+            pkgs,
+            config,
+            ...
+          }:
+          let
+            userName = user.userName;
+            homePackages = config.home-manager.users.${userName}.home.packages or [ ];
+            tiny-rdm = mkTinyRdm pkgs;
+          in
+          {
+            profiles.preservation.users.${userName}.directories =
+              lib.optionals (lib.elem tiny-rdm homePackages) [
+                ".config/TinyRDM"
+              ];
+          };
+      }
+    )
   ];
-      tiny-rdm = mkTinyRdm pkgs;
-    in
-    {
-      profiles.preservation.users.${username}.directories =
-        lib.optionals (lib.elem tiny-rdm homePackages)
-          [
-            ".config/TinyRDM"
-          ];
-    };
 }

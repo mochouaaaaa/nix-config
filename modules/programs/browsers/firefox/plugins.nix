@@ -1,16 +1,14 @@
 {
   den.aspects.browsers.provides.firefox.includes = [
-    ({ user }: {
-      homeManager = {
-      pkgs,
-      ...
-    }:
-    let
-      rycee-addons = pkgs.nur.repos.rycee.firefox-addons;
-    })
-  ];
+    (
+      { user }:
+      {
+        homeManager =
+          { pkgs, ... }:
+          let
+            rycee-addons = pkgs.nur.repos.rycee.firefox-addons;
 
-      # --- Custom Plugin Derivations ---
+            # --- Custom Plugin Derivations ---
       bewlybewly-plugin = rycee-addons.buildFirefoxXpiAddon rec {
         pname = "bewlybewly";
         version = "0.41.1";
@@ -66,7 +64,7 @@
     in
     {
 
-      programs.firefox.profiles."${username}" = {
+      programs.firefox.profiles."${user.userName}" = {
         extensions = {
           force = true;
           packages = [
@@ -214,5 +212,8 @@
         };
       };
 
-    };
+          };
+      }
+    )
+  ];
 }

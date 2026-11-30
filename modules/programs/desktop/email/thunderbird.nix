@@ -57,8 +57,6 @@
             };
           };
         };
-      })
-    ];
       in
       {
         accounts.email.accounts = lib.mapAttrs (_: account: account) emailAccounts;
@@ -66,7 +64,7 @@
         programs.thunderbird = {
           enable = true;
 
-          profiles.${username} = {
+          profiles.${user.userName} = {
             isDefault = true;
             withExternalGnupg = true;
 
@@ -125,6 +123,9 @@
           };
         };
       };
+      }
+    )
+  ];
 
     preservation.includes = [
       ({ user }: {
