@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  den.aspects.core.homeManager =
+  den.default.homeManager =
     {
       lib,
       config,

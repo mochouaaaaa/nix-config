@@ -9,12 +9,8 @@ in
   den.aspects.core = {
     homeManager =
       {
-        self,
         lib,
-        inputs,
         osConfig,
-
-        homeManagerNixpkgsInput,
         ...
       }:
       {
@@ -22,26 +18,20 @@ in
         config = {
           nixpkgs = lib.optionalAttrs (osConfig == null || !osConfig.home-manager.useGlobalPkgs) {
             inherit config;
-            overlays = [ self.overlays.home-manager ];
           };
 
-          _module.args = lib.optionalAttrs (homeManagerNixpkgsInput != null) {
-            pkgsPath = inputs.${homeManagerNixpkgsInput}.outPath;
-          };
         };
       };
 
-    nixos = { self, ... }: {
+    nixos = _: {
       nixpkgs = {
         inherit config;
-        overlays = [ self.overlays.nixos ];
       };
     };
 
-    darwin = { self, ... }: {
+    darwin = _: {
       nixpkgs = {
         inherit config;
-        overlays = [ self.overlays.darwin ];
       };
     };
 

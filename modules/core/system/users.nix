@@ -3,7 +3,7 @@ _: {
     (
       { user }:
       let
-        userName = user.userName;
+        inherit (user) userName;
       in
       {
         homeManager =
@@ -69,9 +69,7 @@ _: {
                 autosubs = lib.pipe config.users.users [
                   lib.attrValues
                   (lib.filter (u: u.uid != null && u.isNormalUser))
-                  (lib.concatMapStrings (
-                    u: "${toString u.uid}:${toString (100000 + u.uid * 65536)}:65536\\n"
-                  ))
+                  (lib.concatMapStrings (u: "${toString u.uid}:${toString (100000 + u.uid * 65536)}:65536\\n"))
                 ];
               in
               lib.optionalAttrs config.services.userborn.enable {

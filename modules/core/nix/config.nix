@@ -1,19 +1,14 @@
-{
-  inputs,
-  ...
-}:
+_:
 let
 
-  mkNixConfig = nixpkgsInput: pkgs: userName: {
+  mkNixConfig = pkgs: userName: {
     package = pkgs.nix;
 
-    nixPath = [ "nixpkgs=${nixpkgsInput}" ];
+    nixPath = [ "nixpkgs=${toString pkgs.stable.path}" ];
 
     registry.nixpkgs.to = {
-      type = "github";
-      owner = "NixOS";
-      repo = "nixpkgs";
-      inherit (nixpkgsInput) rev;
+      type = "path";
+      path = toString pkgs.stable.path;
     };
 
     channel.enable = false;
@@ -107,39 +102,39 @@ in
       };
     };
 
-    core.includes = [ ({ user }: {
-      nixos =
-        {
-          lib,
-          pkgs,
-          osInput,
-          ...
-        }:
-        {
-          nix = lib.recursiveUpdate (mkNixConfig inputs.${osInput} pkgs user.userName) {
-            optimise.dates = "weekly";
-          };
-        };
-
-      darwin =
-        {
-          lib,
-          pkgs,
-          osInput,
-          ...
-        }:
-        {
-          nix = lib.recursiveUpdate (mkNixConfig inputs.${osInput} pkgs user.userName) {
-            settings = {
-              sandbox = "relaxed";
-            }
-            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isAarch64 {
-              extra-platforms = "x86_64-darwin";
+    core.includes = [
+      ({ user }: {
+        nixos =
+          {
+            lib,
+            pkgs,
+            ...
+          }:
+          {
+            nix = lib.recursiveUpdate (mkNixConfig pkgs user.userName) {
+              optimise.dates = "weekly";
             };
           };
-        };
 
-    }) ];
+        darwin =
+          {
+            lib,
+            pkgs,
+            ...
+          }:
+          {
+            nix = lib.recursiveUpdate (mkNixConfig pkgs user.userName) {
+              settings = {
+                sandbox = "relaxed";
+              }
+              // lib.optionalAttrs pkgs.stdenv.hostPlatform.isAarch64 {
+                extra-platforms = "x86_64-darwin";
+              };
+            };
+          };
+
+      })
+    ];
   };
 
 }

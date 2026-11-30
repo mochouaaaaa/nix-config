@@ -17,16 +17,17 @@
 
   den.aspects.preservation.includes = [
     ({ user }: {
-      nixos = {
-      lib,
-      config,
-      ...
-    }:
-    {
-      profiles.preservation.users.${user.userName}.directories =
-        lib.optional config.home-manager.users.${user.userName}.programs.antigravity-cli.enable
-          ".antigravity-ide";
-    };
+      nixos =
+        {
+          lib,
+          config,
+          ...
+        }:
+        {
+          profiles.preservation.users.${user.userName}.directories =
+            lib.optional config.home-manager.users.${user.userName}.programs.antigravity-cli.enable
+              ".antigravity-ide";
+        };
     })
   ];
 

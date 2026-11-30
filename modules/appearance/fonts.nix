@@ -1,5 +1,34 @@
 { inputs, den, ... }: {
 
+  den.default.homeManager = { lib, ... }: {
+    options.profiles.fonts = {
+      default = lib.mkOption {
+        type = lib.types.str;
+        default = "Monaco Nerd Font";
+      };
+      serif = lib.mkOption {
+        type = lib.types.str;
+        default = "Source Han Serif";
+      };
+      sansSerif = lib.mkOption {
+        type = lib.types.str;
+        default = "Source Han Sans";
+      };
+      monospace = lib.mkOption {
+        type = lib.types.str;
+        default = "Maple Mono CN";
+      };
+      emoji = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [
+          "Apple Color Emoji"
+          "Symbols Nerd Font"
+          "Noto Color Emoji"
+        ];
+      };
+    };
+  };
+
   den.aspects = {
     desktop.user.includes = [ den.aspects.appearance ];
     appearance = {
@@ -11,33 +40,6 @@
           ...
         }:
         {
-          options.profiles.fonts = {
-            default = lib.mkOption {
-              type = lib.types.str;
-              default = "Monaco Nerd Font";
-            };
-            serif = lib.mkOption {
-              type = lib.types.str;
-              default = "Source Han Serif";
-            };
-            sansSerif = lib.mkOption {
-              type = lib.types.str;
-              default = "Source Han Sans";
-            };
-            monospace = lib.mkOption {
-              type = lib.types.str;
-              default = "Maple Mono CN";
-            };
-            emoji = lib.mkOption {
-              type = lib.types.listOf lib.types.str;
-              default = [
-                "Apple Color Emoji"
-                "Symbols Nerd Font"
-                "Noto Color Emoji"
-              ];
-            };
-          };
-
           config = {
             home.packages =
               (with pkgs; [
@@ -80,44 +82,45 @@
 
       includes = [
         ({ user }: {
-          nixos = {
-          lib,
-          options,
-          pkgs,
-          ...
-        }:
-        {
-          config = lib.mkMerge [
+          nixos =
             {
-              fonts = {
-                packages = [
-                  inputs.apple-emoji-font.packages.${pkgs.stdenv.hostPlatform.system}.apple-emoji-linux
-                ];
-                fontDir.enable = true;
-                enableDefaultPackages = false;
-                fontconfig = {
-                  useEmbeddedBitmaps = true;
-                  defaultFonts = {
-                    serif = [
-                      "Monaco Nerd Font"
-                      "Source Han Serif"
+              lib,
+              options,
+              pkgs,
+              ...
+            }:
+            {
+              config = lib.mkMerge [
+                {
+                  fonts = {
+                    packages = [
+                      inputs.apple-emoji-font.packages.${pkgs.stdenv.hostPlatform.system}.apple-emoji-linux
                     ];
-                    sansSerif = [ "Source Han Sans" ];
-                    monospace = [ "Maple Mono CN" ];
-                    emoji = [
-                      "Apple Color Emoji"
-                      "Symbols Nerd Font"
-                      "Noto Color Emoji"
-                    ];
+                    fontDir.enable = true;
+                    enableDefaultPackages = false;
+                    fontconfig = {
+                      useEmbeddedBitmaps = true;
+                      defaultFonts = {
+                        serif = [
+                          "Monaco Nerd Font"
+                          "Source Han Serif"
+                        ];
+                        sansSerif = [ "Source Han Sans" ];
+                        monospace = [ "Maple Mono CN" ];
+                        emoji = [
+                          "Apple Color Emoji"
+                          "Symbols Nerd Font"
+                          "Noto Color Emoji"
+                        ];
+                      };
+                    };
                   };
-                };
-              };
-            }
-            (lib.mkIf (options ? home-manager) {
-              home-manager.users.${user.userName}.profiles.fonts.default = lib.mkForce "Monaco Fira Nerd";
-            })
-          ];
-        };
+                }
+                (lib.mkIf (options ? home-manager) {
+                  home-manager.users.${user.userName}.profiles.fonts.default = lib.mkForce "Monaco Fira Nerd";
+                })
+              ];
+            };
         })
       ];
 
