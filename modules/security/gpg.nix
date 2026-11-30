@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    linux.homeManager = { pkgs, config, ... }: {
+    linux.hmLinux = { pkgs, config, ... }: {
       programs.gpg.enable = true;
 
       services = {

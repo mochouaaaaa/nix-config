@@ -1,5 +1,5 @@
 {
-  den.aspects."security".darwin = {
+  den.aspects.security.darwin = {
     security.pam.services.sudo_local = {
       # Add ability to use Touch ID for sudo authentication.
       touchIdAuth = true;

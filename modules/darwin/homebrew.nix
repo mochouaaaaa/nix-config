@@ -58,7 +58,6 @@
           # `brew install --cask`
           casks = [
             # "neovide-app"
-            "ente-auth"
             "openinterminal-lite"
             "appcleaner"
             "neteasemusic"

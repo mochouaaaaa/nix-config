@@ -1,14 +1,17 @@
+{ den, ... }:
 {
-  den.aspects.security.provides.authenticator.includes = [
-    ({ user }: {
-      nixos = { pkgs, ... }: {
-        home-manager.users.${user.userName}.home.packages = [
-          pkgs.ente-auth
-          pkgs.authenticator
-        ];
-      };
-    })
-  ];
+  den.aspects.security.provides.authenticator = {
+    includes = [ den.aspects.hm-platforms ];
+
+    hmLinux = { pkgs, ... }: {
+      home.packages = [
+        pkgs.ente-auth
+        pkgs.authenticator
+      ];
+    };
+
+    darwin.homebrew.casks = [ "ente-auth" ];
+  };
 
   den.aspects.preservation.includes = [
     (

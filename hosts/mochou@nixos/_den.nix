@@ -3,10 +3,27 @@
   includes = with den.aspects; [
     linux
 
-    profiles.cli.full
-    profiles.desktop.full
+    profiles.cli.system
+    profiles.desktop.base
+    (profiles.desktop.apps.selected {
+      enabled = [
+        "inputs"
+        "browsers"
+        "communication"
+        "office"
+        "notes"
+        "media"
+        "audio"
+        "gaming"
+        "remote"
+        "email"
+        "api-clients"
+        "database"
+        "flatpak"
+      ];
+    })
     profiles.desktop.sessions.niri
-    profiles.workstation.development
+    profiles.desktop.development
 
     agenix
     preservation
@@ -21,7 +38,18 @@
         "qemu"
       ];
     })
-    (services { disabled = [ ]; })
+    profiles.server.monitoring
+    (profiles.server.workloads {
+      services = [
+        "avahi"
+        "ftp"
+        "nginx"
+        "ollama"
+        "samba"
+        "openssh"
+        "uptermd"
+      ];
+    })
     (hardware { disabled = [ ]; })
     (security { disabled = [ ]; })
   ];

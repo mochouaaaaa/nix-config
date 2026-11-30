@@ -3,7 +3,7 @@
   excludes = [ den.aspects.hardware._.kvm ];
 
   includes = with den.aspects; [
-    core
+    profiles.server.deployment
     preservation
 
     ({ user }: {

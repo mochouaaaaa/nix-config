@@ -1,4 +1,8 @@
-{ den, ... }: {
+{
+  den,
+  ...
+}:
+{
   den.aspects.profiles.cli.base = {
     includes = [
       den.aspects.cli._.git
@@ -7,7 +11,6 @@
       den.aspects.cli._.jq
       den.aspects.cli._.ripgrep
     ];
-    homeManager = _: { };
   };
 
   den.aspects.profiles.cli.interactive = {

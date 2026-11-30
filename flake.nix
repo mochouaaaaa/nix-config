@@ -25,7 +25,9 @@
     nixpkgs-master.url = "github:nixos/nixpkgs/master";
     systems.url = "github:nix-systems/default";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    den.url = "github:denful/den";
+    den = {
+      url = "github:denful/den";
+    };
     import-tree.url = "github:vic/import-tree";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     git-hooks-nix.url = "github:cachix/git-hooks.nix";
@@ -158,7 +160,6 @@
     inputs:
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
-        inputs.den.flakeModule
         inputs.home-manager.flakeModules.home-manager
 
         (inputs.import-tree ./modules)

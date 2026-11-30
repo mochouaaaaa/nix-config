@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-umbriel.homeManager = { mylib, ... }: {
+  den.aspects.desktop.sessions.umbriel.homeManager = { mylib, ... }: {
 
     programs.umbriel.settings.appearance = {
       prefer_no_csd = true;

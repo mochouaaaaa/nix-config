@@ -1,5 +1,5 @@
 {
-  den.aspects."system.defaults".darwin = {
+  den.aspects.system.darwin = {
     system = {
       defaults = {
         loginwindow = {

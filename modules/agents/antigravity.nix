@@ -1,15 +1,24 @@
-{
+{ den, ... }: {
   # Antigravity CLI is an AI coding agent; delegate installation and configuration
   # to Home Manager's native program module.
   den.aspects = {
-    agents.provides.antigravity.homeManager = {
-      programs = {
-        # antigravity-ide = {
-        #   enable = true;
-        # };
-        antigravity-cli = {
-          enable = true;
+    agents.provides.antigravity = {
+      includes = [ den.aspects.hm-platforms ];
+
+      hmLinux = {
+        programs.antigravity-cli = {
           mutableSettings = true;
+        };
+      };
+
+      homeManager = {
+        programs = {
+          # antigravity-ide = {
+          #   enable = true;
+          # };
+          antigravity-cli = {
+            enable = true;
+          };
         };
       };
     };

@@ -1,5 +1,5 @@
 {
-  den.aspects."system.defaults".includes = [
+  den.aspects.system.includes = [
     ({ user }: {
       darwin = {
         system.primaryUser = user.userName;

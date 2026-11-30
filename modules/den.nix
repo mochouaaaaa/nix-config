@@ -79,6 +79,8 @@ let
   };
 in
 {
+  imports = [ inputs.den.flakeModule ];
+
   den.default = {
     os._module.args = {
       inherit (inputs) self;

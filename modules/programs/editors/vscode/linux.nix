@@ -2,7 +2,7 @@
   # Shared Linux and WSL VS Code settings and extensions.
   den.aspects = {
     linux = {
-      homeManager =
+      hmLinux =
         {
           lib,
           pkgs,

@@ -1,11 +1,15 @@
-{
+{ den, ... }: {
   den.aspects = {
-    agents.provides.codex.homeManager = { lib, pkgs, ... }: {
-      programs.codex = {
-        enable = true;
-      }
-      // lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) {
-        mutableSettings = true;
+    agents.provides.codex = {
+      includes = [ den.aspects.hm-platforms ];
+      hmLinux = {
+        programs.codex = {
+          enable = true;
+          mutableSettings = true;
+        };
+      };
+      hmDarwin = {
+        programs.codex.enable = true;
       };
     };
   };

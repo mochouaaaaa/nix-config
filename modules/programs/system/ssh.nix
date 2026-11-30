@@ -36,7 +36,7 @@
 
   };
 
-  den.aspects.darwin.homeManager = {
+  den.aspects.darwin.hmDarwin = {
     programs.ssh.settings."github.com".UseKeychain = "yes";
   };
 }

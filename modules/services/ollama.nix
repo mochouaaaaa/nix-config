@@ -33,8 +33,11 @@
       })
     ];
 
-    "darwin".homeManager = { lib, ... }: {
-      services.ollama.enable = lib.mkForce false;
+    darwin.hmDarwin = { lib, pkgs, ... }: {
+      services.ollama = {
+        enable = lib.mkForce false;
+        package = lib.mkForce pkgs.ollama;
+      };
     };
   };
 }

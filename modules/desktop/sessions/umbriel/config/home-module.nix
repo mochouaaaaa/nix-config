@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-umbriel.homeManager =
+  den.aspects.desktop.sessions.umbriel.homeManager =
     {
       config,
       pkgs,

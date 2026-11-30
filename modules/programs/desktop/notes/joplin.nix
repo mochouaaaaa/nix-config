@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-programs.provides.notes.provides.joplin.homeManager = { pkgs, ... }: {
+  den.aspects.notes.provides.joplin.homeManager = { pkgs, ... }: {
 
     home.packages = with pkgs; [
       # GUI apps

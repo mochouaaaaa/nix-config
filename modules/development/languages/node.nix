@@ -1,26 +1,17 @@
 { den, ... }:
 {
   den.aspects = {
-    "programs.node.26-11".homeManager =
-      { lib, options, ... }:
-      let
-        hasPnpm = lib.hasAttrByPath [
-          "programs"
-          "pnpm"
-        ] options;
-      in
-      {
-        config = lib.optionalAttrs hasPnpm {
-          # npm owns the Node.js package as well as the user-level npmrc.
-          # Use one Node.js version for both the runtime and npm CLI.
-          programs.pnpm.enable = true;
-        };
-      };
 
     development.provides.node = {
       includes = [
-        den.aspects."programs.node.26-11"
+        den.aspects.hm-platforms
       ];
+
+      hmLinux = { lib, options, ... }: {
+        programs = lib.optionalAttrs (options.programs ? pnpm) {
+          pnpm.enable = true;
+        };
+      };
 
       homeManager = { pkgs, ... }: {
         home.packages = [ pkgs.deno ];

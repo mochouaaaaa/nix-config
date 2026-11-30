@@ -1,5 +1,5 @@
 {
-  den.aspects.linux.homeManager =
+  den.aspects.linux.hmLinux =
     {
       lib,
       pkgs,

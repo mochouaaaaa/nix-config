@@ -3,7 +3,7 @@ _:
 {
   den.aspects = {
     darwin = {
-      homeManager = _: { };
+      hmDarwin = _: { };
     };
 
     linux = {

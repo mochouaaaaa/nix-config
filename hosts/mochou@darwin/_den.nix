@@ -1,15 +1,17 @@
 { den, ... }:
 {
-  includes = [
-    den.aspects.darwin
-    den.aspects.core
-    den.aspects.env
-    den.aspects."system.defaults"
-    den.aspects.security
-    den.aspects.homebrew
-    den.aspects.services
-    den.aspects.agenix
-    den.aspects.programs.editors.vscode
+  includes = with den.aspects; [
+    darwin
+    core
+    env
+    system
+    security
+    homebrew
+    services
+    agenix
+    (agents { disabled = [ ]; })
+    profiles.cli.full
+    profiles.workstation.development
   ];
 
   darwin = { host, ... }: {

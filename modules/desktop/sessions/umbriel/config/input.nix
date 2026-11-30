@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-umbriel.homeManager = { config, ... }: {
+  den.aspects.desktop.sessions.umbriel.homeManager = { config, ... }: {
 
     programs.umbriel.settings.input = {
       cursor = {
