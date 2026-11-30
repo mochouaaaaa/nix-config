@@ -1,6 +1,5 @@
 {
-  # IDE development applications are enabled only by Linux desktop hosts.
-  den.aspects.development-ides.homeManager =
+  den.aspects.development.ides.homeManager =
     {
       lib,
       pkgs,

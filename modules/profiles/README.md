@@ -13,6 +13,7 @@ Profiles are composition layers. Feature implementations remain under `modules/`
 ## Desktop
 
 - `profiles.desktop.base`: core desktop integration, desktop user defaults, and desktop hardware integration.
+- `profiles.desktop.development`: workstation development tools and IDE applications for a desktop host.
 - `profiles.desktop.apps.*`: opt-in application categories (browsers, communication, office, notes, media, audio, gaming, remote access, email, API clients, databases, and Flatpak).
 - `profiles.desktop.apps.selected { enabled = [ ... ]; }`: select application categories by name. An empty list adds no applications.
 - `profiles.desktop.full`: desktop base plus the project's full application selection.
@@ -21,7 +22,7 @@ Profiles are composition layers. Feature implementations remain under `modules/`
 ## Workstation
 
 - `profiles.workstation.base`: CLI base, VS Code, and Kitty.
-- `profiles.workstation.development`: workstation base, development CLI, and selected language toolchains.
+- `profiles.workstation.development`: workstation base, development CLI, and selected language toolchains; IDE applications are selected by `profiles.desktop.development`.
 - `profiles.workstation.system`: workstation base and system CLI.
 - `profiles.workstation.remote`: workstation base and remote desktop tools.
 - `profiles.workstation.full`: development, system, and remote workstation roles.

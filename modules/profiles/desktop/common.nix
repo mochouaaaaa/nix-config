@@ -10,4 +10,11 @@
     nixos = _: { };
     homeManager = _: { };
   };
+
+  den.aspects.profiles.desktop.development = {
+    includes = [
+      den.aspects.profiles.workstation.development
+      den.aspects.development.ides
+    ];
+  };
 }
