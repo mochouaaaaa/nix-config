@@ -1,5 +1,5 @@
 {
-  den.aspects.services.provides.dns.nixos =
+  den.default.nixos =
     {
       lib,
       ...

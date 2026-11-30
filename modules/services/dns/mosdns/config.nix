@@ -1,10 +1,90 @@
-{ den, ... }: {
+_: {
+  den.default.nixos =
+    {
+      lib,
+      pkgs,
+      config,
+      ...
+    }:
+    let
+      formatYaml = pkgs.formats.yaml { };
+      cfg = config.profiles.services.dns.mosdns;
+      cfgDNS = config.profiles.services.dns;
+    in
+    {
+      options.profiles.services.dns.mosdns = {
+        webapi = lib.mkOption {
+          type = lib.types.str;
+          default = "127.0.0.1:8338";
+        };
+
+        settings = lib.mkOption {
+          default = { };
+          description = "Structured plugin lists for mosdns.";
+          type = lib.types.submodule {
+            freeformType = formatYaml.type;
+
+            options =
+              let
+                mkPluginListOption =
+                  description:
+                  lib.mkOption {
+                    type = with lib.types; listOf attrs;
+                    default = [ ];
+                    inherit description;
+                  };
+              in
+              {
+                rules = mkPluginListOption "DNS matching and routing rules.";
+                upstreams = mkPluginListOption "Upstream DNS servers and forwarding targets.";
+                cache-ecs = mkPluginListOption "Cache and EDNS Client Subnet (ECS) plugins.";
+                fallback = mkPluginListOption "Fallback plugins.";
+                sequences = mkPluginListOption "Named execution sequences.";
+                query = mkPluginListOption "Query-stage processing plugins.";
+                filters = mkPluginListOption "Domain, IP, or query/response filter plugins.";
+                response = mkPluginListOption "Response-stage processing plugins.";
+                pre_sequence = mkPluginListOption "Pre-sequence processing plugins.";
+
+                plugins = lib.mkOption {
+                  type = with lib.types; listOf attrs;
+                  default = lib.concatLists [
+                    cfg.settings.rules
+                    cfg.settings.upstreams
+                    cfg.settings.cache-ecs
+                    cfg.settings.fallback
+                    cfg.settings.sequences
+                    cfg.settings.query
+                    cfg.settings.filters
+                    cfg.settings.response
+                    cfg.settings.pre_sequence
+                    [
+                      {
+                        type = "udp_server";
+                        args = {
+                          entry = "sequence";
+                          inherit (cfgDNS) listen;
+                        };
+                      }
+                      {
+                        type = "tcp_server";
+                        args = {
+                          entry = "sequence";
+                          inherit (cfgDNS) listen;
+                        };
+                      }
+                    ]
+                  ];
+                  readOnly = true;
+                  description = "Effective DNS listen address.";
+                };
+              };
+          };
+        };
+      };
+    };
+
   den.aspects = {
     services-dns.provides.mosdns = {
-      includes = [
-        den.aspects.services._.dns
-      ];
-
       nixos =
         {
           lib,
@@ -16,79 +96,8 @@
           formatYaml = pkgs.formats.yaml { };
 
           cfg = config.profiles.services.dns.mosdns;
-          cfgDNS = config.profiles.services.dns;
         in
         {
-          options.profiles.services.dns.mosdns = {
-            webapi = lib.mkOption {
-              type = lib.types.str;
-              default = "127.0.0.1:8338";
-            };
-
-            settings = lib.mkOption {
-              default = { };
-              description = "Structured plugin lists for mosdns.";
-              type = lib.types.submodule {
-                freeformType = formatYaml.type;
-
-                options =
-                  let
-                    mkPluginListOption =
-                      description:
-                      lib.mkOption {
-                        type = with lib.types; listOf attrs;
-                        default = [ ];
-                        inherit description;
-                      };
-                  in
-                  {
-                    rules = mkPluginListOption "DNS matching and routing rules.";
-                    upstreams = mkPluginListOption "Upstream DNS servers and forwarding targets.";
-                    cache-ecs = mkPluginListOption "Cache and EDNS Client Subnet (ECS) plugins.";
-                    fallback = mkPluginListOption "Fallback plugins.";
-                    sequences = mkPluginListOption "Named execution sequences.";
-                    query = mkPluginListOption "Query-stage processing plugins.";
-                    filters = mkPluginListOption "Domain, IP, or query/response filter plugins.";
-                    response = mkPluginListOption "Response-stage processing plugins.";
-                    pre_sequence = mkPluginListOption "Pre-sequence processing plugins.";
-
-                    plugins = lib.mkOption {
-                      type = with lib.types; listOf attrs;
-                      default = lib.concatLists [
-                        cfg.settings.rules
-                        cfg.settings.upstreams
-                        cfg.settings.cache-ecs
-                        cfg.settings.fallback
-                        cfg.settings.sequences
-                        cfg.settings.query
-                        cfg.settings.filters
-                        cfg.settings.response
-                        cfg.settings.pre_sequence
-                        [
-                          {
-                            type = "udp_server";
-                            args = {
-                              entry = "sequence";
-                              inherit (cfgDNS) listen;
-                            };
-                          }
-                          {
-                            type = "tcp_server";
-                            args = {
-                              entry = "sequence";
-                              inherit (cfgDNS) listen;
-                            };
-                          }
-                        ]
-                      ];
-                      readOnly = true;
-                      description = "Effective DNS listen address.";
-                    };
-                  };
-              };
-            };
-          };
-
           config =
             let
               mosdnsSettings = {

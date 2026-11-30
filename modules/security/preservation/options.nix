@@ -1,5 +1,5 @@
 {
-  den.aspects.preservation.nixos =
+  den.default.nixos =
     { lib, ... }:
 
     let

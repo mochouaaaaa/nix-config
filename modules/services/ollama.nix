@@ -17,18 +17,19 @@
 
     preservation.includes = [
       ({ user }: {
-        nixos = {
-        lib,
-        config,
-        ...
-      }:
-      {
-        profiles.preservation.users.${user.userName}.directories =
-          lib.optionals config.home-manager.users.${user.userName}.services.ollama.enable
-            [
-              ".ollama"
-            ];
-      };
+        nixos =
+          {
+            lib,
+            config,
+            ...
+          }:
+          {
+            profiles.preservation.users.${user.userName}.directories =
+              lib.optionals config.home-manager.users.${user.userName}.services.ollama.enable
+                [
+                  ".ollama"
+                ];
+          };
       })
     ];
 
