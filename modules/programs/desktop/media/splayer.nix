@@ -19,14 +19,15 @@
             ...
           }:
           let
-            userName = user.userName;
+            inherit (user) userName;
             homePackages = config.home-manager.users.${userName}.home.packages or [ ];
           in
           {
             profiles.preservation.users.${userName}.directories =
-              lib.optionals (lib.elem pkgs.splayer-next homePackages) [
-                ".config/SPlayer"
-              ];
+              lib.optionals (lib.elem pkgs.splayer-next homePackages)
+                [
+                  ".config/SPlayer"
+                ];
           };
       }
     )

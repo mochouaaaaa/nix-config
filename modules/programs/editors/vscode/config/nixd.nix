@@ -42,18 +42,18 @@ in
   den.aspects.darwin.includes = [
     ({ user }: {
       homeManager = mkNixdConfig {
-    configuration = "darwinConfigurations";
-    systemOptionName = "nix-darwin";
-  } user;
+        configuration = "darwinConfigurations";
+        systemOptionName = "nix-darwin";
+      } user;
     })
   ];
 
   den.aspects.linux.includes = [
     ({ user }: {
       homeManager = mkNixdConfig {
-    configuration = "nixosConfigurations";
-    systemOptionName = "nixos";
-  } user;
+        configuration = "nixosConfigurations";
+        systemOptionName = "nixos";
+      } user;
     })
   ];
 }

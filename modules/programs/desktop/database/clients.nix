@@ -45,15 +45,16 @@ in
             ...
           }:
           let
-            userName = user.userName;
+            inherit (user) userName;
             homePackages = config.home-manager.users.${userName}.home.packages or [ ];
             tiny-rdm = mkTinyRdm pkgs;
           in
           {
             profiles.preservation.users.${userName}.directories =
-              lib.optionals (lib.elem tiny-rdm homePackages) [
-                ".config/TinyRDM"
-              ];
+              lib.optionals (lib.elem tiny-rdm homePackages)
+                [
+                  ".config/TinyRDM"
+                ];
           };
       }
     )

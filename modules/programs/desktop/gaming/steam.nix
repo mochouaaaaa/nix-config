@@ -25,17 +25,20 @@
 
   den.aspects.preservation.includes = [
     ({ user }: {
-      nixos = {
-      lib,
-      config,
-      ...
-    }:
-    {
-      profiles.preservation.users.${user.userName}.directories = lib.optionals config.programs.steam.enable [
-        ".local/share/Steam"
-        ".steam"
-      ];
-    };
+      nixos =
+        {
+          lib,
+          config,
+          ...
+        }:
+        {
+          profiles.preservation.users.${user.userName}.directories =
+            lib.optionals config.programs.steam.enable
+              [
+                ".local/share/Steam"
+                ".steam"
+              ];
+        };
     })
   ];
 }

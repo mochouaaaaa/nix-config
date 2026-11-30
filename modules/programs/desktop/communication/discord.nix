@@ -17,18 +17,19 @@
 
   den.aspects.preservation.includes = [
     ({ user }: {
-      nixos = {
-      lib,
-      config,
-      ...
-    }:
-    {
-      profiles.preservation.users.${user.userName}.directories =
-        lib.optionals config.home-manager.users.${user.userName}.programs.vesktop.enable
-          [
-            ".config/vesktop"
-          ];
-    };
+      nixos =
+        {
+          lib,
+          config,
+          ...
+        }:
+        {
+          profiles.preservation.users.${user.userName}.directories =
+            lib.optionals config.home-manager.users.${user.userName}.programs.vesktop.enable
+              [
+                ".config/vesktop"
+              ];
+        };
     })
   ];
 

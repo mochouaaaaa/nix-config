@@ -1,6 +1,11 @@
 {
   den.aspects.linux.homeManager =
-    { lib, pkgs, config, ... }:
+    {
+      lib,
+      pkgs,
+      config,
+      ...
+    }:
     let
       kitty-icon = pkgs.fetchFromGitHub {
         owner = "DinkDonk";
@@ -32,16 +37,15 @@
             ...
           }:
           let
-            userName = user.userName;
+            inherit (user) userName;
             hasHm = options ? home-manager;
           in
           {
             profiles.preservation.users.${userName}.directories =
-              lib.optionals (
-                hasHm && config.home-manager.users.${userName}.programs.kitty.enable
-              ) [
-                ".config/kitty"
-              ];
+              lib.optionals (hasHm && config.home-manager.users.${userName}.programs.kitty.enable)
+                [
+                  ".config/kitty"
+                ];
           };
       }
     )

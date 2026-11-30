@@ -1,5 +1,5 @@
 {
-  den.aspects.inputs.provides.rime.homeManager =
+  den.default.homeManager =
     { lib, pkgs, ... }:
     let
       yamkFormats = pkgs.formats.yaml { };

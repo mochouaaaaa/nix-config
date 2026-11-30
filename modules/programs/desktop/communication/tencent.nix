@@ -26,7 +26,7 @@
             ...
           }:
           let
-            userName = user.userName;
+            inherit (user) userName;
             homePackages = config.home-manager.users.${userName}.home.packages or [ ];
           in
           {

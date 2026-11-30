@@ -1,6 +1,11 @@
 {
   den.aspects.programs.terminals.kitty.homeManager =
-    { lib, pkgs, config, ... }:
+    {
+      lib,
+      pkgs,
+      config,
+      ...
+    }:
     let
       fontFamily = "Monaco Nerd Font";
     in
@@ -49,7 +54,8 @@
             enable = true;
             force = true;
           };
-        } // config.profiles.dotfileLink "kitty";
+        }
+        // config.profiles.dotfileLink "kitty";
       };
     };
 }

@@ -20,20 +20,21 @@
 
     preservation.includes = [
       ({ user }: {
-        nixos = {
-        lib,
-        config,
-        ...
-      }:
-      {
-        profiles.preservation.users.${user.userName}.directories =
-          lib.optionals config.programs.evolution.enable
-            [
-              ".config/evolution"
-              ".local/share/evolution"
-              ".cache/evolution"
-            ];
-      };
+        nixos =
+          {
+            lib,
+            config,
+            ...
+          }:
+          {
+            profiles.preservation.users.${user.userName}.directories =
+              lib.optionals config.programs.evolution.enable
+                [
+                  ".config/evolution"
+                  ".local/share/evolution"
+                  ".cache/evolution"
+                ];
+          };
       })
     ];
   };

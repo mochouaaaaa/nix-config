@@ -55,22 +55,23 @@
 
     preservation.includes = [
       ({ user }: {
-        nixos = {
-        lib,
-        config,
-        ...
-      }:
-      {
-        profiles.preservation.users.${user.userName}.directories =
-          lib.optionals config.home-manager.users.${user.userName}.programs.vscode.enable
-            [
-              # vscode
-              ".vscode"
-              ".config/Code"
-              ".vscode-insiders" # open source
-              ".config/Code - Insiders"
-            ];
-      };
+        nixos =
+          {
+            lib,
+            config,
+            ...
+          }:
+          {
+            profiles.preservation.users.${user.userName}.directories =
+              lib.optionals config.home-manager.users.${user.userName}.programs.vscode.enable
+                [
+                  # vscode
+                  ".vscode"
+                  ".config/Code"
+                  ".vscode-insiders" # open source
+                  ".config/Code - Insiders"
+                ];
+          };
       })
     ];
   };

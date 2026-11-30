@@ -1,7 +1,14 @@
-{ inputs, den, ... }: {
+{ inputs, ... }: {
+
+  den.default.homeManager = { lib, ... }: {
+    options.profiles.shortcuts.global = lib.mkOption {
+      type = lib.types.listOf lib.types.attrs;
+      default = [ ];
+      description = "Global shortcuts.";
+    };
+  };
 
   den.aspects = {
-    desktop-user.includes = [ den.aspects.inputs._.xremap ];
 
     inputs.provides.xremap.homeManager =
       {
@@ -16,14 +23,6 @@
         imports = [
           inputs.xremap-flake.homeManagerModules.default
         ];
-
-        options.profiles.shortcuts = {
-          global = lib.mkOption {
-            type = lib.types.listOf lib.types.attrs;
-            default = [ ];
-            description = "Global shortcuts.";
-          };
-        };
 
         config = {
           services.xremap = {

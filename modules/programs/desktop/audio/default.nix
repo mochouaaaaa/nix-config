@@ -5,7 +5,10 @@
   ];
 
   den.aspects.audio.provides.tools.homeManager = { pkgs, ... }: {
-    home.packages = with pkgs; [ pavucontrol playerctl ];
+    home.packages = with pkgs; [
+      pavucontrol
+      playerctl
+    ];
     programs.cava = {
       enable = true;
       settings = {

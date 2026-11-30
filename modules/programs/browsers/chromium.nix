@@ -52,21 +52,22 @@ _: {
 
     preservation.includes = [
       ({ user }: {
-        nixos = {
-        lib,
-        config,
-        ...
-      }:
-      {
-        profiles.preservation.users.${user.userName}.directories =
-          lib.optionals config.home-manager.users.${user.userName}.programs.chromium.enable
-            [
-              ".config/chromium"
-              ".cache/chromium"
-              ".config/google-chrome"
-              ".cache/google-chrome"
-            ];
-      };
+        nixos =
+          {
+            lib,
+            config,
+            ...
+          }:
+          {
+            profiles.preservation.users.${user.userName}.directories =
+              lib.optionals config.home-manager.users.${user.userName}.programs.chromium.enable
+                [
+                  ".config/chromium"
+                  ".cache/chromium"
+                  ".config/google-chrome"
+                  ".cache/google-chrome"
+                ];
+          };
       })
     ];
   };

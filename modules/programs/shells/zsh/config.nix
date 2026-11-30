@@ -9,7 +9,8 @@
       ];
     };
 
-    shell.provides.zsh-generic = { user, class, ... }:
+    shell.provides.zsh-generic =
+      { user, class, ... }:
       lib.optionalAttrs (class == "nixos" || class == "darwin") {
 
         ${class} = { pkgs, ... }: {

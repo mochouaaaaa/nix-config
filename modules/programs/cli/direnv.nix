@@ -95,16 +95,17 @@
 
     preservation.includes = [
       ({ user }: {
-        nixos = {
-        lib,
-        config,
-        ...
-      }:
-      {
-        profiles.preservation.users.${user.userName}.directories =
-          lib.optionals config.home-manager.users.${user.userName}.programs.direnv.enable
-            [ ".local/share/direnv" ];
-      };
+        nixos =
+          {
+            lib,
+            config,
+            ...
+          }:
+          {
+            profiles.preservation.users.${user.userName}.directories =
+              lib.optionals config.home-manager.users.${user.userName}.programs.direnv.enable
+                [ ".local/share/direnv" ];
+          };
       })
     ];
   };
