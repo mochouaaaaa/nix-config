@@ -1,4 +1,13 @@
 { den, ... }: {
+  den.aspects.profiles.desktop.apps.selected =
+    {
+      enabled ? [ ],
+      ...
+    }:
+    {
+      includes = map (name: den.aspects.profiles.desktop.apps.${name}) enabled;
+    };
+
   den.aspects.profiles.desktop.apps.browsers = {
     includes = [
       (den.aspects.browsers { browsers = [ "firefox" ]; })

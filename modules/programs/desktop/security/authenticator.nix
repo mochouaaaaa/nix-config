@@ -1,15 +1,14 @@
 {
-  den.aspects.security.provides.authenticator.homeManager =
-    {
-      pkgs,
-      ...
-    }:
-    {
-      home.packages = [
-        pkgs.ente-auth
-        pkgs.authenticator
-      ];
-    };
+  den.aspects.security.provides.authenticator.includes = [
+    ({ user }: {
+      nixos = { pkgs, ... }: {
+        home-manager.users.${user.userName}.home.packages = [
+          pkgs.ente-auth
+          pkgs.authenticator
+        ];
+      };
+    })
+  ];
 
   den.aspects.preservation.includes = [
     (

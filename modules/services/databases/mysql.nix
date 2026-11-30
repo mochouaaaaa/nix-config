@@ -1,5 +1,5 @@
 {
-  den.aspects.databaes.provides.mysql = {
+  den.aspects.databases.provides.mysql = {
     darwin = {
       # SET PASSWORD FOR 'root'@'localhost' = PASSWORD('P@ssw0rd');
       homebrew.brews = [

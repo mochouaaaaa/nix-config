@@ -1,28 +1,25 @@
-{ den, ... }:
 {
   den.aspects = {
-    security.provides.gpg = {
-      homeManager = { pkgs, config, ... }: {
-        programs.gpg.enable = true;
+    linux.homeManager = { pkgs, config, ... }: {
+      programs.gpg.enable = true;
 
-        services = {
-          ssh-agent.enable = false;
+      services = {
+        ssh-agent.enable = false;
 
-          gpg-agent = {
-            enable = true;
-            enableSshSupport = true;
-            enableExtraSocket = true;
-            enableZshIntegration = config.programs.zsh.enable;
-            pinentry.package = pkgs.pinentry-gnome3;
-            defaultCacheTtlSsh = 3600;
-            defaultCacheTtl = 3600;
-            maxCacheTtl = 7200;
-            maxCacheTtlSsh = 7200;
-            extraConfig = ''
-              allow-loopback-pinentry
-              allow-preset-passphrase
-            '';
-          };
+        gpg-agent = {
+          enable = true;
+          enableSshSupport = true;
+          enableExtraSocket = true;
+          enableZshIntegration = config.programs.zsh.enable;
+          pinentry.package = pkgs.pinentry-gnome3;
+          defaultCacheTtlSsh = 3600;
+          defaultCacheTtl = 3600;
+          maxCacheTtl = 7200;
+          maxCacheTtlSsh = 7200;
+          extraConfig = ''
+            allow-loopback-pinentry
+            allow-preset-passphrase
+          '';
         };
       };
     };
@@ -47,7 +44,5 @@
       ];
     };
 
-    # Linux hosts compose the reusable GPG Home Manager provider.
-    linux.includes = [ den.aspects.security._.gpg ];
   };
 }
