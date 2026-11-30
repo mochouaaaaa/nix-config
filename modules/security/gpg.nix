@@ -28,18 +28,14 @@
     # GCR's D-Bus services are only needed on NixOS hosts that enable GPG.
     "services.base" = {
       includes = [
-        ({ user }:
-          {
-            nixos = (
-              { lib, config, ... }:
-              {
-                services.dbus.packages =
-                  lib.optionals
-                    config.home-manager.users.${user.userName}.programs.gpg.enable
-                    [ (import <nixpkgs> {}).gcr_3 ];
-              }
-            );
-          })
+        ({ user }: {
+          nixos = { lib, pkgs, config, ... }: {
+            services.dbus.packages =
+              lib.optionals
+                config.home-manager.users.${user.userName}.programs.gpg.enable
+                [ pkgs.gcr_3 ];
+          };
+        })
       ];
     };
 
