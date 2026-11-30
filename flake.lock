@@ -132,6 +132,27 @@
         "type": "github"
       }
     },
+    "darwin": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795747999,
+        "narHash": "sha256-VTPsIOYem/zQCO1QF3cpa4pLg2EoexjX5R1u3fs3L4k=",
+        "owner": "lnl7",
+        "repo": "nix-darwin",
+        "rev": "594c680c429be020d7130cc2b17d43c4760d17c7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lnl7",
+        "ref": "master",
+        "repo": "nix-darwin",
+        "type": "github"
+      }
+    },
     "den": {
       "locked": {
         "lastModified": 1794889876,
@@ -1271,6 +1292,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-master": {
+      "locked": {
+        "lastModified": 1796000442,
+        "narHash": "sha256-webM68H697w4kVNKPw4yhSVRB9UDlRHrTCihlphxP/Q=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "990c2f4aa22801783f7ff66cc69ce4bf54024f0f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "master",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-stable": {
       "locked": {
         "lastModified": 1793865203,
@@ -1538,6 +1575,7 @@
         "agenix-rekey": "agenix-rekey",
         "apple-emoji-font": "apple-emoji-font",
         "cosmic-manager": "cosmic-manager",
+        "darwin": "darwin",
         "den": "den",
         "deploy-rs": "deploy-rs",
         "disko": "disko",
@@ -1560,7 +1598,11 @@
         "nixpak": "nixpak",
         "nixpkgs": "nixpkgs_8",
         "nixpkgs-darwin": "nixpkgs-darwin",
+        "nixpkgs-master": "nixpkgs-master",
         "nixpkgs-stable": "nixpkgs-stable",
+        "nixpkgs-unstable": [
+          "nixpkgs"
+        ],
         "nur": "nur",
         "plasma-manager": "plasma-manager",
         "preservation": "preservation",

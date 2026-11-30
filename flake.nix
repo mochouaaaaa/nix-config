@@ -20,7 +20,9 @@
   inputs = {
     # Official NixOS package source, using nixos's unstable branch by default
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    nixpkgs-unstable.follows = "nixpkgs";
     nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs-master.url = "github:nixos/nixpkgs/master";
     systems.url = "github:nix-systems/default";
     flake-parts.url = "github:hercules-ci/flake-parts";
     den.url = "github:denful/den/v0.20.0";
@@ -49,7 +51,13 @@
       url = "github:mochouaaaaa/nur-packages";
     };
 
-    # for macos
+    # Apple Silicon uses the current nixpkgs and nix-darwin inputs.
+    darwin = {
+      url = "github:lnl7/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Intel macOS stays on 26.05.
     nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     home-manager-darwin = {
       url = "github:nix-community/home-manager/release-26.05";
