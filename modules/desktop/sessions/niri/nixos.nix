@@ -1,7 +1,8 @@
 {
-  den.aspects.desktop.sessions.niri =
-    { user }:
-    {
+  den.aspects.desktop.sessions.niri.includes = [
+    (
+      { user }:
+      {
       nixos =
         {
           config,
@@ -40,5 +41,7 @@
             )
           ];
         };
-    };
+      }
+    )
+  ];
 }
