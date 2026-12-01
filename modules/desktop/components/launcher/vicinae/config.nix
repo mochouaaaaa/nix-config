@@ -14,20 +14,19 @@
       };
     };
 
-  den.aspects.launcher.provides.vicinae.homeManager =
-    {
-      lib,
-      config,
-      ...
-    }:
-    let
-      extensions = config.profiles.vicinae.extensions;
-      firefoxEnabled = config.programs.firefox.enable;
-      defaultFont = config.profiles.fonts.default or "Monaco Nerd Font";
-    in
-    {
-
-      config = {
+  den.aspects.launcher.provides.vicinae = {
+    homeManager =
+      {
+        lib,
+        config,
+        ...
+      }:
+      let
+        extensions = config.profiles.vicinae.extensions;
+        firefoxEnabled = config.programs.firefox.enable;
+        defaultFont = config.profiles.fonts.default or "Monaco Nerd Font";
+      in
+      {
 
         programs.vicinae = {
           enable = true;
@@ -121,25 +120,12 @@
           };
         };
       };
-    };
 
-  den.aspects.preservation.includes = [
-    ({ user }: {
-      nixos =
-        {
-          lib,
-          config,
-          ...
-        }:
-        {
-          profiles.preservation.users.${user.userName}.directories =
-            lib.optionals config.home-manager.users.${user.userName}.programs.vicinae.enable
-              [
-                ".local/state/vicinae"
-                ".local/share/vicinae"
-              ];
-        };
-    })
-  ];
+    persistHome.directories = [
+      ".local/state/vicinae"
+      ".local/share/vicinae"
+    ];
+
+  };
 
 }

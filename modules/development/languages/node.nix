@@ -7,6 +7,12 @@
         den.aspects.hm-platforms
       ];
 
+      persistHome.directories = [
+        ".npm"
+        ".yarn"
+        ".local/share/pnpm"
+      ];
+
       hmLinux = { lib, options, ... }: {
         programs = lib.optionalAttrs (options.programs ? pnpm) {
           pnpm.enable = true;
@@ -59,33 +65,5 @@
       };
     };
 
-    # Preserve global package-manager state only when installed through Home Manager.
-    # Project-local Node.js runtimes are intentionally not inferred here.
-    preservation.includes = [
-      (
-        { user }:
-        {
-          nixos =
-            {
-              lib,
-              pkgs,
-              config,
-              ...
-            }:
-            let
-              inherit (user) userName;
-              homeConfig = config.home-manager.users.${userName};
-              homePackages = homeConfig.home.packages;
-              pnpm = homeConfig.programs.pnpm;
-            in
-            {
-              profiles.preservation.users.${userName}.directories =
-                lib.optionals (lib.elem pkgs.nodejs homePackages) [ ".npm" ]
-                ++ lib.optionals (lib.elem pkgs.yarn homePackages) [ ".yarn" ]
-                ++ lib.optionals pnpm.enable [ ".local/share/pnpm" ];
-            };
-        }
-      )
-    ];
   };
 }

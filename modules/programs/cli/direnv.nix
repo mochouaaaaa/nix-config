@@ -1,27 +1,13 @@
-{ den, ... }:
 {
   den.aspects = {
-    cli.provides.direnvCompat = {
-      homeManager =
-        { lib, options, ... }:
-        let
-          hasDirenvenableGitIntegration = lib.hasAttrByPath [
-            "programs"
-            "direnv"
-            "enableGitIntegration"
-          ] options;
-        in
-        {
-          config = lib.optionalAttrs hasDirenvenableGitIntegration {
-            programs.direnv.enableGitIntegration = true;
-          };
-        };
-    };
 
     cli.provides.direnv = {
-      includes = [
-        den.aspects.cli._.direnvCompat
-      ];
+
+      persistHome.directories = [ ".local/share/direnv" ];
+
+      hmLinux = {
+        programs.direnv.enableGitIntegration = true;
+      };
 
       homeManager =
         {
@@ -93,20 +79,5 @@
         };
     };
 
-    preservation.includes = [
-      ({ user }: {
-        nixos =
-          {
-            lib,
-            config,
-            ...
-          }:
-          {
-            profiles.preservation.users.${user.userName}.directories =
-              lib.optionals config.home-manager.users.${user.userName}.programs.direnv.enable
-                [ ".local/share/direnv" ];
-          };
-      })
-    ];
   };
 }

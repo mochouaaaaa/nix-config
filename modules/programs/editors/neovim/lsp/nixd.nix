@@ -6,15 +6,32 @@ let
     }:
     user:
     {
-      host,
+      osConfig ? null,
+      pkgs,
       ...
     }:
     let
       flakeExpr = "(builtins.getFlake (toString ./.))";
-      hostExpr = "${flakeExpr}.${configuration}.\"${user.userName}@${host.hostName}\"";
-      optionsExpr = "${hostExpr}.options";
-      nixpkgsExpr = "${hostExpr}.pkgs";
-      homeManagerOptionsExpr = "${optionsExpr}.home-manager.users.type.getSubOptions []";
+      hasOsConfig = osConfig != null;
+      hostExpr =
+        if hasOsConfig then
+          "${flakeExpr}.${configuration}.\"${user.userName}@${osConfig.networking.hostName}\""
+        else
+          null;
+      optionsExpr = if hasOsConfig then "${hostExpr}.options" else null;
+      nixpkgsExpr = if hasOsConfig then "${hostExpr}.pkgs" else "import ${pkgs.path} {}";
+      optionSettings =
+        if hasOsConfig then
+          ''
+            [${builtins.toJSON systemOptionName}] = {
+              expr = ${builtins.toJSON optionsExpr},
+            },
+            home_manager = {
+              expr = ${builtins.toJSON "${optionsExpr}.home-manager.users.type.getSubOptions []"},
+            },
+          ''
+        else
+          "";
     in
     {
       programs.neovim.initLua = ''
@@ -31,12 +48,7 @@ let
                 command = { "nixfmt" },
               },
               options = {
-                [${builtins.toJSON systemOptionName}] = {
-                  expr = ${builtins.toJSON optionsExpr},
-                },
-                home_manager = {
-                  expr = ${builtins.toJSON homeManagerOptionsExpr},
-                },
+                ${optionSettings}
                 flake_parts = {
                   expr = string.format('let flake = %s; in flake.debug.options // flake.currentSystem.options', '${flakeExpr}')
                 },
@@ -50,29 +62,30 @@ let
     };
 in
 {
-  den.aspects.editors.provides.neovim.homeManager = { pkgs, ... }: {
-    programs.neovim.extraPackages = with pkgs; [
-      nil
-      nixd
-      nixfmt
-    ];
-  };
+  den.aspects.editors.provides.neovim = {
 
-  den.aspects.darwin.includes = [
-    ({ user }: {
-      homeManager = mkNixdConfig {
+    homeManager = { pkgs, ... }: {
+      programs.neovim.extraPackages = with pkgs; [
+        nil
+        nixd
+        nixfmt
+      ];
+    };
+
+    hmDarwin =
+      { user }:
+      mkNixdConfig {
         configuration = "darwinConfigurations";
         systemOptionName = "darwin";
       } user;
-    })
-  ];
 
-  den.aspects.linux.includes = [
-    ({ user }: {
-      homeManager = mkNixdConfig {
+    hmLinux =
+      { user }:
+      mkNixdConfig {
         configuration = "nixosConfigurations";
         systemOptionName = "nixos";
       } user;
-    })
-  ];
+
+  };
+
 }

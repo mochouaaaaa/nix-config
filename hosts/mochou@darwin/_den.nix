@@ -14,7 +14,7 @@
     profiles.workstation.development
   ];
 
-  darwin = { host, ... }: {
+  os = { host, ... }: {
     networking.hostName = host.hostName;
   };
 }

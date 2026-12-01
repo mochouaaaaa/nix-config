@@ -5,8 +5,11 @@
     agents.provides.antigravity = {
       includes = [ den.aspects.hm-platforms ];
 
+      persistHome.directories = [ ".antigravity-ide" ];
+
       hmLinux = {
         programs.antigravity-cli = {
+          enable = true;
           mutableSettings = true;
         };
       };
@@ -16,28 +19,10 @@
           # antigravity-ide = {
           #   enable = true;
           # };
-          antigravity-cli = {
-            enable = true;
-          };
+
         };
       };
     };
   };
-
-  den.aspects.preservation.includes = [
-    ({ user }: {
-      nixos =
-        {
-          lib,
-          config,
-          ...
-        }:
-        {
-          profiles.preservation.users.${user.userName}.directories =
-            lib.optional config.home-manager.users.${user.userName}.programs.antigravity-cli.enable
-              ".antigravity-ide";
-        };
-    })
-  ];
 
 }

@@ -65,15 +65,17 @@ let
   };
 
   mkAspect = _: host: {
-    includes =
-      map (
-        path:
-        let
-          imported = import path;
-        in
-        if path == host.path + "/versions.nix" then builtins.removeAttrs imported [ "host" ] else imported
-      ) (nixFiles host.path)
-      ++ [ (import (host.path + "/_den.nix") { inherit den; }) ];
+    includes = [
+      den.batteries.user-aspects
+    ]
+    ++ map (
+      path:
+      let
+        imported = import path;
+      in
+      if path == host.path + "/versions.nix" then builtins.removeAttrs imported [ "host" ] else imported
+    ) (nixFiles host.path)
+    ++ [ (import (host.path + "/_den.nix") { inherit den inputs; }) ];
 
     os.home-manager.extraSpecialArgs = { inherit inputs; };
   };
@@ -95,26 +97,39 @@ in
   flake.lib.hostMetadata = builtins.deepSeq hostMetadata hostMetadata;
 
   den.schema.user.includes = [ den.batteries.host-aspects ];
-  den.schema.host = { config, ... }: {
-    instantiate =
-      args:
-      (
-        if config.class == "darwin" then
-          (if config.system == "x86_64-darwin" then inputs.nix-darwin else inputs.darwin).lib.darwinSystem
-        else
-          inputs.nixpkgs.lib.nixosSystem
-      )
+  den.reservedKeys = [ "settings" ];
+  den.schema.host =
+    { config, ... }:
+    {
+      imports = [
         {
-          inherit (args) modules;
-          specialArgs = { inherit inputs; };
-        };
-    home-manager.module = lib.mkIf (config.class == "darwin") (
-      if config.system == "x86_64-darwin" then
-        inputs.home-manager-darwin.darwinModules.home-manager
-      else
-        inputs.home-manager.darwinModules.home-manager
-    );
-  };
+          options.settings = lib.mkOption {
+            type = import ./forwarders/_settings-type.nix { inherit den lib; };
+            default = { };
+            description = "Per-aspect typed settings";
+          };
+        }
+      ];
+
+      instantiate =
+        args:
+        (
+          if config.class == "darwin" then
+            (if config.system == "x86_64-darwin" then inputs.nix-darwin else inputs.darwin).lib.darwinSystem
+          else
+            inputs.nixpkgs.lib.nixosSystem
+        )
+          {
+            inherit (args) modules;
+            specialArgs = { inherit inputs; };
+          };
+      home-manager.module = lib.mkIf (config.class == "darwin") (
+        if config.system == "x86_64-darwin" then
+          inputs.home-manager-darwin.darwinModules.home-manager
+        else
+          inputs.home-manager.darwinModules.home-manager
+      );
+    };
 
   den.hosts = lib.mapAttrs mkHost hosts;
 

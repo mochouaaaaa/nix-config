@@ -1,5 +1,5 @@
 {
-  nixos = { lib, ... }: {
+  nixos = { lib, host, ... }: {
     fileSystems = {
       "/" = {
         device = lib.mkForce "tmpfs";
@@ -19,23 +19,25 @@
         neededForBoot = true;
       };
 
-      "/nix/persistence" = {
+      ${host.settings.preservation.persistencePath} = {
         fsType = "btrfs";
         options = [ "subvol=@rootfs,compress-force=zstd,noatime" ];
         depends = [ "/nix" ];
         neededForBoot = true;
       };
 
-      "/nix/persistence/home" = {
+      "${host.settings.preservation.persistencePath}/home" = {
         fsType = "btrfs";
         options = [ "subvol=@home,compress-force=zstd,noatime" ];
-        depends = [ "/nix/persistence" ];
+        depends = [ host.settings.preservation.persistencePath ];
+        neededForBoot = true;
       };
 
-      "/nix/persistence/var" = {
+      "${host.settings.preservation.persistencePath}/var" = {
         fsType = "btrfs";
         options = [ "subvol=@var,compress-force=zstd,noatime" ];
-        depends = [ "/nix/persistence" ];
+        depends = [ host.settings.preservation.persistencePath ];
+        neededForBoot = true;
       };
 
       "/boot" = {

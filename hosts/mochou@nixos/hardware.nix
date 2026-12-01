@@ -4,6 +4,7 @@
     # to /etc/nixos/configuration.nix instead.
     {
       config,
+      host,
       lib,
       modulesPath,
       ...
@@ -40,17 +41,17 @@
         fsType = "btrfs";
       };
 
-      fileSystems."/nix/persistence" = {
+      fileSystems.${host.settings.preservation.persistencePath} = {
         device = "/dev/disk/by-uuid/5c33a7a0-f3e6-4454-a129-46c5f277b430";
         fsType = "btrfs";
       };
 
-      fileSystems."/nix/persistence/home" = {
+      fileSystems."${host.settings.preservation.persistencePath}/home" = {
         device = "/dev/disk/by-uuid/5c33a7a0-f3e6-4454-a129-46c5f277b430";
         fsType = "btrfs";
       };
 
-      fileSystems."/nix/persistence/var" = {
+      fileSystems."${host.settings.preservation.persistencePath}/var" = {
         device = "/dev/disk/by-uuid/5c33a7a0-f3e6-4454-a129-46c5f277b430";
         fsType = "btrfs";
       };

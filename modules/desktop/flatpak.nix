@@ -39,27 +39,14 @@
           ];
         };
       };
-    nixos = _: { };
-  };
 
-  den.aspects.preservation.includes = [
-    ({ user }: {
-      nixos =
-        { lib, config, ... }:
-        let
-          inherit (user) userName;
-          flatpakEnabled = config.home-manager.users.${userName}.services.flatpak.enable or false;
-        in
-        {
-          profiles.preservation = lib.mkIf flatpakEnabled {
-            users.${userName}.directories = [
-              ".local/share/containers"
-              ".local/share/flatpak"
-              ".var/app"
-            ];
-            directories = [ "/var/lib/flatpak" ];
-          };
-        };
-    })
-  ];
+    nixos = _: { };
+
+    persistHome.directories = [
+      ".local/share/containers"
+      ".local/share/flatpak"
+      ".var/app"
+    ];
+    persist.directories = [ "/var/lib/flatpak" ];
+  };
 }

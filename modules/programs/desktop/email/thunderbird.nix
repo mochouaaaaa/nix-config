@@ -1,6 +1,8 @@
 { den, ... }: {
   den.aspects = {
     email.provides.thunderbird = { user, ... }: {
+      persistHome.directories = [ ".thunderbird/" ];
+
       includes = [
         den.aspects."programs.email"
       ];
@@ -96,22 +98,5 @@
       })
     ];
 
-    preservation.includes = [
-      ({ user }: {
-        nixos =
-          {
-            lib,
-            config,
-            ...
-          }:
-          {
-            profiles.preservation.users.${user.userName}.directories =
-              lib.optionals config.home-manager.users.${user.userName}.programs.thunderbird.enable
-                [
-                  ".thunderbird/"
-                ];
-          };
-      })
-    ];
   };
 }

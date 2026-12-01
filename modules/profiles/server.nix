@@ -8,7 +8,6 @@
 
     deployment.includes = [
       den.aspects.profiles.server.base
-      den.aspects.services._.openssh
     ];
 
     monitoring.includes = [ den.aspects.services._.prometheus.node-exporter ];

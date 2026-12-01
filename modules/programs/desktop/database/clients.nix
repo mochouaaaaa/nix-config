@@ -15,48 +15,25 @@ let
     };
 in
 {
-  den.aspects.database.provides.clients.homeManager =
-    {
-      lib,
-      pkgs,
-      ...
-    }:
-    let
-      tiny-rdm = mkTinyRdm pkgs;
-    in
-    {
-      home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-        pkgs.dbeaver-bin
-        tiny-rdm
-      ];
-    };
+  den.aspects.database.provides.clients = {
 
-  # Preserve TinyRDM data only when its package is in the user's effective
-  # Home Manager package set.
-  den.aspects.preservation.includes = [
-    (
-      { user }:
+    persistHome.directories = [ ".config/TinyRDM" ];
+
+    homeManager =
       {
-        nixos =
-          {
-            lib,
-            pkgs,
-            config,
-            ...
-          }:
-          let
-            inherit (user) userName;
-            homePackages = config.home-manager.users.${userName}.home.packages or [ ];
-            tiny-rdm = mkTinyRdm pkgs;
-          in
-          {
-            profiles.preservation.users.${userName}.directories =
-              lib.optionals (lib.elem tiny-rdm homePackages)
-                [
-                  ".config/TinyRDM"
-                ];
-          };
-      }
-    )
-  ];
+        lib,
+        pkgs,
+        ...
+      }:
+      let
+        tiny-rdm = mkTinyRdm pkgs;
+      in
+      {
+        home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+          pkgs.dbeaver-bin
+          tiny-rdm
+        ];
+      };
+  };
+
 }

@@ -19,7 +19,7 @@
         "email"
         "api-clients"
         "database"
-        "flatpak"
+        # "flatpak"
       ];
     })
     profiles.desktop.sessions.niri
@@ -46,15 +46,20 @@
         "nginx"
         "ollama"
         "samba"
-        "openssh"
         "uptermd"
       ];
+      # containers = [ "vm" ];
     })
     (hardware { disabled = [ ]; })
     (security { disabled = [ ]; })
   ];
 
+  os = { host, ... }: {
+    networking.hostName = host.hostName;
+  };
+
   nixos = { host, ... }: {
+
     profiles.hardware.kvm = {
       enable = true;
       cpuVendor = "amd";
@@ -68,7 +73,6 @@
       memoryPercent = 40;
     };
 
-    networking.hostName = host.hostName;
     nixpkgs.hostPlatform = host.system;
   };
 }

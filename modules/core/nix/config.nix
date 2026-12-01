@@ -1,23 +1,5 @@
-{ den, lib, ... }:
+{ den, ... }:
 let
-  nixClass =
-    { aspect-chain, ... }:
-    den.batteries.forward {
-      each = [
-        "nixos"
-        "darwin"
-        "homeManager"
-      ];
-      fromClass = _: "nix";
-      intoClass = lib.id;
-      intoPath = _: [
-        "nix"
-        "settings"
-      ];
-      fromAspect = _: lib.head aspect-chain;
-      adaptArgs = lib.id;
-    };
-
   sharedSettings = {
     max-jobs = "auto";
     cores = 0;
@@ -89,11 +71,7 @@ let
 in
 {
   den.schema.host.includes = [ den.batteries.user-aspects ];
-  den.schema.user.includes = [
-    nixClass
-    den.aspects.nix-config
-  ];
-  den.schema.home.includes = [ nixClass ];
+  den.schema.user.includes = [ den.aspects.nix-config ];
   den.default.nix = sharedSettings;
   den.default.homeManager =
     {

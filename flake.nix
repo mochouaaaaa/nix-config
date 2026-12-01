@@ -25,9 +25,15 @@
     nixpkgs-master.url = "github:nixos/nixpkgs/master";
     systems.url = "github:nix-systems/default";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    den = {
-      url = "github:denful/den";
-    };
+
+    # Den uses the Gen hub for schema evaluation; declaring it here keeps its
+    # library dependencies in this flake's lock graph instead of fetchTarball.
+    gen-scope.url = "github:sini/gen-scope/1e6482fc47ec1978906f189c0a398d2e1b23004d";
+    gen-merge.url = "github:sini/gen-merge/eb7f36ec5d6fc8a57dad6b6188b9b6fdb4eb49dc";
+    gen-aspects.url = "github:sini/gen-aspects";
+    gen.url = "github:sini/gen";
+    den.url = "github:denful/den";
+
     import-tree.url = "github:vic/import-tree";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     git-hooks-nix.url = "github:cachix/git-hooks.nix";
@@ -69,6 +75,8 @@
       url = "github:lnl7/nix-darwin/nix-darwin-26.05";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
+
+    mcp-servers-nix.url = "github:natsukium/mcp-servers-nix";
 
     # for wsl
     nixos-wsl = {

@@ -2,14 +2,14 @@
 {
   includes = [
     den.aspects.profiles.wsl
-
-    ({ user }: {
-      nixos.wsl.defaultUser = user.userName;
-    })
   ];
 
-  nixos = { host, ... }: {
+  os = { host, ... }: {
     networking.hostName = host.hostName;
+  };
+
+  nixos = { user, host, ... }: {
+    wsl.defaultUser = user.userName;
     nixpkgs.hostPlatform = host.system;
   };
 }

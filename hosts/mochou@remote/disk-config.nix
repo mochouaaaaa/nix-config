@@ -1,6 +1,11 @@
 {
   nixos =
-    { lib, inputs, ... }:
+    {
+      lib,
+      inputs,
+      host,
+      ...
+    }:
     let
       installDiskDevice = builtins.getEnv "INSTALL_DISK_DEVICE";
     in
@@ -57,7 +62,7 @@
                   };
 
                   "/@rootfs" = {
-                    mountpoint = "/nix/persistence";
+                    mountpoint = host.settings.preservation.persistencePath;
                     mountOptions = [
                       "noatime"
                       "compress-force=zstd"
@@ -65,7 +70,7 @@
                   };
 
                   "/@home" = {
-                    mountpoint = "/nix/persistence/home";
+                    mountpoint = "${host.settings.preservation.persistencePath}/home";
                     mountOptions = [
                       "noatime"
                       "compress-force=zstd"
@@ -73,7 +78,7 @@
                   };
 
                   "/@var" = {
-                    mountpoint = "/nix/persistence/var";
+                    mountpoint = "${host.settings.preservation.persistencePath}/var";
                     mountOptions = [
                       "noatime"
                       "compress-force=zstd"

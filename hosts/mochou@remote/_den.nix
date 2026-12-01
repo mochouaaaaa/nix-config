@@ -13,8 +13,11 @@
     })
   ];
 
-  nixos = { host, ... }: {
+  os = { host, ... }: {
     networking.hostName = host.hostName;
+  };
+
+  nixos = { host, ... }: {
     networking.networkmanager.enable = true;
     nixpkgs.hostPlatform = host.system;
 

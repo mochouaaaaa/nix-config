@@ -3,6 +3,17 @@
   den.aspects.security.provides.authenticator = {
     includes = [ den.aspects.hm-platforms ];
 
+    persistHome.directories = [
+      {
+        directory = ".local/share/authenticator";
+        mode = "0755";
+      }
+      {
+        directory = ".local/share/io.ente.auth";
+        mode = "0755";
+      }
+    ];
+
     hmLinux = { pkgs, ... }: {
       home.packages = [
         pkgs.ente-auth
@@ -13,37 +24,4 @@
     darwin.homebrew.casks = [ "ente-auth" ];
   };
 
-  den.aspects.preservation.includes = [
-    (
-      { user }:
-      {
-        nixos =
-          {
-            lib,
-            pkgs,
-            config,
-            ...
-          }:
-          let
-            inherit (user) userName;
-            homePackages = config.home-manager.users.${userName}.home.packages or [ ];
-          in
-          {
-            profiles.preservation.users.${userName}.directories =
-              lib.optionals (lib.elem pkgs.authenticator homePackages) [
-                {
-                  directory = ".local/share/authenticator";
-                  mode = "0755";
-                }
-              ]
-              ++ lib.optionals (lib.elem pkgs.ente-auth homePackages) [
-                {
-                  directory = ".local/share/io.ente.auth";
-                  mode = "0755";
-                }
-              ];
-          };
-      }
-    )
-  ];
 }

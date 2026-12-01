@@ -2,6 +2,12 @@
   den.aspects = {
     editors.provides.neovim = {
 
+      persistHome.directories = [
+        ".local/share/nvim"
+        ".local/state/nvim"
+        ".local/nvim/catppuccin"
+      ];
+
       homeManager =
         {
           lib,

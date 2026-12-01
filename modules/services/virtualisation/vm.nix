@@ -1,3 +1,4 @@
+{ inputs, ... }:
 {
   den.aspects = {
     virtualisation.provides.vm = { user, ... }: {
@@ -7,18 +8,18 @@
       nixos =
         {
           inputs,
+          host,
           lib,
           pkgs,
           ...
         }:
         let
           vmConfig = {
-            # The VM is disposable; do not inherit the host's preservation setup.
-            profiles.preservation.enable = lib.mkForce false;
-
             # The VM is built on the host, so force the guest Home Manager user
             # to use the flake-pinned dotfiles input instead of host-local paths.
-            home-manager.users.${user.userName}.profiles.dotfiles = lib.mkForce inputs.dotfiles;
+            home-manager.users.${user.userName} = {
+              profiles.dotfiles = lib.mkForce inputs.dotfiles;
+            };
             home-manager.useUserPackages = lib.mkForce true;
 
             programs.hyprland.enable = lib.mkForce false;
@@ -169,7 +170,7 @@
                         };
 
                         "/@rootfs" = {
-                          mountpoint = "/nix/persistence";
+                          mountpoint = host.settings.preservation.persistencePath;
                           mountOptions = [
                             "noatime"
                             "compress-force=zstd"
@@ -177,7 +178,7 @@
                         };
 
                         "/@home" = {
-                          mountpoint = "/nix/persistence/home";
+                          mountpoint = "${host.settings.preservation.persistencePath}/home";
                           mountOptions = [
                             "noatime"
                             "compress-force=zstd"
@@ -185,7 +186,7 @@
                         };
 
                         "/@var" = {
-                          mountpoint = "/nix/persistence/var";
+                          mountpoint = "${host.settings.preservation.persistencePath}/var";
                           mountOptions = [
                             "noatime"
                             "compress-force=zstd"
@@ -205,4 +206,19 @@
         };
     };
   };
+
+  # Follow Den's VM workflow: expose the selected host's VM as `nix run .#vm`.
+  perSystem =
+    { pkgs, ... }:
+    let
+      host = inputs.self.nixosConfigurations."mochou@nixos".config;
+    in
+    {
+      packages.vm = pkgs.writeShellApplication {
+        name = "vm";
+        text = ''
+          exec ${host.system.build.vmWithDisko}/bin/disko-vm "$@"
+        '';
+      };
+    };
 }

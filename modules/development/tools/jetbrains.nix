@@ -1,36 +1,18 @@
 {
-  den.aspects.development.ides.homeManager = { inputs, pkgs, ... }: {
-    home.packages = [
-      inputs.mochou_nur.packages.${pkgs.stdenv.hostPlatform.system}.jetbra-free
+  den.aspects.development.ides = {
+
+    persistHome.directories = [
+      ".config/JetBrains"
+      ".cache/JetBrains"
+      ".local/share/JetBrains"
+      ".config/.jetbra-free"
     ];
+
+    homeManager = { inputs, pkgs, ... }: {
+      home.packages = [
+        inputs.mochou_nur.packages.${pkgs.stdenv.hostPlatform.system}.jetbra-free
+      ];
+    };
   };
 
-  den.aspects.preservation.includes = [
-    (
-      { user }:
-      {
-        nixos =
-          {
-            inputs,
-            lib,
-            pkgs,
-            config,
-            ...
-          }:
-          let
-            inherit (user) userName;
-            homePackages = config.home-manager.users.${userName}.home.packages;
-            jetbra = inputs.mochou_nur.packages.${pkgs.stdenv.hostPlatform.system}.jetbra-free;
-          in
-          {
-            profiles.preservation.users.${userName}.directories = lib.optionals (lib.elem jetbra homePackages) [
-              ".config/JetBrains"
-              ".cache/JetBrains"
-              ".local/share/JetBrains"
-              ".config/.jetbra-free"
-            ];
-          };
-      }
-    )
-  ];
 }

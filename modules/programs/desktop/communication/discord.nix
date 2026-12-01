@@ -1,36 +1,23 @@
 {
-  den.aspects.communication.provides.discord.homeManager =
-    {
-      pkgs,
-      ...
-    }:
-    {
+  den.aspects.communication.provides.discord = {
 
-      programs.discord = {
-        enable = true;
-        package = pkgs.vencord;
-      };
+    persistHome.directories = [ ".config/vesktop" ];
 
-      programs.vesktop.enable = true;
+    homeManager =
+      {
+        pkgs,
+        ...
+      }:
+      {
 
-    };
-
-  den.aspects.preservation.includes = [
-    ({ user }: {
-      nixos =
-        {
-          lib,
-          config,
-          ...
-        }:
-        {
-          profiles.preservation.users.${user.userName}.directories =
-            lib.optionals config.home-manager.users.${user.userName}.programs.vesktop.enable
-              [
-                ".config/vesktop"
-              ];
+        programs.discord = {
+          enable = true;
+          package = pkgs.vencord;
         };
-    })
-  ];
+
+        programs.vesktop.enable = true;
+
+      };
+  };
 
 }

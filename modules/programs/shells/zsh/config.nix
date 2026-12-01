@@ -48,7 +48,7 @@
             enableCompletion = true;
             dotDir = "${config.xdg.configHome}/zsh";
             history = {
-              path = "$HOME/.zsh_history";
+              path = "$HOME/.local/share/zsh/history";
               size = 10000;
               save = 10000;
               append = true;

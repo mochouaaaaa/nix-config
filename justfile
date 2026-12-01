@@ -171,8 +171,7 @@ test:
 [group('system')]
 [linux]
 vm:
-    vm_path=$({{NIX_ALLOW}} nix build "{{FLAKE}}#nixosConfigurations.\"{{HOST}}\".config.system.build.vmWithDisko" --impure --no-link --print-out-paths); \
-    "$vm_path/bin/disko-vm"
+    {{NIX_ALLOW}} nix run "{{FLAKE}}#vm"
 
 # Open the NixOS rebuild REPL with the selected host's configuration available.
 [group('system')]
@@ -205,13 +204,17 @@ remote_install ip port:
 [group('remote')]
 [linux]
 remote_deploy ip="192.168.122.62" port="22":
-    cd "{{FLAKE}}" && deploy --hostname "{{ip}}" --ssh-opts="-p {{port}}" '.#remote.system'
+    target_ip="{{ip}}"; target_ip="${target_ip#ip=}"; \
+    target_port="{{port}}"; target_port="${target_port#port=}"; \
+    cd "{{FLAKE}}" && deploy --skip-checks --hostname "$target_ip" --ssh-opts="-p $target_port" '.#remote.system'
 
 # Build and dry-activate the remote NixOS deployment without switching it permanently.
 [group('remote')]
 [linux]
 remote_deploy_dry ip="192.168.122.62" port="22":
-    cd "{{FLAKE}}" && deploy --hostname "{{ip}}" --ssh-opts="-p {{port}}" --dry-activate '.#remote.system'
+    target_ip="{{ip}}"; target_ip="${target_ip#ip=}"; \
+    target_port="{{port}}"; target_port="${target_port#port=}"; \
+    cd "{{FLAKE}}" && deploy --skip-checks --hostname "$target_ip" --ssh-opts="-p $target_port" --dry-activate '.#remote.system'
 
 # Build the remote NixOS toplevel on the target store over SSH, then activate it remotely.
 [group('remote')]
@@ -306,6 +309,21 @@ store-optimize:
 # ---------------------------------------------------------------------------
 # Development / secrets
 # ---------------------------------------------------------------------------
+
+# Generate Mermaid source and SVG aspect-reference diagrams for every configured host.
+[group('docs')]
+diagrams:
+    set -euo pipefail; \
+    output_dir="{{FLAKE}}/docs/diagrams"; \
+    mkdir -p "$output_dir"; \
+    diagram_names=$(nix eval --raw --apply 'diagrams: builtins.concatStringsSep "\n" (builtins.filter (name: builtins.match ".*-aspects$" name != null) (builtins.attrNames diagrams))' "{{FLAKE}}#diagrams"); \
+    renderer=$(nix build "{{FLAKE}}#mmdc" --no-link --print-out-paths); \
+    for name in $diagram_names; do \
+        source="$output_dir/$name.mmd"; \
+        image="$output_dir/$name.svg"; \
+        nix eval --raw "{{FLAKE}}#diagrams.\"$name\"" > "$source"; \
+        "$renderer/bin/mmdc" --input "$source" --output "$image"; \
+    done
 
 # Enter the general development shell defined by this Flake.
 [group('devShell')]
