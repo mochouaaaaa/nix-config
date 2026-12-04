@@ -10,7 +10,7 @@
 
   den.aspects = {
 
-    inputs.provides.xremap.homeManager =
+    programs.input-methods.provides.xremap.homeManager =
       {
         lib,
         config,
@@ -25,6 +25,7 @@
         ];
 
         config = {
+
           services.xremap = {
             enable = true;
             watch = true;

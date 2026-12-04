@@ -21,22 +21,30 @@
     # Official NixOS package source, using nixos's unstable branch by default
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     nixpkgs-unstable.follows = "nixpkgs";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-master.url = "github:nixos/nixpkgs/master";
     systems.url = "github:nix-systems/default";
     flake-parts.url = "github:hercules-ci/flake-parts";
-
-    # Den uses the Gen hub for schema evaluation; declaring it here keeps its
-    # library dependencies in this flake's lock graph instead of fetchTarball.
-    gen-scope.url = "github:sini/gen-scope/1e6482fc47ec1978906f189c0a398d2e1b23004d";
-    gen-merge.url = "github:sini/gen-merge/eb7f36ec5d6fc8a57dad6b6188b9b6fdb4eb49dc";
-    gen-aspects.url = "github:sini/gen-aspects";
-    gen.url = "github:sini/gen";
-    den.url = "github:denful/den";
-
     import-tree.url = "github:vic/import-tree";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     git-hooks-nix.url = "github:cachix/git-hooks.nix";
+
+    # Den uses the Gen hub for schema evaluation; declaring it here keeps its
+    # library dependencies in this flake's lock graph instead of fetchTarball.
+    gen = {
+      url = "github:sini/gen";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.import-tree.follows = "import-tree";
+    };
+    # den.url = "github:denful/den";
+    den.url = "github:denful/den/dfabf0fa2de65cac6cf9e949077b41338bd6b1ec";
+    gen-scope.follows = "gen/gen-scope";
+    gen-merge.follows = "gen/gen-merge";
+    gen-aspects.follows = "gen/gen-aspects";
+    nix-effects = {
+      url = "github:denful/nix-effects/c3c68a45deb892d028711eeff8b80937e30a90dd";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     agenix.url = "github:ryantm/agenix";
     agenix-rekey.url = "github:oddlama/agenix-rekey";
@@ -53,6 +61,10 @@
 
     nur = {
       url = "github:nix-community/NUR";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nur-packages = {
+      url = "github:so1ve/nur-packages/ef49b81595f84a5c73eab7ccf5312d27958ecaac";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mochou_nur = {
@@ -81,6 +93,11 @@
     # for wsl
     nixos-wsl = {
       url = "github:nix-community/NixOS-WSL/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

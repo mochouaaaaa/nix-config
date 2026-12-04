@@ -48,6 +48,14 @@ in
         (import ../../../pkgs/lix.nix)
       ])
     ];
+    os.home-manager.sharedModules = [
+      (
+        { lib, osConfig, ... }:
+        lib.optionalAttrs (!osConfig.home-manager.useGlobalPkgs) {
+          nixpkgs.overlays = [ common ];
+        }
+      )
+    ];
     darwin.nixpkgs.overlays = [ common ];
 
     homeManager =

@@ -3,10 +3,10 @@
   den.aspects = {
 
     core = {
-      includes = [ den.aspects.core._.boot-loader-limine ];
+      includes = [ den.aspects.core.boot.provides.limine ];
     };
 
-    core.provides.boot-loader-limine = {
+    core.boot.provides.limine = {
       wsl = { };
       nixos =
         {

@@ -1,16 +1,19 @@
 { den, lib, ... }:
 let
-  allSecurity = builtins.attrNames den.aspects.security._;
+  allSecurity = [ "darwin" ] ++ builtins.attrNames den.aspects.security.provides;
 in
 {
 
-  den.aspects.security =
+  den.aspects.security.configured =
     {
       disabled ? [ ],
       ...
     }:
     {
-      includes = map (h: den.aspects.security._.${h}) (lib.subtractLists disabled allSecurity);
+      includes = map (
+        name:
+        if name == "darwin" then den.aspects.security.darwin else den.aspects.security.provides.${name}
+      ) (lib.subtractLists disabled allSecurity);
     };
 
 }

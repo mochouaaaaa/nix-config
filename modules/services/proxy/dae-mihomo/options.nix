@@ -44,13 +44,4 @@
         };
       };
     };
-
-  den.aspects.proxy.provides.dae-mihomo.nixos = { config, ... }: {
-    assertions = [
-      {
-        assertion = !config.services.dae.enable || config.services.mihomo.enable;
-        message = "profiles.services.proxy.dae.enable requires profiles.services.proxy.mihomo.enable.";
-      }
-    ];
-  };
 }

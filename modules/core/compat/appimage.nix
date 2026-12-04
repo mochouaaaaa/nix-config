@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    core.provides.appimage.nixos =
+    core.compat.provides.appimage.nixos =
       { pkgs, ... }:
       {
         programs.appimage = {
@@ -20,7 +20,7 @@
       };
 
     desktop-base.includes = [
-      den.aspects.core._.appimage
+      den.aspects.core.compat.provides.appimage
     ];
   };
 }

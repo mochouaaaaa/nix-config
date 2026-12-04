@@ -104,11 +104,11 @@
       ".tmux"
 
       # Nix / Home Manager Profiles
-      # ".local/state/home-manager"
-      # ".local/state/nix/profiles"
-      # ".local/share/nix"
-      # ".cache/nix"
-      # ".cache/nixpkgs-review"
+      ".local/state/home-manager"
+      ".local/state/nix/profiles"
+      ".local/share/nix"
+      ".cache/nix"
+      ".cache/nixpkgs-review"
 
       ".wakatime"
       ".local/bin"

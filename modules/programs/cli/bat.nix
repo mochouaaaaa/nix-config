@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    cli.provides.bat = {
+    programs.cli.provides.bat = {
       homeManager =
         {
           lib,

@@ -1,84 +1,68 @@
 {
-  inputs,
-  lib,
-  config,
   den,
+  lib,
+  inputs,
+  config,
   ...
 }:
-
 let
   hostsDir = ../hosts;
   hostDirectories = lib.filterAttrs (_: type: type == "directory") (builtins.readDir hostsDir);
-
-  resolveHost =
-    name: _:
-    let
-      parts = lib.splitString "@" name;
-      versionsPath = hostsDir + "/${name}/versions.nix";
-      metadata =
-        if builtins.length parts != 2 || builtins.any (part: part == "") parts then
-          throw "Invalid Host directory '${name}', expected <username>@<hostname>."
-        else if !builtins.pathExists versionsPath then
-          throw "Host '${name}' is missing versions.nix."
-        else
-          (import versionsPath).host or (throw "Host '${name}' must define host.system in versions.nix.");
-      system = metadata.system or (throw "Host '${name}' must define host.system in versions.nix.");
-    in
-    {
-      username = builtins.elemAt parts 0;
-      hostName = builtins.elemAt parts 1;
-      inherit system;
-      wsl = metadata.wsl or { };
-      path = hostsDir + "/${name}";
-    };
-
-  hosts = lib.mapAttrs resolveHost hostDirectories;
-  hostMetadata = lib.mapAttrs (name: host: {
-    inherit (host) username hostName system;
-    class = config.den.hosts.${host.system}.${name}.class;
-    nixosWsl = host.wsl.enable or false;
-  }) hosts;
-
-  nixFiles =
+  hostFiles =
     dir:
+    lib.filter (file: lib.hasSuffix ".nix" (toString file)) (lib.filesystem.listFilesRecursive dir);
+
+  loadModule =
+    path:
     let
-      entries = builtins.readDir dir;
+      imported = import path;
     in
-    lib.concatMap (
-      file:
-      let
-        path = dir + "/${file}";
-        type = entries.${file};
-      in
-      if type == "directory" then
-        nixFiles path
-      else if type == "regular" && file != "_den.nix" && lib.hasSuffix ".nix" file then
-        [ path ]
-      else
-        [ ]
-    ) (builtins.attrNames entries);
+    if builtins.isFunction imported then imported { inherit den inputs; } else imported;
 
-  mkHost = name: host: {
-    inherit (host) system hostName wsl;
+  hostModules = lib.mapAttrs (
+    name: _: map loadModule (hostFiles (hostsDir + "/${name}"))
+  ) hostDirectories;
+
+  hostMetadata = lib.mapAttrs (
+    name: modules:
+    let
+      identity = lib.splitString "@" name;
+      metadata = lib.foldl' (result: module: lib.recursiveUpdate result (module.host or { })) { } modules;
+      isDarwin = lib.any (module: builtins.hasAttr "darwin" module) modules;
+    in
+    if builtins.length identity != 2 || lib.any (part: part == "") identity then
+      throw "Invalid host directory '${name}', expected <username>@<hostname>."
+    else if
+      !(lib.any (module: builtins.hasAttr "nixos" module || builtins.hasAttr "darwin" module) modules)
+    then
+      throw "Host '${name}' must define a nixos or darwin class module."
+    else
+      {
+        username = builtins.elemAt identity 0;
+        hostName = builtins.elemAt identity 1;
+        system = metadata.system or (if isDarwin then "x86_64-darwin" else "x86_64-linux");
+        gpu = metadata.gpu or null;
+        wsl = metadata.wsl or { };
+        settings = metadata.settings or { };
+      }
+  ) hostModules;
+  hostAspects = lib.mapAttrs (_: modules: {
+    includes = map (module: builtins.removeAttrs module [ "host" ]) modules;
+  }) hostModules;
+  registeredHosts = lib.mapAttrs (name: host: {
+    inherit (host)
+      system
+      hostName
+      gpu
+      wsl
+      settings
+      ;
     aspect = den.aspects.hosts.${name};
-    users.${host.username}.classes = [ "homeManager" ];
-  };
-
-  mkAspect = _: host: {
-    includes = [
-      den.batteries.user-aspects
-    ]
-    ++ map (
-      path:
-      let
-        imported = import path;
-      in
-      if path == host.path + "/versions.nix" then builtins.removeAttrs imported [ "host" ] else imported
-    ) (nixFiles host.path)
-    ++ [ (import (host.path + "/_den.nix") { inherit den inputs; }) ];
-
-    os.home-manager.extraSpecialArgs = { inherit inputs; };
-  };
+    users.${host.username}.classes = [
+      "user"
+      "homeManager"
+    ];
+  }) hostMetadata;
 in
 {
   imports = [ inputs.den.flakeModule ];
@@ -88,50 +72,19 @@ in
       inherit (inputs) self;
       inherit (config) myvars;
     };
+    os.home-manager.extraSpecialArgs = { inherit inputs; };
     homeManager._module.args = {
       inherit (inputs) self;
       inherit (config) myvars;
     };
   };
 
-  flake.lib.hostMetadata = builtins.deepSeq hostMetadata hostMetadata;
+  den.migrations.user-host-content.acknowledged = true;
+  den.hosts = registeredHosts;
+  den.aspects.hosts = hostAspects;
 
-  den.schema.user.includes = [ den.batteries.host-aspects ];
-  den.reservedKeys = [ "settings" ];
-  den.schema.host =
-    { config, ... }:
-    {
-      imports = [
-        {
-          options.settings = lib.mkOption {
-            type = import ./forwarders/_settings-type.nix { inherit den lib; };
-            default = { };
-            description = "Per-aspect typed settings";
-          };
-        }
-      ];
+  den.schema.user.includes = [
 
-      instantiate =
-        args:
-        (
-          if config.class == "darwin" then
-            (if config.system == "x86_64-darwin" then inputs.nix-darwin else inputs.darwin).lib.darwinSystem
-          else
-            inputs.nixpkgs.lib.nixosSystem
-        )
-          {
-            inherit (args) modules;
-            specialArgs = { inherit inputs; };
-          };
-      home-manager.module = lib.mkIf (config.class == "darwin") (
-        if config.system == "x86_64-darwin" then
-          inputs.home-manager-darwin.darwinModules.home-manager
-        else
-          inputs.home-manager.darwinModules.home-manager
-      );
-    };
+  ];
 
-  den.hosts = lib.mapAttrs mkHost hosts;
-
-  den.aspects.hosts = lib.mapAttrs mkAspect hosts;
 }

@@ -2,8 +2,8 @@
 {
   den.aspects = {
 
-    databases = { databases, ... }: {
-      includes = map (db: den.aspects.databases._.${db}) databases;
+    services.databases.configured = { databases, ... }: {
+      includes = map (db: den.aspects.services.databases.provides.${db}) databases;
     };
 
   };

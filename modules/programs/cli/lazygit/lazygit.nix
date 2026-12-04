@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    cli.provides.lazygit.homeManager = {
+    programs.cli.provides.lazygit.homeManager = {
       programs.lazygit = {
         enable = true;
         shellWrapperName = "lazygit";

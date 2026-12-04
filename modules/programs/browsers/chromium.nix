@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    browsers.provides.chromium = {
+    programs.browsers.provides.chromium = {
 
       persistHome.directories = [
         ".config/chromium"

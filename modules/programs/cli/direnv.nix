@@ -1,7 +1,7 @@
 {
   den.aspects = {
 
-    cli.provides.direnv = {
+    programs.cli.provides.direnv = {
 
       persistHome.directories = [ ".local/share/direnv" ];
 
@@ -75,6 +75,7 @@
             mise.enable = config.programs.mise.enable;
             enableZshIntegration = config.programs.zsh.enable;
             enableBashIntegration = config.programs.bash.enable;
+            enableFishIntegration = config.programs.fish.enable;
           };
         };
     };

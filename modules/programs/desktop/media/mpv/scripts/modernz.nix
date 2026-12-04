@@ -1,5 +1,5 @@
 {
-  den.aspects.media.provides.mpv.homeManager = {
+  den.aspects.programs.desktop.media.provides.mpv.homeManager = {
 
     xdg.configFile."mpv/script-opts/modernz.conf" = {
       text = ''

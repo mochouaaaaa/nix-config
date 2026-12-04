@@ -1,23 +1,30 @@
 {
-  den.aspects.proxy.provides.dae-mihomo.nixos =
+  den.aspects.services.proxy.provides.dae-mihomo.nixos =
     {
       config,
       lib,
-      options,
+      pkgs,
       ...
     }:
     let
       cfg = config.profiles.services.proxy;
-      hasMosdns = options ? profiles.services.dns;
-
-      customDNS =
-        if hasMosdns then
-          "${config.profiles.services.dns.listen}"
+      hasMosdns = config.profiles.services.dns.mosdns.enable;
+      subscriptionFile = cfg.mihomo.subscriptionEnvironmentFile;
+      subscriptionCondition =
+        if subscriptionFile != null && subscriptionFile != "" then
+          subscriptionFile
         else
-          "${cfg.mihomo.address}:${toString cfg.mihomo.dns.listen}";
+          "/run/agenix/subscription";
 
-      ifNames = lib.filter (n: n != "lo") (lib.attrNames config.networking.interfaces);
-      lanInterfaceStr = lib.concatStringsSep "," ifNames;
+      mosdnsDNS = config.profiles.services.dns.listen;
+      mihomoDNS = "${cfg.mihomo.address}:${toString cfg.mihomo.dns.listen}";
+      customDNS = if hasMosdns then mosdnsDNS else mihomoDNS;
+      mihomoConfig = pkgs.writeText "dae-mihomo.dae" (
+        lib.replaceStrings [ customDNS ] [ mihomoDNS ] config.services.dae.config
+      );
+      mosdnsConfig = pkgs.writeText "dae-mosdns.dae" (
+        lib.replaceStrings [ customDNS ] [ mosdnsDNS ] config.services.dae.config
+      );
     in
     {
 
@@ -28,7 +35,6 @@
           global {
             log_level: warning
             wan_interface: auto
-            # lan_interface: '${lanInterfaceStr}'
             dial_mode: domain++
             auto_config_kernel_parameter: true
             disable_waiting_network: true
@@ -117,6 +123,48 @@
             fallback: mihomo
           }
         '';
+      };
+
+      systemd.services.dae-config =
+        let
+          chooseConfig =
+            if hasMosdns then
+              ''
+                if ${pkgs.systemd}/bin/systemctl is-active --quiet mosdns.service; then
+                  install -m 0600 ${mosdnsConfig} /run/dae/config.dae
+                  echo "MosDNS is active; selecting it as Dae DNS upstream."
+                else
+                  install -m 0600 ${mihomoConfig} /run/dae/config.dae
+                  echo "MosDNS is unavailable; selecting Mihomo as Dae DNS upstream."
+                fi
+              ''
+            else
+              "install -m 0600 ${mihomoConfig} /run/dae/config.dae";
+        in
+        {
+          description = "Select Dae DNS upstream based on MosDNS startup status";
+          wants = lib.optional hasMosdns "mosdns.service";
+          after = [ "mihomo.service" ] ++ lib.optional hasMosdns "mosdns.service";
+          unitConfig.ConditionPathExists = subscriptionCondition;
+          serviceConfig = {
+            Type = "oneshot";
+            RuntimeDirectory = "dae";
+            RuntimeDirectoryMode = "0700";
+            RuntimeDirectoryPreserve = "yes";
+            ExecStart = "${pkgs.writeShellScript "dae-config-generator" chooseConfig}";
+          };
+        };
+
+      systemd.services.dae = {
+        requires = [ "dae-config.service" ];
+        bindsTo = [ "mihomo.service" ];
+        after = [
+          "dae-config.service"
+          "mihomo.service"
+        ];
+        partOf = [ "mihomo.service" ];
+        unitConfig.ConditionPathExists = subscriptionCondition;
+        serviceConfig.LoadCredential = lib.mkForce "config.dae:/run/dae/config.dae";
       };
 
     };

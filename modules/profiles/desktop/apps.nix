@@ -10,13 +10,13 @@
 
   den.aspects.profiles.desktop.apps.browsers = {
     includes = [
-      (den.aspects.browsers { browsers = [ "firefox" ]; })
+      (den.aspects.programs.browsers.configured { browsers = [ "firefox" ]; })
     ];
   };
 
   den.aspects.profiles.desktop.apps.communication = {
     includes = [
-      (den.aspects.programs.desktop.communication {
+      (den.aspects.programs.desktop.communication.configured {
         communication = [
           "discord"
           "materialgram"
@@ -28,8 +28,8 @@
 
   den.aspects.profiles.desktop.apps.inputs = {
     includes = [
-      (den.aspects.inputs {
-        inputs = [
+      (den.aspects.programs.input-methods.configured {
+        inputMethods = [
           "xremap"
           "rime"
         ];
@@ -63,7 +63,7 @@
 
   den.aspects.profiles.desktop.apps.email = {
     includes = [
-      (den.aspects.programs.desktop.email { email = "evolution"; })
+      (den.aspects.programs.desktop.email.configured { email = "evolution"; })
     ];
   };
 
@@ -78,7 +78,7 @@
     }:
     {
       includes = [
-        (den.aspects.programs.desktop.database { inherit databases; })
+        (den.aspects.programs.desktop.database.configured { inherit databases; })
       ];
     };
 

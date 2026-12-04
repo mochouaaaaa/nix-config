@@ -1,5 +1,5 @@
 {
-  den.aspects.browsers.provides.firefox = { user }: {
+  den.aspects.programs.browsers.provides.firefox = { user }: {
 
     persistHome.directories = [
       ".mozilla"

@@ -1,5 +1,5 @@
 {
-  den.aspects.virtualisation.provides.qemu = { user }: {
+  den.aspects.services.virtualisation.provides.qemu = { user }: {
 
     persist.directories = [ "/var/lib/libvirt" ];
 

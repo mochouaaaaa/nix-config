@@ -5,7 +5,6 @@
       locale = "zh_CN.UTF-8";
     in
     {
-      time.timeZone = "Asia/Shanghai";
       i18n = {
         defaultLocale = locale;
         extraLocaleSettings = lib.genAttrs [

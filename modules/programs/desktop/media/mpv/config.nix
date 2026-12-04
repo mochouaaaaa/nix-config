@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    media.provides.mpv = {
+    programs.desktop.media.provides.mpv = {
 
       homeManager =
         {

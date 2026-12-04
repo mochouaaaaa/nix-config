@@ -1,5 +1,5 @@
 {
-  den.aspects.media.provides.live = {
+  den.aspects.programs.desktop.media.provides.live = {
 
     persistHome.directories = [
       ".config/obs-studio"

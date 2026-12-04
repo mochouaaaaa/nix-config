@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    core.provides.boot.nixos =
+    core.boot.provides.defaults.nixos =
       {
         lib,
         config,
@@ -28,7 +28,7 @@
       };
 
     core = {
-      includes = [ den.aspects.core._.boot ];
+      includes = [ den.aspects.core.boot.provides.defaults ];
       nixos = { };
     };
 

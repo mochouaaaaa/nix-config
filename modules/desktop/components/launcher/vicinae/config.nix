@@ -1,3 +1,4 @@
+{ den, ... }:
 {
   den.default.homeManager =
     {
@@ -15,6 +16,8 @@
     };
 
   den.aspects.launcher.provides.vicinae = {
+    includes = [ den.aspects.launcher.provides.vicinae._ ];
+
     homeManager =
       {
         lib,

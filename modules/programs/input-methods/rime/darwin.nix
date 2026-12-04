@@ -4,7 +4,7 @@
 
     darwin = {
       includes = [
-        den.aspects.inputs._.rime
+        den.aspects.programs.input-methods.provides.rime
       ];
 
       darwin = {

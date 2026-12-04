@@ -1,65 +1,65 @@
 {
-  perSystem =
+  den,
+  inputs,
+  lib,
+  self,
+  ...
+}:
+{
+  den.aspects.development-shells.devShells =
+    { system, pkgs, ... }:
+    let
+      shellPkgs =
+        if system == "x86_64-darwin" then
+          import inputs.nixpkgs-darwin {
+            inherit system;
+            config.allowUnfree = true;
+          }
+        else
+          pkgs;
+      deploySupported =
+        system != "x86_64-darwin"
+        && builtins.hasAttr system inputs.deploy-rs.packages
+        && builtins.hasAttr "deploy-rs" shellPkgs;
+    in
     {
-      lib,
-      config,
-      pkgs,
-      ...
-    }:
-    {
-      options.devShell = {
-        packages = lib.mkOption {
-          type = lib.types.listOf lib.types.package;
-          default = [ ];
-          description = "Packages included in the default devShell.";
-        };
+      default = shellPkgs.mkShell {
+        name = "nix flake";
+        packages =
+          with shellPkgs;
+          [
+            just
+            statix
+            deadnix
+          ]
+          ++ lib.optional deploySupported shellPkgs.deploy-rs;
 
-        nativeBuildInputs = lib.mkOption {
-          type = lib.types.listOf lib.types.package;
-          default = [ ];
-        };
-
-        inputsFrom = lib.mkOption {
-          type = lib.types.listOf lib.types.package;
-          default = [ ];
-          description = "Development shells to inherit inputs from.";
-        };
-
-        env = lib.mkOption {
-          type = lib.types.attrsOf lib.types.anything;
-          default = { };
-        };
-
-        shellHook = lib.mkOption {
-          type = lib.types.lines;
-          default = "";
-        };
+        shellHook = ''
+          echo -e "\033[1;32m==> Welcome to Nix-Config ✅\033[0m"
+        '';
       };
 
-      config = {
-        # 基础工具，作为普通定义参与列表合并
-        devShell.packages = with pkgs; [
-          just
-          statix
-          deadnix
-        ];
-
-        devShells.default = pkgs.mkShell {
-          name = "nix flake";
-
-          nativeBuildInputs = config.devShell.nativeBuildInputs;
-
-          env = config.devShell.env;
-
-          packages = config.devShell.packages;
-
-          inputsFrom = config.devShell.inputsFrom;
-
-          shellHook = ''
-            echo -e "\033[1;32m==> Welcome to Nix-Config ✅\033[0m"
-            ${config.devShell.shellHook}
-          '';
-        };
+      agenix = shellPkgs.mkShell {
+        name = "agenix";
+        packages = [ shellPkgs.age ];
+        nativeBuildInputs = [ inputs.agenix-rekey.packages.${system}.default ];
+        AGENIX_REKEY_ADD_TO_GIT = true;
       };
     };
+
+  den.aspects.deployment-checks.checks =
+    { system, ... }:
+    if
+      system != "x86_64-darwin"
+      && builtins.hasAttr system inputs.deploy-rs.packages
+      && builtins.getEnv "NIX_CONFIG_CHECK" != "1"
+    then
+      inputs.deploy-rs.lib.${system}.deployChecks self.deploy
+    else
+      { };
+
+  den.schema.flake-system.includes = [
+    den.aspects.development-shells
+    den.aspects.deployment-checks
+  ];
 }

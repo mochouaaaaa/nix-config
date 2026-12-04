@@ -1,6 +1,6 @@
 {
 
-  den.aspects.desktop-programs.provides.remote.provides.remmina = {
+  den.aspects.programs.desktop.remote.provides.remmina = {
 
     persistHome.directories = [
       ".config/remmina"

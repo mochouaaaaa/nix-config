@@ -1,7 +1,7 @@
 { den, ... }:
 {
-  den.aspects.programs.desktop.security = { security }: {
-    includes = map (program: den.aspects.security._.${program}) security;
+  den.aspects.programs.desktop.security.configured = { security }: {
+    includes = map (program: den.aspects.programs.desktop.security.provides.${program}) security;
     homeManager = _: { };
   };
 }

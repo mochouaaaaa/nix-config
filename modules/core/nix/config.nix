@@ -70,7 +70,6 @@ let
 
 in
 {
-  den.schema.host.includes = [ den.batteries.user-aspects ];
   den.schema.user.includes = [ den.aspects.nix-config ];
   den.default.nix = sharedSettings;
   den.default.homeManager =

@@ -2,7 +2,6 @@
 {
   den.aspects.profiles.server = {
     base.includes = [
-      den.aspects.core
       den.aspects.profiles.cli.system
     ];
 
@@ -10,9 +9,9 @@
       den.aspects.profiles.server.base
     ];
 
-    monitoring.includes = [ den.aspects.services._.prometheus.node-exporter ];
+    monitoring.includes = [ den.aspects.services.provides.prometheus.node-exporter ];
 
-    database.postgresql.includes = [ den.aspects.databases._.postgresql ];
+    database.postgresql.includes = [ den.aspects.services.databases.provides.postgresql ];
 
     workloads =
       {
@@ -23,9 +22,9 @@
       }:
       {
         includes =
-          map (name: den.aspects.services._.${name}) services
-          ++ map (name: den.aspects.databases._.${name}) databases
-          ++ map (name: den.aspects.virtualisation._.${name}) containers;
+          map (name: den.aspects.services.provides.${name}) services
+          ++ map (name: den.aspects.services.databases.provides.${name}) databases
+          ++ map (name: den.aspects.services.virtualisation.provides.${name}) containers;
       };
   };
 }

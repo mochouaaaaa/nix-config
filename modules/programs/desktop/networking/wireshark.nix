@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-programs.provides.networking.provides.wireshark = { user, ... }: {
+  den.aspects.programs.desktop.networking.provides.wireshark = { user, ... }: {
     nixos =
       { pkgs, ... }:
       {

@@ -6,12 +6,11 @@
       linux
       core
       profiles.cli.full
-      programs.editors.vscode
+      development.editors.vscode
     ];
 
     excludes = with den.aspects; [
-      core._.boot-loader-limine
-      hardware._.kvm
+      core.boot.provides.limine
     ];
 
     nixos = {

@@ -1,5 +1,5 @@
 {
-  den.aspects.media.provides.splayer = {
+  den.aspects.programs.desktop.media.provides.splayer = {
 
     persistHome.directories = [ ".config/SPlayer" ];
 

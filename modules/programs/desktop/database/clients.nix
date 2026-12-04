@@ -15,7 +15,7 @@ let
     };
 in
 {
-  den.aspects.database.provides.clients = {
+  den.aspects.programs.desktop.database.provides.clients = {
 
     persistHome.directories = [ ".config/TinyRDM" ];
 

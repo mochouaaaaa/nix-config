@@ -1,7 +1,7 @@
 {
   den.aspects = {
 
-    databases.provides.postgresql.includes = [
+    services.databases.provides.postgresql.includes = [
       ({ user }: {
         nixos =
           {

@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    cli.provides.core = {
+    programs.cli.provides.core = {
       homeManager = { pkgs, ... }: {
 
         home.shellAliases = {

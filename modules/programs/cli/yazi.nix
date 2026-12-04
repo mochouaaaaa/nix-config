@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    cli.provides.yazi.homeManager =
+    programs.cli.provides.yazi.homeManager =
       {
         lib,
         pkgs,

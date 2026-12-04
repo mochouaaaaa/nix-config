@@ -30,8 +30,8 @@
   };
 
   den.aspects = {
-    desktop.user.includes = [ den.aspects.appearance ];
-    appearance = {
+    desktop.user.includes = [ den.aspects.appearance.fonts ];
+    appearance.fonts = {
       homeManager =
         {
           lib,

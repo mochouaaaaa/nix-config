@@ -1,5 +1,8 @@
+{ den, ... }:
 {
   den.aspects.desktop-shell.provides.noctalia = {
+    includes = [ den.aspects.desktop-shell.provides.noctalia._ ];
+
     homeManager = { lib, ... }: {
       systemd.user.services = {
         noctalia-shell = {

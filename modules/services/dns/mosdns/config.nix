@@ -84,7 +84,7 @@ _: {
     };
 
   den.aspects = {
-    services-dns.provides.mosdns = {
+    services.dns.provides.mosdns = {
       nixos =
         {
           lib,
@@ -96,6 +96,17 @@ _: {
           formatYaml = pkgs.formats.yaml { };
 
           cfg = config.profiles.services.dns.mosdns;
+          usesMihomo =
+            config.profiles.services.dns.mihomoEnable
+            && config.services.mihomo.enable
+            && config.profiles.services.proxy.mihomo.subscriptionEnvironmentFile != null;
+          subscriptionFile = config.profiles.services.proxy.mihomo.subscriptionEnvironmentFile;
+          subscriptionCondition =
+            if subscriptionFile != null && subscriptionFile != "" then
+              subscriptionFile
+            else
+              "/run/agenix/subscription";
+          hasEnvironmentFile = cfg.environmentFile != null && cfg.environmentFile != "";
         in
         {
           config =
@@ -112,6 +123,7 @@ _: {
               };
             in
             {
+              profiles.services.dns.mosdns.enable = true;
               networking.firewall.allowedTCPPorts = [ 8335 ];
 
               systemd.services.mosdns =
@@ -124,10 +136,14 @@ _: {
                   ];
                 in
                 {
+                  enable = true;
                   description = "mosdns: Network-level blocker";
                   unitConfig = {
                     StartLimitIntervalSec = 5;
                     StartLimitBurst = 10;
+                    ConditionPathExists =
+                      lib.optional hasEnvironmentFile cfg.environmentFile
+                      ++ lib.optional usesMihomo subscriptionCondition;
                   };
 
                   preStart = "${pkgs.writeScript "config-generator" ''
@@ -137,6 +153,12 @@ _: {
                     from string import Template
 
                     envs = os.environ
+                    required = ("DNS_ID", "DNS_V41", "DNS_V61", "DNS_V42") if ${
+                      if hasEnvironmentFile then "True" else "False"
+                    } else ()
+                    missing = [key for key in required if not envs.get(key)]
+                    if missing:
+                        raise SystemExit("Missing MosDNS secret variables: " + ", ".join(missing))
 
                     state_dir = envs.get("STATE_DIRECTORY")
                     if not state_dir:
@@ -153,6 +175,7 @@ _: {
                   ''}";
 
                   serviceConfig = {
+                    EnvironmentFile = lib.optional hasEnvironmentFile cfg.environmentFile;
                     DynamicUser = true;
                     ExecStart = "${lib.getExe pkgs.mosdns} start ${args}";
                     AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
@@ -166,7 +189,7 @@ _: {
                     StandardOutput = "append:/var/log/mosdns.log";
                     StandardError = "inherit";
                   };
-                  after = [ "network.target" ];
+                  after = [ "network.target" ] ++ lib.optional usesMihomo "mihomo.service";
                   before = [ "nss-lookup.target" ];
                   wants = [ "nss-lookup.target" ];
                   wantedBy = [ "multi-user.target" ];

@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    cli.provides.ripgrep.homeManager = { pkgs, ... }: {
+    programs.cli.provides.ripgrep.homeManager = { pkgs, ... }: {
 
       programs.ripgrep = {
         enable = true;

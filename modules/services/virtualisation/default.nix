@@ -2,13 +2,13 @@
 {
   den.aspects = {
 
-    virtualisations =
+    services.virtualisation.configured =
       {
         enabled ? [ ],
         ...
       }:
       {
-        includes = [ den.aspects.hardware._.kvm ] ++ map (vm: den.aspects.virtualisation._.${vm}) enabled;
+        includes = map (vm: den.aspects.services.virtualisation.provides.${vm}) enabled;
 
         nixos = {
         };

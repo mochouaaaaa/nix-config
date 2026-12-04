@@ -1,10 +1,10 @@
 { den, ... }:
 {
   den.aspects.programs.desktop.audio.includes = [
-    den.aspects.audio._.tools
+    den.aspects.programs.desktop.audio.provides.tools
   ];
 
-  den.aspects.audio.provides.tools.homeManager = { pkgs, ... }: {
+  den.aspects.programs.desktop.audio.provides.tools.homeManager = { pkgs, ... }: {
     home.packages = with pkgs; [
       pavucontrol
       playerctl

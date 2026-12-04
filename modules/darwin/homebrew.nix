@@ -3,7 +3,7 @@
     "homebrew" = { user, ... }: {
       includes = [
         den.aspects.programs
-        (den.aspects.desktop-programs.networking.configured {
+        (den.aspects.programs.desktop.networking.configured {
           networking = [
             "openvpn"
             "wireshark"

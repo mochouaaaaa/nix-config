@@ -1,5 +1,5 @@
 {
-  den.aspects.virtualisation.provides.virtualbox.includes = [
+  den.aspects.services.virtualisation.provides.virtualbox.includes = [
     ({ user }: {
       nixos = _: {
         users.users.${user.userName}.extraGroups = [ "vboxusers" ];

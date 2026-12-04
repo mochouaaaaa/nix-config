@@ -1,13 +1,12 @@
+{ den, ... }:
 {
-  den.aspects = {
-
-    desktop.sessions.hyprland.homeManager = { lib, ... }: {
-      # programs.vicinae = {
-      #   systemd = {
-      #     enable = lib.mkForce false;
-      #   };
-      # };
-
+  den.aspects.launcher.provides.vicinae.hyprland.homeManager =
+    {
+      host,
+      lib,
+      ...
+    }:
+    lib.optionalAttrs (host.hasAspect den.aspects.profiles.desktop.sessions.hyprland) {
       wayland.windowManager.hyprland = {
         settings.bind = [
           {
@@ -25,22 +24,15 @@
         ];
 
         extraConfig = ''
-          -- hl.on("hyprland.start", function()
-          --     hl.exec_cmd("vicinae server")
-          -- end)
-
           hl.layer_rule {
-          	name = "vicinae",
-          	match = {
-          		namespace = "vicinae",
-          	},
-          	blur = true,
-          	ignore_alpha = 0,
+            name = "vicinae",
+            match = {
+              namespace = "vicinae",
+            },
+            blur = true,
+            ignore_alpha = 0,
           }
-
         '';
       };
     };
-  };
-
 }

@@ -1,16 +1,18 @@
 { den, lib, ... }:
 let
-  allServices = builtins.attrNames den.aspects.services._;
+  allServices = builtins.attrNames den.aspects.services.provides;
 in
 {
 
-  den.aspects.services =
+  den.aspects.services.configured =
     {
       disabled ? [ ],
       ...
     }:
     {
-      includes = map (h: den.aspects.services._.${h}) (lib.subtractLists disabled allServices);
+      includes = map (name: den.aspects.services.provides.${name}) (
+        lib.subtractLists disabled allServices
+      );
     };
 
 }

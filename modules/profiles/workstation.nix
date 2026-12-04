@@ -2,8 +2,7 @@
   den.aspects.profiles.workstation.base = {
     includes = [
       den.aspects.profiles.cli.base
-      den.aspects.programs.editors.vscode
-      den.aspects.programs.terminals.kitty
+      den.aspects.programs.terminals.provides.kitty
     ];
     homeManager = _: { };
   };
@@ -11,8 +10,9 @@
   den.aspects.profiles.workstation.development =
     {
       languages ? [
-        "python"
+        "nix"
         "go"
+        "python"
         "rust"
         "node"
       ],

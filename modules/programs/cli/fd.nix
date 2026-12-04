@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    cli.provides.fd.homeManager = {
+    programs.cli.provides.fd.homeManager = {
       programs.fd = {
         enable = true;
         ignores = [

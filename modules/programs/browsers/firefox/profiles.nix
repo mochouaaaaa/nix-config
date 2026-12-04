@@ -1,5 +1,5 @@
 {
-  den.aspects.browsers.provides.firefox.includes = [
+  den.aspects.programs.browsers.provides.firefox.includes = [
     ({ user }: {
       homeManager =
         {

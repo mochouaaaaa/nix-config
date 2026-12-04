@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.security.provides.authenticator = {
+  den.aspects.programs.desktop.security.provides.authenticator = {
     includes = [ den.aspects.hm-platforms ];
 
     persistHome.directories = [

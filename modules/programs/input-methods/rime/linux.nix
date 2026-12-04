@@ -2,10 +2,10 @@
 {
   den.aspects = {
     desktop-user = {
-      includes = [ den.aspects.inputs._.rime ];
+      includes = [ den.aspects.programs.input-methods.provides.rime ];
     };
 
-    inputs.provides.rime.homeManager =
+    programs.input-methods.provides.rime.homeManager =
       {
         lib,
         pkgs,

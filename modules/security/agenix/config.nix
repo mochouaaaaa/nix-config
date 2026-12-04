@@ -1,4 +1,4 @@
-{ inputs, ... }: {
+{ inputs, lib, ... }: {
 
   imports = [
     inputs.agenix-rekey.flakeModule
@@ -25,5 +25,50 @@
       agenix-rekey.collectHomeManagerConfigurations = true;
 
     };
+
+  den.aspects.agenix.settings.imports = [
+    {
+      options = {
+        nixosHostPubkey = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "NixOS host age recipient used by agenix-rekey.";
+        };
+        darwinHostPubkey = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "Darwin host age recipient used by agenix-rekey.";
+        };
+        homeManagerHostPubkey = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "Home Manager host age recipient used by agenix-rekey.";
+        };
+        secrets = lib.mkOption {
+          type = lib.types.submodule {
+            options = {
+              nixos = lib.mkOption {
+                type = lib.types.attrsOf lib.types.attrs;
+                default = { };
+                description = "NixOS agenix secrets for this host.";
+              };
+              darwin = lib.mkOption {
+                type = lib.types.attrsOf lib.types.attrs;
+                default = { };
+                description = "nix-darwin agenix secrets for this host.";
+              };
+              homeManager = lib.mkOption {
+                type = lib.types.attrsOf lib.types.attrs;
+                default = { };
+                description = "Home Manager agenix secrets for this host.";
+              };
+            };
+          };
+          default = { };
+          description = "Per-platform agenix secret definitions for this host.";
+        };
+      };
+    }
+  ];
 
 }

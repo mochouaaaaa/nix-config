@@ -19,7 +19,7 @@
       };
     };
 
-    desktop.sessions.hyprland.includes = [ den.aspects.desktop._.keyring ];
-    desktop.sessions.niri.includes = [ den.aspects.desktop._.keyring ];
+    desktop.sessions.hyprland.includes = [ den.aspects.desktop.provides.keyring ];
+    desktop.sessions.niri.includes = [ den.aspects.desktop.provides.keyring ];
   };
 }

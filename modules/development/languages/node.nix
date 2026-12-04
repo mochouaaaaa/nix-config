@@ -1,69 +1,59 @@
 { den, ... }:
 {
-  den.aspects = {
 
-    development.provides.node = {
-      includes = [
-        den.aspects.hm-platforms
-      ];
+  den.aspects.languages.node = {
+    includes = [ den.aspects.hm-platforms ];
 
-      persistHome.directories = [
-        ".npm"
-        ".yarn"
-        ".local/share/pnpm"
-      ];
+    persistHome.directories = [
+      ".npm"
+      ".yarn"
+      ".local/share/pnpm"
+    ];
 
-      hmLinux = { lib, options, ... }: {
-        programs = lib.optionalAttrs (options.programs ? pnpm) {
-          pnpm.enable = true;
-        };
+    homeManager = { pkgs, ... }: {
+      programs.neovim = {
+        withNodeJs = true;
+        initLua = ''
+          vim.lsp.config("vtsls", {
+            filetypes = {
+              "javascript",
+              "javascriptreact",
+              "typescript",
+              "typescriptreact",
+            },
+          })
+
+          vim.lsp.enable("vtsls")
+        '';
       };
 
-      homeManager = { pkgs, ... }: {
-        home.packages = [ pkgs.deno ];
+      home.packages = with pkgs; [
+        deno
+        vtsls
+        typescript
+        astro-language-server
+        vue-language-server
+      ];
+    };
 
-        programs = {
-          vscode.profiles.default.extensions = with pkgs.vscode-extensions; [
-            # js
-            bradlc.vscode-tailwindcss
-          ];
-        };
-
-        programs.neovim = {
-          withNodeJs = true;
-          plugins = with pkgs.vimPlugins; [
-            (nvim-treesitter.withPlugins (p: [
-              p.javascript
-              p.typescript
-              p.astro
-              p.tsx
-              p.vue
-              p.html
-              p.css
-            ]))
-          ];
-          extraPackages = with pkgs; [
-            # js/ts
-            vtsls
-            typescript
-            astro-language-server
-            vue-language-server
-          ];
-          initLua = ''
-            vim.lsp.config("vtsls", {
-              filetypes = {
-                "javascript",
-                "javascriptreact",
-                "typescript",
-                "typescriptreact",
-              },
-            })
-
-            vim.lsp.enable("vtsls")
-          '';
-        };
+    hmLinux = { lib, options, ... }: {
+      programs = lib.optionalAttrs (options.programs ? pnpm) {
+        pnpm.enable = true;
       };
     };
 
+    vscode-extensions = { pkgs, ... }: [ pkgs.vscode-extensions.bradlc.vscode-tailwindcss ];
+    neovim-plugins = { pkgs, ... }: with pkgs.vimPlugins;
+      [
+        (nvim-treesitter.withPlugins (p: [
+          p.javascript
+          p.typescript
+          p.astro
+          p.tsx
+          p.vue
+          p.html
+          p.css
+        ]))
+      ];
   };
 }

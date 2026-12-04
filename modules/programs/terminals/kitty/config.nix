@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.terminals.kitty = {
+  den.aspects.programs.terminals.provides.kitty = {
     persistHome.directories = [ ".config/kitty" ];
 
     homeManager =
@@ -48,6 +48,7 @@
               enableGitIntegration = true;
               shellIntegration = {
                 enableBashIntegration = true;
+                enableFishIntegration = true;
                 enableZshIntegration = true;
               };
             };

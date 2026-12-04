@@ -1,5 +1,5 @@
 {
-  den.aspects.virtualisation.provides.vmware.nixos =
+  den.aspects.services.virtualisation.provides.vmware.nixos =
     {
       pkgs,
       ...

@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    cli.provides.lazydocker.homeManager =
+    programs.cli.provides.lazydocker.homeManager =
       {
         lib,
         pkgs,

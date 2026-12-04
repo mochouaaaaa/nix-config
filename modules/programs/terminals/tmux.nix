@@ -1,5 +1,5 @@
 {
-  den.aspects.cli.provides.terminals-tmux.homeManager =
+  den.aspects.programs.terminals.provides.tmux.homeManager =
     {
       lib,
       pkgs,

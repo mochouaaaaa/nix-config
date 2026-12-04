@@ -17,22 +17,37 @@
         mihomoEnable = lib.mkOption {
           type = lib.types.bool;
           default = false;
-          description = "Mihomo DNS enable.";
+          description = "Use Mihomo DNS as MosDNS upstream when Mihomo is configured.";
         };
 
-        # Optional integration point populated by the proxy module when both
-        # services are part of the same NixOS configuration.
         mihomoSocksAddress = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
           internal = true;
-          description = "Mihomo SOCKS endpoint supplied by the optional proxy module.";
+          description = "Mihomo SOCKS endpoint supplied by the proxy aspect.";
         };
 
         mihomoDNSListen = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
-          description = "Mihomo DNS listen address.";
+          internal = true;
+          description = "Mihomo DNS endpoint supplied by the proxy aspect.";
+        };
+
+        mosdns = {
+          enable = lib.mkOption {
+            type = lib.types.bool;
+            default = false;
+            internal = true;
+            description = "Whether the MosDNS aspect is included for this host.";
+          };
+
+          environmentFile = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            internal = true;
+            description = "Agenix environment file required by MosDNS.";
+          };
         };
 
       };

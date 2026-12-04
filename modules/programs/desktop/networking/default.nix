@@ -1,7 +1,7 @@
 { den, ... }:
 {
-  den.aspects.desktop-programs.provides.networking.provides.configured = { networking }: {
-    includes = map (program: den.aspects.desktop-programs._.networking._.${program}) networking;
+  den.aspects.programs.desktop.networking.configured = { networking }: {
+    includes = map (program: den.aspects.programs.desktop.networking.provides.${program}) networking;
     nixos = _: { };
     darwin = _: { };
   };

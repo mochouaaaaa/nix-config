@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    databases.provides.redis = { user, ... }: {
+    services.databases.provides.redis = { user, ... }: {
 
       darwin = {
         services = {

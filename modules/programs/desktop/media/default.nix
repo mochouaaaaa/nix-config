@@ -1,8 +1,8 @@
 { den, ... }:
 {
   den.aspects.programs.desktop.media.includes = [
-    den.aspects.media._.live
-    den.aspects.media._.mpv
-    den.aspects.media._.splayer
+    den.aspects.programs.desktop.media.provides.live
+    den.aspects.programs.desktop.media.provides.mpv
+    den.aspects.programs.desktop.media.provides.splayer
   ];
 }

@@ -1,5 +1,5 @@
 {
-  den.aspects.virtualisation.provides.orbstack.darwin = {
+  den.aspects.services.virtualisation.provides.orbstack.darwin = {
     homebrew.casks = [ "orbstack" ];
   };
 }

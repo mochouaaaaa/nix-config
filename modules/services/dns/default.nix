@@ -2,13 +2,13 @@
 {
   den.aspects = {
 
-    services-dns =
+    services.dns.configured =
       {
         enabled ? [ ],
         ...
       }:
       {
-        includes = map (dns: den.aspects.services-dns._.${dns}) enabled;
+        includes = map (dns: den.aspects.services.dns.provides.${dns}) enabled;
       };
 
   };

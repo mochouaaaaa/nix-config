@@ -6,18 +6,17 @@
 #   just build           Build the current platform's system
 #   just switch          Switch the current platform's system
 #
-# Override defaults when needed:
-#   NH_FLAKE=/path/to/nix just check
-#   NH_HOST=mochou@nixos just switch
-#   NH_HOST=mochou@darwin just switch
+# Select a host by its directory name under hosts/:
+#   NH_HOST=<用户名>@<主机名> just switch
 
 set shell := ["bash", "-cu"]
 
-# Root directory of the Flake; NH_FLAKE can point recipes at another checkout.
-FLAKE := env_var_or_default("NH_FLAKE", ".")
+# Root directory of the Flake is always the directory containing this justfile.
+FLAKE := justfile_directory()
 
-# Host selected by system recipes; NH_HOST overrides the platform-specific default.
-HOST := env_var_or_default("NH_HOST", if os() == "macos" { "mochou@darwin" } else { "mochou@nixos" })
+# Default to the current username@hostname; NH_HOST can select another hosts/ entry.
+HOST := env_var_or_default("NH_HOST", `id -un` + "@" + `hostname`)
+VM := env_var_or_default("NH_VM", "microvm-test")
 
 # These are only needed by configurations that intentionally allow
 # unfree/insecure packages. They are passed to Nix commands with --impure.
@@ -34,7 +33,7 @@ default:
 # Display the Flake outputs and their evaluated descriptions.
 [group('flake')]
 show:
-    NIX_CONFIG_CHECK=1 {{NIX_ALLOW}} nix flake show "{{FLAKE}}" --impure
+    NIX_CONFIG_CHECK=1 {{NIX_ALLOW}} nix flake show "{{FLAKE}}" --impure --all-systems
 
 # Update flake.lock inputs to the versions selected by the current lock configuration.
 [group('flake')]
@@ -64,15 +63,15 @@ update-platform:
 update-desktop:
     nix flake update "{{FLAKE}}" plasma-manager
 
-# List the host configuration directories under hosts/.
+# List host names discovered under the Den class directories.
 [group('flake')]
 hosts:
-    @find "{{FLAKE}}/hosts" -mindepth 1 -maxdepth 1 -type d -print | sort
+    @find "{{FLAKE}}/hosts" -mindepth 1 -maxdepth 1 -type d -name '*@*' -printf '%f\n' | sort
 
-# Print the selected host's default.nix for quick inspection.
+# Print the selected host's Den modules across all classes.
 [group('flake')]
 host-config:
-    @sed -n '1,220p' "{{FLAKE}}/hosts/{{HOST}}/default.nix"
+    @find "{{FLAKE}}/hosts/{{HOST}}" -type f -name '*.nix' -print | sort | while IFS= read -r file; do echo "--- $file"; sed -n '1,220p' "$file"; done
 
 # ---------------------------------------------------------------------------
 # Quality checks
@@ -167,11 +166,12 @@ boot:
 test:
     {{NIX_ALLOW}} nh os test "{{FLAKE}}" -H "{{HOST}}" -- --impure
 
-# Build and launch the selected NixOS VM configuration, including its Disko disk setup.
+# Build and launch the selected MicroVM runner for testing without activating the host.
+# Set NH_VM to choose another entry under microvm.vms.
 [group('system')]
 [linux]
 vm:
-    {{NIX_ALLOW}} nix run "{{FLAKE}}#vm"
+    {{NIX_ALLOW}} nix run --impure "{{FLAKE}}#nixosConfigurations.\"{{HOST}}\".config.microvm.vms.\"{{VM}}\".evaluatedConfig.config.microvm.declaredRunner"
 
 # Open the NixOS rebuild REPL with the selected host's configuration available.
 [group('system')]
@@ -188,6 +188,45 @@ repl:
 # ---------------------------------------------------------------------------
 # Remote deployment
 # ---------------------------------------------------------------------------
+
+# List deployable host types and Den host names.
+[group('remote')]
+deploy-nodes:
+    { \
+        nix eval --json "{{FLAKE}}#nixosConfigurations" --apply 'configs: builtins.filter (name: !(configs.${name}.config.wsl.enable or false)) (builtins.attrNames configs)' --impure | jq -r '.[] | "nixos\t\(.)"'; \
+        nix eval --json "{{FLAKE}}#darwinConfigurations" --apply builtins.attrNames --impure | jq -r '.[] | "darwin\t\(.)"'; \
+    } | sort
+
+# Choose a deployable host interactively and deploy it with deploy-rs.
+[group('remote')]
+deploy:
+    set -euo pipefail; \
+    mapfile -t hosts < <( \
+        { \
+            nix eval --json "{{FLAKE}}#nixosConfigurations" --apply 'configs: builtins.filter (name: !(configs.${name}.config.wsl.enable or false)) (builtins.attrNames configs)' --impure | jq -r '.[] | "nixos\t\(.)"'; \
+            nix eval --json "{{FLAKE}}#darwinConfigurations" --apply builtins.attrNames --impure | jq -r '.[] | "darwin\t\(.)"'; \
+        } | sort \
+    ); \
+    if [ "${#hosts[@]}" -eq 0 ]; then \
+        echo "No deployable hosts found." >&2; exit 1; \
+    fi; \
+    PS3="Select host to deploy: "; \
+    select selection in "${hosts[@]}"; do \
+        [ -n "$selection" ] || { echo "Invalid selection." >&2; continue; }; \
+        host_name="${selection#*$'\t'}"; \
+        node_name="${host_name#*@}"; \
+        default_ip=$(nix eval --raw "{{FLAKE}}#deploy.nodes.\"${node_name}\".hostname" --impure); \
+        read -r -p "Target IP/hostname [${default_ip}]: " target_ip; \
+        target_ip="${target_ip:-$default_ip}"; \
+        read -r -p "SSH port [22]: " target_port; \
+        target_port="${target_port:-22}"; \
+        if [[ ! "$target_port" =~ ^[0-9]{1,5}$ ]] || (( 10#$target_port < 1 || 10#$target_port > 65535 )); then \
+            echo "Invalid SSH port: $target_port (expected 1-65535)." >&2; exit 1; \
+        fi; \
+        cd "{{FLAKE}}"; \
+        {{NIX_ALLOW}} deploy --skip-checks --hostname "$target_ip" --ssh-opts="-p $target_port" ".#${node_name}.system"; \
+        break; \
+    done
 
 # Install or reinstall the remote NixOS host; this runs nixos-anywhere and reformats the selected disk.
 [group('remote')]
@@ -241,7 +280,7 @@ remote_deploy ip="192.168.122.62" port="22":
 [linux]
 desktop:
     @nix eval --raw --apply 'modules: builtins.concatStringsSep "\\n" (builtins.filter (name: builtins.match "desktop\\\\.[^.]+$" name != null && name != "desktop.common") (builtins.attrNames modules))' "{{FLAKE}}#modules.nixos" | while IFS= read -r module || [ -n "$module" ]; do \
-        if awk '!/^[[:space:]]*#/' "{{FLAKE}}/hosts/{{HOST}}/default.nix" | grep -Fq "self.modules.nixos.\"$module\""; then \
+        if grep -RFl "self.modules.nixos.\"$module\"" "{{FLAKE}}/hosts/{{HOST}}" >/dev/null; then \
             printf '%s  (current)\\n' "$module"; \
         else \
             printf '%s\\n' "$module"; \

@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    cli.provides.btop = {
+    programs.cli.provides.btop = {
       homeManager = {
         programs.btop.enable = true;
       };

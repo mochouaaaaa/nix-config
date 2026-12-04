@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    cli.provides.lazygit.homeManager = { pkgs, ... }: {
+    programs.cli.provides.lazygit.homeManager = { pkgs, ... }: {
       programs.lazygit =
         let
           aiRewordScript = pkgs.writeShellScript "lazygit-ai-reword" ''

@@ -1,17 +1,17 @@
 {
   inputs,
   self,
+  den,
   lib,
   ...
 }:
 {
-  perSystem =
-    {
-      pkgs,
-      system,
-      ...
-    }:
+  den.aspects.remote-install.apps =
+    { system, ... }:
     let
+      pkgs = import (if system == "x86_64-darwin" then inputs.nixpkgs-darwin else inputs.nixpkgs) {
+        inherit system;
+      };
       nixosAnywhere =
         if system == "x86_64-darwin" then
           pkgs.nixos-anywhere
@@ -126,21 +126,20 @@
         '';
       };
     in
-    {
-      apps =
-        lib.optionalAttrs
-          (builtins.elem system [
-            "x86_64-linux"
-            "aarch64-linux"
-            "x86_64-darwin"
-            "aarch64-darwin"
-          ])
-          {
-            remote_install = {
-              type = "app";
-              program = "${remoteInstall}/bin/remote_install";
-              meta.description = "Install the remote NixOS host using nixos-anywhere";
-            };
-          };
-    };
+    lib.optionalAttrs
+      (builtins.elem system [
+        "x86_64-linux"
+        "aarch64-linux"
+        "x86_64-darwin"
+        "aarch64-darwin"
+      ])
+      {
+        remote_install = {
+          type = "app";
+          program = "${remoteInstall}/bin/remote_install";
+          meta.description = "Install the remote NixOS host using nixos-anywhere";
+        };
+      };
+
+  den.schema.flake-system.includes = [ den.aspects.remote-install ];
 }

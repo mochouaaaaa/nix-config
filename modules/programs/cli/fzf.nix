@@ -1,7 +1,7 @@
 { den, ... }: {
 
   den.aspects = {
-    cli.provides.fzf = {
+    programs.cli.provides.fzf = {
       includes = [ den.aspects.hm-platforms ];
 
       hmDarwin = {

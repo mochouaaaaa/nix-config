@@ -1,5 +1,5 @@
 {
-  den.aspects.virtualisation.provides.podman = { user }: {
+  den.aspects.services.virtualisation.provides.podman = { user }: {
 
     persist.directories = [
       # Podman 的持久化目录（不是 Docker）

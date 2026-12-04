@@ -1,7 +1,7 @@
 { den, lib, ... }:
 {
   den.aspects = {
-    core.provides.home-manager-generic =
+    core.home-manager.provides.defaults =
       { class, ... }:
       lib.optionalAttrs (class == "nixos" || class == "darwin") {
 
@@ -17,7 +17,7 @@
       };
 
     core = {
-      includes = [ den.aspects.core._.home-manager-generic ];
+      includes = [ den.aspects.core.home-manager.provides.defaults ];
       homeManager =
         { lib, config, ... }:
         let

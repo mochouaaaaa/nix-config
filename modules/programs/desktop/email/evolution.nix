@@ -1,8 +1,8 @@
 { den, ... }:
 {
   den.aspects = {
-    email.provides.evolution = {
-      includes = [ den.aspects."programs.evolution" ];
+    programs.desktop.email.provides.evolution = {
+      includes = [ den.aspects.programs.desktop.email.provides.evolution-system ];
       nixos = _: { };
       persistHome.directories = [
         ".config/evolution"
@@ -11,7 +11,7 @@
       ];
     };
 
-    "programs.evolution".nixos =
+    programs.desktop.email.provides.evolution-system.nixos =
       {
         pkgs,
         ...

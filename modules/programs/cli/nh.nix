@@ -1,9 +1,8 @@
 {
   den.aspects = {
-    cli.provides.nh.homeManager = { config, ... }: {
+    programs.cli.provides.nh.homeManager = {
       programs.nh = {
         enable = true;
-        flake = "${config.home.homeDirectory}/nix";
         clean = {
           enable = true;
           dates = "weekly";

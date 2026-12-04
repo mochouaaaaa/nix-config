@@ -1,5 +1,5 @@
 {
-  den.aspects.browsers.provides.firefox.homeManager =
+  den.aspects.programs.browsers.provides.firefox.homeManager =
     { pkgs, ... }:
     {
       programs.firefox = {

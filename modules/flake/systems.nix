@@ -1,15 +1,9 @@
 { inputs, ... }:
 {
-  systems = [
-    "x86_64-linux"
-    "aarch64-linux"
-    "x86_64-darwin"
-    "aarch64-darwin"
-  ];
+  systems = import inputs.systems;
 
-  # flake-parts defaults to inputs.nixpkgs for every system. The unstable
-  # input no longer supports Intel macOS, so select the dedicated 26.05
-  # Darwin package set for perSystem outputs on x86_64-darwin.
+  # Keep flake-parts' third-party modules on the matching package set.
+  # Project packages, apps, checks and devShells are emitted by Den directly.
   perSystem =
     { system, ... }:
     {

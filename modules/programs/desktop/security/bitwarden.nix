@@ -1,5 +1,5 @@
 {
-  den.aspects.security.provides.bitwarden = { user }: {
+  den.aspects.programs.desktop.security.provides.bitwarden = { user }: {
 
     persistHome.directories = [
       {

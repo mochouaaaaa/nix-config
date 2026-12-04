@@ -1,5 +1,5 @@
 {
-  den.aspects.inputs.provides.rime.homeManager =
+  den.aspects.programs.input-methods.provides.rime.homeManager =
     {
       lib,
       pkgs,

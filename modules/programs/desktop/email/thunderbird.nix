@@ -1,10 +1,10 @@
 { den, ... }: {
   den.aspects = {
-    email.provides.thunderbird = { user, ... }: {
+    programs.desktop.email.provides.thunderbird = { user, ... }: {
       persistHome.directories = [ ".thunderbird/" ];
 
       includes = [
-        den.aspects."programs.email"
+        den.aspects.programs.desktop.email.provides.configuration
       ];
 
       homeManager =
@@ -29,7 +29,7 @@
         };
     };
 
-    "programs.email".includes = [
+    programs.desktop.email.provides.configuration.includes = [
       ({ user }: {
         homeManager = {
 
