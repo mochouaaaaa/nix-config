@@ -3,7 +3,6 @@
   includes = with den.aspects; [
     linux
     core
-    core.boot.provides.limine
 
     profiles.cli.system
     (profiles.desktop.apps.selected {
@@ -19,6 +18,7 @@
         "remote"
         "email"
         "api-clients"
+        "security"
         "database"
         # "flatpak"
       ];

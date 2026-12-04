@@ -32,9 +32,15 @@
           home.packages = with pkgs; [
             libnotify
             wl-clipboard-rs
+            hyprland-preview-share-picker
           ];
 
           xdg.configFile = {
+            "hypr/xdph.conf".text = ''
+              screencopy {
+                custom_picker_binary = hyprland-preview-share-picker
+              }
+            '';
             "hypr/.luarc.json".text = ''
               {
                 "workspace": {

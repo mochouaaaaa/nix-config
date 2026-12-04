@@ -13,7 +13,7 @@
             format = "{:%-m月%-d日 周%a %H:%M}";
           };
           media = {
-            hide_when_no_media = true;
+            hide_when_idle = true;
           };
           privacy = {
             hide_inactive = true;
