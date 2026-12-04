@@ -26,6 +26,7 @@
       den.batteries.flake-scope
     ];
 
+    homeManager.home.enableNixpkgsReleaseCheck = false;
     os = {
       time.timeZone = "Asia/Shanghai";
     };
