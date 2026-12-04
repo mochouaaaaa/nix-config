@@ -31,7 +31,17 @@
     };
 
     jetbrains-pkgs = { pkgs, ... }: [ pkgs.goland ];
-    vscode-settings = [ { "go.useLanguageServer" = true; } ];
+    vscode-settings = [
+      {
+        "go.useLanguageServer" = true;
+        "[go]" = {
+          "editor.formatOnSave" = true;
+          "editor.codeActionsOnSave" = {
+            "source.organizeImports" = "explicit";
+          };
+        };
+      }
+    ];
     vscode-extensions = { pkgs, ... }: [ pkgs.vscode-extensions.golang.go ];
     neovim-plugins = { pkgs, ... }: with pkgs.vimPlugins;
       [

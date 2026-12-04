@@ -6,6 +6,13 @@
 {
   den.schema.host =
     { config, ... }:
+    let
+      homeManagerInput =
+        if config.class == "darwin" && config.system == "x86_64-darwin" then
+          inputs.home-manager-darwin
+        else
+          inputs.home-manager;
+    in
     {
       instantiate =
         args:
@@ -16,7 +23,11 @@
             inputs.nixpkgs.lib.nixosSystem
         )
           {
-            inherit (args) modules;
+            modules = args.modules ++ [
+              {
+                home-manager.extraSpecialArgs.hmLib = homeManagerInput.lib.hm;
+              }
+            ];
             specialArgs = { inherit inputs; };
           };
       home-manager.module = lib.mkIf (config.class == "darwin") (

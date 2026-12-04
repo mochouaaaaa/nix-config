@@ -126,7 +126,11 @@ in
       { lib, pkgs, ... }:
       [
         {
-          "[nix]"."editor.defaultFormatter" = "brettm12345.nixfmt-vscode";
+          "[nix]" = {
+            "editor.defaultFormatter" = "brettm12345.nixfmt-vscode";
+            "editor.formatOnSave" = true;
+            "editor.tabSize" = 2;
+          };
           "nix.enableLanguageServer" = true;
           "nix.hiddenLanguageServerErrors" = [ "textDocument/definition" ];
           "nix.serverPath" = lib.getExe pkgs.nixd;
