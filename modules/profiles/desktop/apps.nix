@@ -71,6 +71,17 @@
     includes = [ den.aspects.programs.desktop.api-clients ];
   };
 
+  den.aspects.profiles.desktop.apps.security = {
+    includes = [
+      (den.aspects.programs.desktop.security.configured {
+        security = [
+          "authenticator"
+          "bitwarden"
+        ];
+      })
+    ];
+  };
+
   den.aspects.profiles.desktop.apps.database =
     {
       databases ? [ ],
@@ -100,6 +111,7 @@
       den.aspects.profiles.desktop.apps.remote
       den.aspects.profiles.desktop.apps.email
       den.aspects.profiles.desktop.apps.api-clients
+      den.aspects.profiles.desktop.apps.security
       den.aspects.profiles.desktop.apps.database
       den.aspects.profiles.desktop.apps.flatpak
     ];
