@@ -1,41 +1,43 @@
 # Profiles
 
-Profiles are composition layers. Feature implementations remain under `modules/`; Hosts select roles and combine them explicitly.
+Profile 是面向使用场景的组合层。底层能力仍由 `modules/` 中的功能模块实现；Host 选择角色并组合主机专属设置。
 
 ## CLI
 
-- `profiles.cli.base`: Git and a small set of essential command-line tools.
-- `profiles.cli.interactive`: CLI base plus Tmux, shell navigation, and interactive tools.
-- `profiles.cli.development`: interactive CLI, Direnv, and Neovim.
-- `profiles.cli.system`: CLI base, SSH, and system-management tools.
-- `profiles.cli.full`: development and system CLI roles.
+- `profiles.cli.base`：Git 与基础命令行工具。
+- `profiles.cli.interactive`：基础 CLI、Tmux、导航和交互工具。
+- `profiles.cli.development`：交互式 CLI、Direnv 与 Neovim。
+- `profiles.cli.system`：基础 CLI、SSH 和系统管理工具。
+- `profiles.cli.full`：开发与系统 CLI 角色组合。
 
 ## Desktop
 
-- `profiles.desktop.base`: core desktop integration, desktop user defaults, and desktop hardware integration.
-- `profiles.desktop.development`: workstation development tools and IDE applications for a desktop host.
-- `profiles.desktop.apps.*`: opt-in application categories (browsers, communication, office, notes, media, audio, gaming, remote access, email, API clients, databases, and Flatpak).
-- `profiles.desktop.apps.selected { enabled = [ ... ]; }`: select application categories by name. An empty list adds no applications.
-- `profiles.desktop.full`: desktop base plus the project's full application selection.
-- `profiles.desktop.sessions.*`: compositor / desktop-environment sessions only. They do not implicitly include a workstation role.
+- `profiles.desktop.base`：桌面基础集成、桌面用户默认值和相关硬件能力。
+- `profiles.desktop.development`：桌面开发工具及 IDE 应用。
+- `profiles.desktop.apps.*`：按浏览器、通信、办公、笔记、媒体、音频、游戏、远程、邮件、API 客户端、数据库和 Flatpak 分类的应用角色。
+- `profiles.desktop.apps.selected { enabled = [ ... ]; }`：按名称选择应用类别；空列表不添加应用。
+- `profiles.desktop.sessions.*`：选择具体桌面会话，不隐式引入工作站角色。
+- `profiles.desktop.full`：桌面基础和完整应用类别集合。
 
 ## Workstation
 
-- `profiles.workstation.base`: CLI base, VS Code, and Kitty.
-- `profiles.workstation.development`: workstation base, development CLI, and selected language toolchains; IDE applications are selected by `profiles.desktop.development`.
-- `profiles.workstation.system`: workstation base and system CLI.
-- `profiles.workstation.remote`: workstation base and remote desktop tools.
-- `profiles.workstation.full`: development, system, and remote workstation roles.
+- `profiles.workstation.base`：基础 CLI、VS Code 和 Kitty。
+- `profiles.workstation.development`：工作站基础、开发 CLI 和选定的语言工具链。
+- `profiles.workstation.system`：工作站基础和系统管理 CLI。
+- `profiles.workstation.remote`：工作站基础和远程桌面工具。
+- `profiles.workstation.full`：开发、系统和远程工作站角色组合。
+
+开发语言由 `development.languages` 选择；桌面 Profile 负责决定 GUI IDE 的安装，不要求语言工具链依赖桌面。
 
 ## Server
 
-- `profiles.server.base`: core host settings and system CLI tools. It does not select any service.
-- `profiles.server.deployment`: server base and OpenSSH for a remote deployment target.
-- `profiles.server.monitoring`: Prometheus node exporter; add it only where monitoring is required.
-- `profiles.server.database.postgresql`: PostgreSQL service. Other databases can be selected through `workloads`.
-- `profiles.server.workloads { services = [ ... ]; databases = [ ... ]; containers = [ ... ]; }`: select named feature aspects from the service, database, and virtualisation namespaces. All three lists default to empty.
+- `profiles.server.base`：基础主机配置和系统 CLI，不默认启用服务。
+- `profiles.server.deployment`：服务器基础和 OpenSSH。
+- `profiles.server.monitoring`：Prometheus Node Exporter。
+- `profiles.server.database.postgresql`：PostgreSQL 服务。
+- `profiles.server.workloads { services = [ ... ]; databases = [ ... ]; containers = [ ... ]; }`：按名称选择服务、数据库和虚拟化 provider；列表默认空。
 
-Example for a database host:
+示例：
 
 ```nix
 includes = with den.aspects; [
@@ -48,19 +50,17 @@ includes = with den.aspects; [
 ];
 ```
 
-For a distributed service host, combine `profiles.server.base` with only its required service and container aspects. Keep disks, secrets, network addresses, and hardware in `hosts/<user>@<host>/`.
-
-The current NixOS desktop lists its application and service categories explicitly. `profiles.desktop.full` remains a convenient preset for hosts that want every desktop application category; its expansion may change as categories are added.
+磁盘、秘密、网络地址和硬件等主机差异仍应放在 `hosts/<用户>@<主机>/`。
 
 ## WSL
 
-- `profiles.wsl`: WSL integration, Linux and core settings, full CLI tools, and VS Code. It excludes the Limine boot loader and KVM hardware aspects because WSL manages its own boot process.
+`profiles.wsl` 提供 WSL 集成、Linux/Core 配置、完整 CLI 和 VS Code；不启用 Limine 或 KVM 硬件配置，因为 WSL 管理自身启动过程且不是宿主虚拟化主机。
 
-## Composition policy
+## 组合原则
 
-1. Feature modules implement configuration.
-2. Public feature aggregates group related functionality.
-3. Profiles compose features for a usage scenario.
-4. Host definitions select profiles and host-specific features.
+1. 功能模块实现具体能力。
+2. 功能聚合 Aspect 暴露相关能力集合。
+3. Profile 按使用场景组合功能。
+4. Host 选择 Profile 并补充机器专属配置。
 
-The `_.` namespace remains the private feature surface used by role aggregators. It is intentional and is not a public import interface.
+`_.` namespace 是角色聚合使用的私有功能面，不作为 Host 的公开引用入口。各 Profile 的实际组合以 Nix 定义为准。

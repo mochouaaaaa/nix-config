@@ -43,6 +43,8 @@ Host 目录采用 `<username>@<hostname>` 命名，具体配置位于 [hosts/](.
 
 模块目录及职责以代码中的 Aspect 定义为准。桌面模块的组合关系和引用路径见 [桌面模块引用说明](./modules/desktop/REFERENCES.md) 与 [桌面模块 Mermaid 流程图](./modules/desktop/FLOWCHART.md)。
 
+`modules/` 下各功能域的目录索引与职责说明见 [模块文档索引](./modules/README.md)。
+
 ## 功能概览
 
 以下是仓库涉及的主要功能域，实际启用情况由各 Host 的模块组合决定。
@@ -72,6 +74,7 @@ just eval           # 求值当前平台选中的 Host
 just build          # 构建当前 Host，不激活
 just switch         # 构建并激活当前 Host
 just hosts          # 列出仓库中的 Host
+just diagrams       # 生成所有 Host 的 Aspect Mermaid 源文件与 SVG 引用图
 ```
 
 可通过 `NH_HOST` 选择目标 Host，通过 `NH_FLAKE` 指定仓库路径，例如：
@@ -88,6 +91,7 @@ NH_FLAKE=/path/to/nix-config just check
 
 ## 文档索引
 
+- [模块文档索引](./modules/README.md)：各功能域、主要子模块及其职责说明。
 - [桌面模块引用说明](./modules/desktop/REFERENCES.md)：桌面模块入口、Aspect 组合与引用边界。
 - [桌面模块 Mermaid 流程图](./modules/desktop/FLOWCHART.md)：桌面模块之间的连接关系可视化。
 - [NixOS 安装指南](./docs/installation.md)：远程主机首次安装、磁盘核验与重装。
