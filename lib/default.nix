@@ -1,9 +1,9 @@
 {
   lib,
-  inputs,
-  ...
+  hmLib ? null,
 }:
 
-lib.recursiveUpdate (import ./recursive.nix { inherit lib; }) {
-  hm = inputs.home-manager.lib.hm;
+(import ./recursive.nix { inherit lib; })
+// lib.optionalAttrs (hmLib != null) {
+  hm = hmLib;
 }
