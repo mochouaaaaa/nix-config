@@ -1,9 +1,6 @@
-{ den, ... }:
 {
 
   den.aspects.languages.node = {
-    includes = [ den.aspects.hm-platforms ];
-
     persistHome.directories = [
       ".npm"
       ".yarn"
