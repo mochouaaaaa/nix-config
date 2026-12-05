@@ -69,6 +69,7 @@ _: {
               zsh.envExtra = lib.mkBefore ''
                 export GITHUB_TOKEN="$(<"${config.age.secrets.github_token.path}")"
                 export CODESTRAL_API_KEY="$(<${config.age.secrets.codestral.path})"
+                # https://aistudio.google.com/u/1/usage?timeRange=last-hour
                 export GEMINI_API_KEY="$(<${config.age.secrets.gemini.path})"
               '';
             };
