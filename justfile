@@ -9,7 +9,7 @@
 # Select a host by its directory name under hosts/:
 #   NH_HOST=<用户名>@<主机名> just switch
 
-set shell := ["bash", "-cu"]
+set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Root directory of the Flake is always the directory containing this justfile.
 FLAKE := justfile_directory()
@@ -43,30 +43,32 @@ lock:
 # Update every Flake input to its latest version allowed by the input declarations.
 [group('flake')]
 update:
-    nix flake update "{{FLAKE}}"
+    nix flake update --flake "{{FLAKE}}"
 
 # Update the inputs used by the NixOS/Linux configurations.
 [group('flake')]
 [linux]
 update-platform:
-    nix flake update "{{FLAKE}}" nixpkgs nixpkgs-stable home-manager nixos-wsl disko preservation
+    nix flake update --flake "{{FLAKE}}" nixpkgs nixpkgs-stable home-manager nixos-wsl disko preservation
 
 # Update the inputs used by the nix-darwin/macOS configurations.
 [group('flake')]
 [macos]
 update-platform:
-    nix flake update "{{FLAKE}}" nixpkgs-darwin nix-darwin home-manager-darwin
+    nix flake update --flake "{{FLAKE}}" nixpkgs-darwin nix-darwin home-manager-darwin
 
 # Update the Plasma desktop manager input.
 [group('flake')]
 [linux]
 update-desktop:
-    nix flake update "{{FLAKE}}" plasma-manager
+    nix flake update --flake "{{FLAKE}}" plasma-manager
 
-# List host names discovered under the Den class directories.
+# List host directories.
 [group('flake')]
 hosts:
-    @find "{{FLAKE}}/hosts" -mindepth 1 -maxdepth 1 -type d -name '*@*' -printf '%f\n' | sort
+    @for host_dir in "{{FLAKE}}"/hosts/*@*/; do \
+        if [ -d "$host_dir" ]; then basename "$host_dir"; fi; \
+    done | sort
 
 # Print the selected host's Den modules across all classes.
 [group('flake')]
@@ -82,10 +84,11 @@ host-config:
 fmt:
     nix fmt "{{FLAKE}}"
 
-# Check Nix formatting without modifying files.
+# Run the Flake's formatting check without modifying files.
 [group('quality')]
 fmt-check:
-    find "{{FLAKE}}" -path "{{FLAKE}}/.git" -prune -o -path "{{FLAKE}}/.direnv" -prune -o -name '*.nix' -print0 | xargs -0 -r nixfmt --check
+    system=$(nix eval --impure --raw --expr builtins.currentSystem); \
+    nix build "{{FLAKE}}#checks.$system.treefmt" --no-link
 
 # Run statix and deadnix to detect common Nix issues and unused code.
 [group('quality')]
@@ -107,7 +110,6 @@ check-build:
 [group('quality')]
 validate: fmt-check lint check
 
-# Evaluate the selected host configuration for the current platform.
 # Validate the selected host by evaluating its system toplevel derivation.
 [group('quality')]
 [linux]
@@ -192,7 +194,7 @@ repl:
 # List deployable host types and Den host names.
 [group('remote')]
 deploy-nodes:
-    { \
+    @{ \
         nix eval --json "{{FLAKE}}#nixosConfigurations" --apply 'configs: builtins.filter (name: !(configs.${name}.config.wsl.enable or false)) (builtins.attrNames configs)' --impure | jq -r '.[] | "nixos\t\(.)"'; \
         nix eval --json "{{FLAKE}}#darwinConfigurations" --apply builtins.attrNames --impure | jq -r '.[] | "darwin\t\(.)"'; \
     } | sort
@@ -200,16 +202,12 @@ deploy-nodes:
 # Choose a deployable host interactively and deploy it with deploy-rs.
 [group('remote')]
 deploy:
-    set -euo pipefail; \
-    mapfile -t hosts < <( \
-        { \
-            nix eval --json "{{FLAKE}}#nixosConfigurations" --apply 'configs: builtins.filter (name: !(configs.${name}.config.wsl.enable or false)) (builtins.attrNames configs)' --impure | jq -r '.[] | "nixos\t\(.)"'; \
-            nix eval --json "{{FLAKE}}#darwinConfigurations" --apply builtins.attrNames --impure | jq -r '.[] | "darwin\t\(.)"'; \
-        } | sort \
-    ); \
-    if [ "${#hosts[@]}" -eq 0 ]; then \
+    entries=$(just deploy-nodes); \
+    if [ -z "$entries" ]; then \
         echo "No deployable hosts found." >&2; exit 1; \
     fi; \
+    hosts=(); \
+    while IFS= read -r entry; do hosts+=("$entry"); done <<< "$entries"; \
     PS3="Select host to deploy: "; \
     select selection in "${hosts[@]}"; do \
         [ -n "$selection" ] || { echo "Invalid selection." >&2; continue; }; \
@@ -224,9 +222,10 @@ deploy:
             echo "Invalid SSH port: $target_port (expected 1-65535)." >&2; exit 1; \
         fi; \
         cd "{{FLAKE}}"; \
-        {{NIX_ALLOW}} deploy --skip-checks --hostname "$target_ip" --ssh-opts="-p $target_port" ".#${node_name}.system"; \
-        break; \
-    done
+        {{NIX_ALLOW}} deploy --skip-checks --hostname "$target_ip" --ssh-opts="-p $target_port" ".#${node_name}.system" -- --impure; \
+        exit 0; \
+    done; \
+    exit 1
 
 # Install or reinstall the remote NixOS host; this runs nixos-anywhere and reformats the selected disk.
 [group('remote')]
@@ -245,7 +244,7 @@ remote_install ip port:
 remote_deploy ip="192.168.122.62" port="22":
     target_ip="{{ip}}"; target_ip="${target_ip#ip=}"; \
     target_port="{{port}}"; target_port="${target_port#port=}"; \
-    cd "{{FLAKE}}" && deploy --skip-checks --hostname "$target_ip" --ssh-opts="-p $target_port" '.#remote.system'
+    cd "{{FLAKE}}" && {{NIX_ALLOW}} deploy --skip-checks --hostname "$target_ip" --ssh-opts="-p $target_port" '.#remote.system' -- --impure
 
 # Build and dry-activate the remote NixOS deployment without switching it permanently.
 [group('remote')]
@@ -253,7 +252,7 @@ remote_deploy ip="192.168.122.62" port="22":
 remote_deploy_dry ip="192.168.122.62" port="22":
     target_ip="{{ip}}"; target_ip="${target_ip#ip=}"; \
     target_port="{{port}}"; target_port="${target_port#port=}"; \
-    cd "{{FLAKE}}" && deploy --skip-checks --hostname "$target_ip" --ssh-opts="-p $target_port" --dry-activate '.#remote.system'
+    cd "{{FLAKE}}" && {{NIX_ALLOW}} deploy --skip-checks --hostname "$target_ip" --ssh-opts="-p $target_port" --dry-activate '.#remote.system' -- --impure
 
 # Build the remote NixOS toplevel on the target store over SSH, then activate it remotely.
 [group('remote')]
@@ -275,17 +274,11 @@ remote_deploy ip="192.168.122.62" port="22":
     echo "Remote NixOS deployment completed."
 
 
-# List available NixOS desktop modules and mark the module selected by the current host.
+# List Den desktop profiles and mark those enabled for the selected NixOS host.
 [group('nixos')]
 [linux]
 desktop:
-    @nix eval --raw --apply 'modules: builtins.concatStringsSep "\\n" (builtins.filter (name: builtins.match "desktop\\\\.[^.]+$" name != null && name != "desktop.common") (builtins.attrNames modules))' "{{FLAKE}}#modules.nixos" | while IFS= read -r module || [ -n "$module" ]; do \
-        if grep -RFl "self.modules.nixos.\"$module\"" "{{FLAKE}}/hosts/{{HOST}}" >/dev/null; then \
-            printf '%s  (current)\\n' "$module"; \
-        else \
-            printf '%s\\n' "$module"; \
-        fi; \
-    done
+    @nix eval --json --impure "{{FLAKE}}#desktopProfiles" | jq -r --arg host "{{HOST}}" '(.enabled[$host] // error("Unknown NixOS host: " + $host)) as $enabled | .available[] as $name | $name + (if ($enabled | index($name)) != null then "  (current)" else "" end)'
 
 # ---------------------------------------------------------------------------
 # Home Manager
@@ -348,21 +341,6 @@ store-optimize:
 # ---------------------------------------------------------------------------
 # Development / secrets
 # ---------------------------------------------------------------------------
-
-# Generate Mermaid source and SVG aspect-reference diagrams for every configured host.
-[group('docs')]
-diagrams:
-    set -euo pipefail; \
-    output_dir="{{FLAKE}}/docs/diagrams"; \
-    mkdir -p "$output_dir"; \
-    diagram_names=$(nix eval --raw --apply 'diagrams: builtins.concatStringsSep "\n" (builtins.filter (name: builtins.match ".*-aspects$" name != null) (builtins.attrNames diagrams))' "{{FLAKE}}#diagrams"); \
-    renderer=$(nix build "{{FLAKE}}#mmdc" --no-link --print-out-paths); \
-    for name in $diagram_names; do \
-        source="$output_dir/$name.mmd"; \
-        image="$output_dir/$name.svg"; \
-        nix eval --raw "{{FLAKE}}#diagrams.\"$name\"" > "$source"; \
-        "$renderer/bin/mmdc" --input "$source" --output "$image"; \
-    done
 
 # Enter the general development shell defined by this Flake.
 [group('devShell')]
