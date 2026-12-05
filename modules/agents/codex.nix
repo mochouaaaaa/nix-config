@@ -1,9 +1,7 @@
-{ den, ... }: {
+{
   den.aspects = {
     agents.provides = {
       codex = {
-        includes = [ den.aspects.hm-platforms ];
-
         persistHome.directories = [ ".config/codex" ];
 
         hmLinux = {
