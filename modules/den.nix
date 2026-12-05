@@ -82,9 +82,4 @@ in
   den.migrations.user-host-content.acknowledged = true;
   den.hosts = registeredHosts;
   den.aspects.hosts = hostAspects;
-
-  den.schema.user.includes = [
-
-  ];
-
 }

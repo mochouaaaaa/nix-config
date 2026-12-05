@@ -12,13 +12,9 @@ let
           [
             "Linux"
             "Darwin"
-            "Aarch64"
-            "64bit"
           ]
         else
-          [ (if host.class == "darwin" then "Darwin" else "Linux") ]
-          ++ lib.optional (lib.hasPrefix "aarch64" host.system) "Aarch64"
-          ++ lib.optional (lib.hasPrefix "x86_64" host.system) "64bit";
+          [ (if host.class == "darwin" then "Darwin" else "Linux") ];
     in
     den.batteries.forward {
       each = platformClasses;
@@ -32,11 +28,14 @@ let
 
 in
 {
-  den.aspects.hm-platforms = hmPlatforms;
+  # Register these keys so Den recognizes them as classes in nested aspects.
+  # hm-platforms forwards their modules to homeManager on the matching platform.
+  den.classes = {
+    hmDarwin.description = "Darwin Home Manager configuration";
+    hmLinux.description = "Linux Home Manager configuration";
+  };
 
-  den.schema.home.includes = [
-    den.aspects.hm-platforms
-  ];
+  den.aspects.hm-platforms = hmPlatforms;
 
   den.aspects.linux.includes = [ den.aspects.hm-platforms ];
   den.aspects.darwin.includes = [ den.aspects.hm-platforms ];
