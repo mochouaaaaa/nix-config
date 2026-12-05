@@ -9,10 +9,6 @@
       development.editors.vscode
     ];
 
-    excludes = with den.aspects; [
-      core.boot.provides.limine
-    ];
-
     nixos = {
       wsl = {
         enable = true;
