@@ -1,5 +1,13 @@
 { den, ... }:
 {
+  den.schema.wsl-host.includes = [
+    {
+      nixos = { lib, ... }: {
+        boot.loader.limine.enable = lib.mkForce false;
+      };
+    }
+  ];
+
   den.aspects = {
 
     core = {
@@ -7,7 +15,6 @@
     };
 
     core.boot.provides.limine = {
-      wsl = { };
       nixos =
         {
           lib,
