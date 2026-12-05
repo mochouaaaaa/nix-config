@@ -5,7 +5,6 @@
   ];
 
   den.aspects.programs.desktop.api-clients.provides.api-clients = {
-    includes = [ den.aspects.hm-platforms ];
     hmLinux = { pkgs, ... }: {
       home.packages = [
         pkgs.hoppscotch
