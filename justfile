@@ -191,41 +191,89 @@ repl:
 # Remote deployment
 # ---------------------------------------------------------------------------
 
-# List deployable host types and Den host names.
+# List deployment nodes defined by the Flake.
 [group('remote')]
 deploy-nodes:
-    @{ \
-        nix eval --json "{{FLAKE}}#nixosConfigurations" --apply 'configs: builtins.filter (name: !(configs.${name}.config.wsl.enable or false)) (builtins.attrNames configs)' --impure | jq -r '.[] | "nixos\t\(.)"'; \
-        nix eval --json "{{FLAKE}}#darwinConfigurations" --apply builtins.attrNames --impure | jq -r '.[] | "darwin\t\(.)"'; \
-    } | sort
+    @env {{NIX_ALLOW}} nix eval --json "{{FLAKE}}#deploy.nodes" --impure --apply builtins.attrNames | jq -r '.[]'
 
-# Choose a deployable host interactively and deploy it with deploy-rs.
+# Deploy a selected node. Use mode dry to run dry-activate.
 [group('remote')]
-deploy:
-    entries=$(just deploy-nodes); \
-    if [ -z "$entries" ]; then \
-        echo "No deployable hosts found." >&2; exit 1; \
-    fi; \
-    hosts=(); \
-    while IFS= read -r entry; do hosts+=("$entry"); done <<< "$entries"; \
-    PS3="Select host to deploy: "; \
-    select selection in "${hosts[@]}"; do \
-        [ -n "$selection" ] || { echo "Invalid selection." >&2; continue; }; \
-        host_name="${selection#*$'\t'}"; \
-        node_name="${host_name#*@}"; \
-        default_ip=$(nix eval --raw "{{FLAKE}}#deploy.nodes.\"${node_name}\".hostname" --impure); \
-        read -r -p "Target IP/hostname [${default_ip}]: " target_ip; \
-        target_ip="${target_ip:-$default_ip}"; \
-        read -r -p "SSH port [22]: " target_port; \
-        target_port="${target_port:-22}"; \
-        if [[ ! "$target_port" =~ ^[0-9]{1,5}$ ]] || (( 10#$target_port < 1 || 10#$target_port > 65535 )); then \
-            echo "Invalid SSH port: $target_port (expected 1-65535)." >&2; exit 1; \
-        fi; \
-        cd "{{FLAKE}}"; \
-        {{NIX_ALLOW}} deploy --skip-checks --hostname "$target_ip" --ssh-opts="-p $target_port" ".#${node_name}.system" -- --impure; \
-        exit 0; \
-    done; \
-    exit 1
+[script("bash", "-euo", "pipefail")]
+deploy $node="" $ip="" $port="" $mode="switch":
+    ip="${ip#ip=}"
+    port="${port#port=}"
+    mode="${mode#mode=}"
+    case "$mode" in
+        switch|dry) ;;
+        *)
+            printf 'Invalid deployment mode: %s (expected switch or dry).\n' "$mode" >&2
+            exit 1
+            ;;
+    esac
+
+    interactive=false
+    if [[ -z "$node" ]]; then
+        interactive=true
+        entries=$(just --justfile "{{FLAKE}}/justfile" deploy-nodes)
+        if [[ -z "$entries" ]]; then
+            echo "No deployable hosts found." >&2
+            exit 1
+        fi
+
+        nodes=()
+        while IFS= read -r entry; do
+            nodes+=("$entry")
+        done <<< "$entries"
+
+        PS3="Select host to deploy: "
+        select node in "${nodes[@]}"; do
+            if [[ -n "$node" ]]; then
+                break
+            fi
+            echo "Invalid selection." >&2
+        done
+        [[ -n "$node" ]] || exit 1
+    fi
+
+    if [[ ! "$node" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+        printf 'Invalid deployment node: %s\n' "$node" >&2
+        exit 1
+    fi
+    default_ip=$({{NIX_ALLOW}} nix eval --raw "{{FLAKE}}#deploy.nodes.\"$node\".hostname" --impure)
+
+    if [[ "$interactive" == true ]]; then
+        read -r -p "Target IP/hostname [$default_ip]: " ip
+        read -r -p "SSH port [22]: " port
+    fi
+    ip="${ip:-$default_ip}"
+    port="${port:-22}"
+    if [[ ! "$port" =~ ^[0-9]{1,5}$ ]] || (( 10#$port < 1 || 10#$port > 65535 )); then
+        printf 'Invalid SSH port: %s (expected 1-65535).\n' "$port" >&2
+        exit 1
+    fi
+    port=$((10#$port))
+
+    if [[ "{{os()}}" == macos && "$node" == remote ]]; then
+        # Build on the target NixOS store from macOS.
+        target="mochou@$ip"
+        toplevel=$(NIX_SSHOPTS="-p $port" {{NIX_ALLOW}} nix build \
+            "{{FLAKE}}#nixosConfigurations.\"mochou@remote\".config.system.build.toplevel" \
+            --eval-store auto --store "ssh-ng://$target" --impure --no-link --print-out-paths)
+        printf 'Build completed: %s\n' "$toplevel"
+        if [[ "$mode" == dry ]]; then
+            ssh -p "$port" -t -- "$target" "sudo '$toplevel/bin/switch-to-configuration' dry-activate"
+        else
+            ssh -p "$port" -t -- "$target" \
+                "sudo nix-env --profile /nix/var/nix/profiles/system --set '$toplevel' && sudo '$toplevel/bin/switch-to-configuration' switch"
+        fi
+    else
+        deploy_args=(--skip-checks --hostname="$ip" --ssh-opts="-p $port")
+        if [[ "$mode" == dry ]]; then
+            deploy_args+=(--dry-activate)
+        fi
+        cd "{{FLAKE}}"
+        {{NIX_ALLOW}} deploy "${deploy_args[@]}" ".#$node.system" -- --impure
+    fi
 
 # Install or reinstall the remote NixOS host; this runs nixos-anywhere and reformats the selected disk.
 [group('remote')]
@@ -234,45 +282,6 @@ remote_install ip port:
     INSTALL_HOST="root@{{ip}}" \
     INSTALL_SSH_PORT="{{port}}" \
     nix run "{{FLAKE}}#remote_install" --
-
-# Keep the same positional arguments on both platforms.
-# Linux deploy-rs uses SSH options for the requested port; Darwin builds
-# directly on the remote NixOS store and activates the resulting toplevel.
-# Deploy the remote NixOS system through deploy-rs using the supplied address and SSH port.
-[group('remote')]
-[linux]
-remote_deploy ip="192.168.122.62" port="22":
-    target_ip="{{ip}}"; target_ip="${target_ip#ip=}"; \
-    target_port="{{port}}"; target_port="${target_port#port=}"; \
-    cd "{{FLAKE}}" && {{NIX_ALLOW}} deploy --skip-checks --hostname "$target_ip" --ssh-opts="-p $target_port" '.#remote.system' -- --impure
-
-# Build and dry-activate the remote NixOS deployment without switching it permanently.
-[group('remote')]
-[linux]
-remote_deploy_dry ip="192.168.122.62" port="22":
-    target_ip="{{ip}}"; target_ip="${target_ip#ip=}"; \
-    target_port="{{port}}"; target_port="${target_port#port=}"; \
-    cd "{{FLAKE}}" && {{NIX_ALLOW}} deploy --skip-checks --hostname "$target_ip" --ssh-opts="-p $target_port" --dry-activate '.#remote.system' -- --impure
-
-# Build the remote NixOS toplevel on the target store over SSH, then activate it remotely.
-[group('remote')]
-[macos]
-remote_deploy ip="192.168.122.62" port="22":
-    set -euo pipefail; \
-    target="mochou@{{ip}}"; \
-    toplevel=$(NIX_SSHOPTS="-p {{port}}" {{NIX_ALLOW}} nix build \
-        "{{FLAKE}}#nixosConfigurations.\"mochou@remote\".config.system.build.toplevel" \
-        --eval-store auto \
-        --store "ssh-ng://$target" \
-        --impure \
-        --no-link \
-        --print-out-paths); \
-    echo "Build completed: $toplevel"; \
-    ssh -p "{{port}}" -t "$target" \
-        "sudo nix-env --profile /nix/var/nix/profiles/system --set '$toplevel' && \
-         sudo '$toplevel/bin/switch-to-configuration' switch"; \
-    echo "Remote NixOS deployment completed."
-
 
 # List Den desktop profiles and mark those enabled for the selected NixOS host.
 [group('nixos')]
