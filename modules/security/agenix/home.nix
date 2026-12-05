@@ -69,7 +69,7 @@ _: {
               zsh.envExtra = lib.mkBefore ''
                 export GITHUB_TOKEN="$(<"${config.age.secrets.github_token.path}")"
                 export CODESTRAL_API_KEY="$(<${config.age.secrets.codestral.path})"
-                # export GEMINI_API_KEY="$(<${config.age.secrets.gemini.path})"
+                export GEMINI_API_KEY="$(<${config.age.secrets.gemini.path})"
               '';
             };
 
