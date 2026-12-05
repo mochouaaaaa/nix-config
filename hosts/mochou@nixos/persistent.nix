@@ -30,14 +30,12 @@
         fsType = "btrfs";
         options = [ "subvol=@home,compress-force=zstd,noatime" ];
         depends = [ host.settings.preservation.persistencePath ];
-        neededForBoot = true;
       };
 
       "${host.settings.preservation.persistencePath}/var" = {
         fsType = "btrfs";
         options = [ "subvol=@var,compress-force=zstd,noatime" ];
         depends = [ host.settings.preservation.persistencePath ];
-        neededForBoot = true;
       };
 
       "/boot" = {

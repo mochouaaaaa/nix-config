@@ -25,7 +25,7 @@
     })
 
     profiles.desktop.base
-    profiles.desktop.sessions.niri
+    profiles.desktop.sessions.hyprland
     profiles.desktop.development
 
     agenix
