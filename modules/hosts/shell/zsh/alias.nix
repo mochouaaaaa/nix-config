@@ -1,8 +1,5 @@
-{ den, ... }: {
+{
   den.aspects.shell.zsh = {
-
-    includes = [ den.aspects.hm-platforms ];
-
     provides.to-users = {
       homeManager =
         {

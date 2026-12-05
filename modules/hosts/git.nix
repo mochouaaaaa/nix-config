@@ -3,11 +3,34 @@
     provides.to-users.homeManager =
       {
         config,
+        lib,
+        mylib,
         pkgs,
         myvars,
         ...
       }:
       {
+        home.activation.createGitAllowedSigners = mylib.hm.dag.entryAfter [ "linkGeneration" ] ''
+          (
+            signing_key=${lib.escapeShellArg config.programs.git.signing.key}
+            allowed_signers=${lib.escapeShellArg config.programs.git.settings.gpg.ssh.allowedSignersFile}
+            principal=${lib.escapeShellArg config.programs.git.settings.user.email}
+
+            if [[ -f "$signing_key" && ! -e "$allowed_signers" && ! -L "$allowed_signers" ]]; then
+              read -r key_type key_data _ < "$signing_key" || true
+              if [[ -n "$key_data" ]] && ${lib.getExe' pkgs.openssh "ssh-keygen"} -lf "$signing_key" >/dev/null; then
+                run mkdir -p -- "$(dirname -- "$allowed_signers")"
+                run ${lib.getExe pkgs.bash} -eu -c '
+                  temporary_signers=$(mktemp "$1.XXXXXX")
+                  cleanup() { rm -f -- "$temporary_signers"; }
+                  trap cleanup EXIT
+                  printf "%s namespaces=\"git\" %s %s\n" "$2" "$3" "$4" > "$temporary_signers"
+                  ${lib.getExe' pkgs.coreutils "mv"} -T --update=none -- "$temporary_signers" "$1"
+                ' bash "$allowed_signers" "$principal" "$key_type" "$key_data"
+              fi
+            fi
+          )
+        '';
 
         programs = {
           gh.enable = true;
@@ -78,15 +101,14 @@
               };
 
               init.defaultBranch = "main";
-              trim.bases = "develop,master,main";
               push.autoSetupRemote = true;
               pull.rebase = true;
 
               gpg.ssh.allowedSignersFile = "${config.xdg.configHome}/git/allowed-signers";
 
               url = {
-                "ssh://git@github.com/${myvars.githubUsername}" = {
-                  insteadOf = "https://github.com/${myvars.githubUsername}";
+                "ssh://git@github.com/${myvars.githubUsername}/" = {
+                  insteadOf = "https://github.com/${myvars.githubUsername}/";
                 };
               };
             };
@@ -94,6 +116,7 @@
 
           delta = {
             enable = true;
+            enableGitIntegration = true;
             options = {
               side-by-side = true;
               line-numbers = true;

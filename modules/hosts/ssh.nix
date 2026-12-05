@@ -1,9 +1,13 @@
 { den, ... }:
-let
-  sshClasses = {
+{
+  den.schema.user.includes = [ den.aspects.home.ssh ];
+
+  den.aspects.home.ssh = {
+
     homeManager =
-      { lib, ... }:
+      { mylib, ... }:
       {
+        home.sessionVariables.TEST_SSH_ASPECT = "loaded";
         programs.ssh = {
           enable = true;
           enableDefaultConfig = false;
@@ -32,24 +36,13 @@ let
           };
         };
 
-        home.activation.createSshConfigDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        home.activation.createSshConfigDir = mylib.hm.dag.entryAfter [ "writeBoundary" ] ''
           $DRY_RUN_CMD mkdir -p "$HOME/.ssh/config.d"
         '';
       };
 
     hmDarwin.programs.ssh.settings."github.com".UseKeychain = "yes";
-  };
-in
-{
-  den.aspects.ssh-client = sshClasses // {
-    includes = [ den.aspects.hm-platforms ];
+
   };
 
-  den.aspects.host.ssh = {
-    includes = [ den.aspects.hm-platforms ];
-    provides.to-users.homeManager = sshClasses.homeManager;
-    provides.to-users.hmDarwin = sshClasses.hmDarwin;
-  };
-
-  den.schema.home.includes = [ den.aspects.ssh-client ];
 }
