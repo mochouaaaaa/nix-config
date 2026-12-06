@@ -26,7 +26,7 @@
         let
           merged = upstream // proxyArgs;
         in
-        if merged ? socks5 then builtins.removeAttrs merged [ "enable_http3" ] else merged;
+        if merged ? socks5 then removeAttrs merged [ "enable_http3" ] else merged;
       mkForwardUpstreams = upstreams: if dnsUsable then [ proxyArgs ] else map mkUpstream upstreams;
     in
     {
