@@ -5,7 +5,16 @@
       settings = {
         widget = {
           workspaces = {
+            show_icons = true;
             hide_when_empty = true;
+          };
+          taskbar = {
+            group_by_workspace = true;
+            hide_empty_workspaces = true;
+            show_running = true;
+            show_workspace_label = true;
+            workspace_group_capsule = true;
+            workspace_group_content = "icons";
           };
           clock = {
             font_family = "Maple Mono CN";
@@ -21,7 +30,7 @@
           };
         };
         bar = {
-          order = [ "widgets" ];
+          order = [ "taskbar" ]; # "widgets"
           widgets = {
             concave_edge_corners = false;
             font_family = "Maple Mono CN";
@@ -34,7 +43,7 @@
             radius_top_right = 0;
             scale = 1.1500000096857548;
             shadow = false;
-            start = [ "workspaces" ];
+            start = [ "taskbar" ];
             widget_spacing = 16;
             center = [
               "media"
