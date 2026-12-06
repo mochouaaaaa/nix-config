@@ -1,77 +1,48 @@
+{ den, ... }:
 {
-  nixos =
-    {
-      config,
-      host,
-      lib,
-      ...
-    }:
-    {
+  includes = [ den.aspects.host.networking.iwd-networkd ];
 
-      networking = {
-        # desktop need its cli for status bar
-        networkmanager = {
-          enable = true;
-          ensureProfiles = {
-            environmentFiles = lib.optional (
-              host.settings.agenix.secrets.nixos ? home_wifi_pwd
-            ) config.age.secrets.home_wifi_pwd.path;
-            profiles = {
-              home-wifi = {
-                connection = {
-                  type = "wifi";
-                  id = "TP-LINK-TEST";
-                  permissions = "";
-                };
-                wifi = {
-                  ssid = "TP-LINK-TEST";
-                  mode = "infrastructure";
-                };
-                wifi-security = {
-                  auth-alg = "open";
-                  key-mgmt = "wpa-psk";
-                  psk = "$HOME_WIFI_PASSWORD";
-                };
-
-                ipv4.method = "auto";
-                ipv6.method = "auto";
-              };
-              wifi-backup = {
-                connection = {
-                  id = "CMCC-3QZ6-5G";
-                  type = "wifi";
-                  autoconnect = true;
-                  autoconnect-priority = 50;
-                  autoconnect-retries = 0;
-                };
-                wifi = {
-                  mode = "infrastructure";
-                  ssid = "CMCC-3QZ6-5G";
-                };
-                wifi-security = {
-                  auth-alg = "open";
-                  key-mgmt = "wpa-psk";
-                  psk = "5cedyz5h";
-                };
-
-                ipv4.method = "auto";
-                ipv6.method = "auto";
-              };
-            };
-          };
-        };
-        useDHCP = lib.mkForce false;
-        dhcpcd.enable = false;
-
-        interfaces.enp6s0.useDHCP = lib.mkForce true;
-        interfaces.wlp5s0.useDHCP = lib.mkForce true;
-
-        bridges.br0.interfaces = [
-          "enp6s0"
-        ];
-        interfaces.br0.useDHCP = true;
-
+  nixos = { pkgs, ... }: {
+    networking = {
+      bridges.br0.interfaces = [ "enp6s0" ];
+      interfaces = {
+        enp6s0.useDHCP = false;
+        br0.useDHCP = true;
       };
-
     };
+
+    systemd.network.networks."40-wifi" = {
+      # iwd can recreate the station interface with a different name.
+      matchConfig = {
+        PermanentMACAddress = "a4:f9:33:0a:67:a2";
+        WLANInterfaceType = "station";
+      };
+      DHCP = "no";
+      address = [ "192.168.1.20/24" ];
+      routes = [
+        {
+          Gateway = "192.168.1.1";
+          Metric = 2048;
+        }
+      ];
+      dns = [ "192.168.1.1" ];
+      networkConfig.IPv6AcceptRA = true;
+    };
+
+    systemd.services.iwd.preStart =
+      let
+        # Plaintext test profile. iwd reads it from its state directory.
+        wifiProfile = pkgs.writeText "CMCC-3QZ6-5G.psk" ''
+          [Settings]
+          AutoConnect=true
+
+          [Security]
+          Passphrase=5cedyz5h
+        '';
+      in
+      ''
+        install -d -m 0700 /var/lib/iwd
+        install -m 0600 ${wifiProfile} /var/lib/iwd/CMCC-3QZ6-5G.psk
+      '';
+  };
 }

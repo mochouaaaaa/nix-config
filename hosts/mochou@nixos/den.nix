@@ -27,6 +27,7 @@
     profiles.desktop.base
     profiles.desktop.sessions.hyprland
     profiles.desktop.development
+    den.aspects.profiles.desktop.full
 
     agenix
     preservation
