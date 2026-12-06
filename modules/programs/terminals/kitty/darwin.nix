@@ -1,6 +1,6 @@
 {
 
-  den.aspects.darwin = {
+  den.aspects.programs.terminals.provides.kitty = {
     darwin = {
       homebrew.casks = [
         "kitty"

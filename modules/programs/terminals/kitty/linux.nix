@@ -1,7 +1,6 @@
 {
-  den.aspects.linux.hmLinux =
+  den.aspects.programs.terminals.provides.kitty.hmLinux =
     {
-      lib,
       pkgs,
       config,
       ...
@@ -20,8 +19,16 @@
         adjust_column_width 100%
         window_padding_width 0 4
       '';
-      xdg.configFile."kitty/kitty.app.png" = lib.mkIf config.programs.kitty.enable {
-        source = "${kitty-icon}/kitty-dark.png";
+      xdg = {
+        configFile."kitty/kitty.app.png" = {
+          source = "${kitty-icon}/kitty-dark.png";
+        };
+        dataFile."applications/kitty.desktop" = {
+          text = builtins.replaceStrings [ "Icon=kitty" ] [ "Icon=${kitty-icon}/kitty-dark.png" ] (
+            builtins.readFile "${config.programs.kitty.package}/share/applications/kitty.desktop"
+          );
+        };
+
       };
     };
 
