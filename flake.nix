@@ -28,6 +28,7 @@
     import-tree.url = "github:vic/import-tree";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     git-hooks-nix.url = "github:cachix/git-hooks.nix";
+    iets.url = "github:numtide/iets";
 
     # Den uses the Gen hub for schema evaluation; declaring it here keeps its
     # library dependencies in this flake's lock graph instead of fetchTarball.
@@ -36,8 +37,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.import-tree.follows = "import-tree";
     };
-    # den.url = "github:denful/den";
-    den.url = "github:denful/den/dfabf0fa2de65cac6cf9e949077b41338bd6b1ec";
+    den.url = "github:denful/den";
+    # den.url = "github:denful/den/dfabf0fa2de65cac6cf9e949077b41338bd6b1ec";
     gen-scope.follows = "gen/gen-scope";
     gen-merge.follows = "gen/gen-merge";
     gen-aspects.follows = "gen/gen-aspects";

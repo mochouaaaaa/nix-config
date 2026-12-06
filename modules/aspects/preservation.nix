@@ -3,7 +3,7 @@ let
   normalizeEntry =
     entry:
     if builtins.isAttrs entry && entry ? method then
-      (builtins.removeAttrs entry [ "method" ])
+      (removeAttrs entry [ "method" ])
       // {
         how = entry.how or entry.method;
       }

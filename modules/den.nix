@@ -47,7 +47,7 @@ let
       }
   ) hostModules;
   hostAspects = lib.mapAttrs (_: modules: {
-    includes = map (module: builtins.removeAttrs module [ "host" ]) modules;
+    includes = map (module: removeAttrs module [ "host" ]) modules;
   }) hostModules;
   registeredHosts = lib.mapAttrs (name: host: {
     inherit (host)
