@@ -1,0 +1,23 @@
+@-moz-document url-prefix("http://"), url-prefix("https://") {
+  :root, body {
+    background-color: var(--base) !important;
+    color: var(--text) !important;
+  }
+}
+
+@-moz-document domain("github.com") {
+  :root {
+    --bgColor-default: var(--base) !important;
+    --color-canvas-default: var(--base) !important;
+    --bgColor-muted: var(--surface) !important;
+    --bgColor-inset: var(--surface) !important;
+    --color-canvas-subtle: var(--surface) !important;
+    --color-canvas-inset: var(--surface) !important;
+    --fgColor-default: var(--text) !important;
+    --color-fg-default: var(--text) !important;
+  }
+
+  .application-main, .color-bg-default, .bgColor-default {
+    background-color: var(--base) !important;
+  }
+}
