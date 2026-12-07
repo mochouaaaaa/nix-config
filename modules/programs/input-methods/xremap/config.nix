@@ -58,19 +58,15 @@
                     name = "Replace Super/Command With Ctrl";
                     exact_match = true;
                     application.only = [
-                      "firefox"
                       "chromium"
-                      "zen"
-                      "zen-beta"
                       "io.github.kukuruzka165.materialgram"
                     ];
                     remap = base-keymap;
                   }
                   {
-                    name = "Firefox/Chromium Replace Super/Command With Ctrl";
+                    name = "Chromium Replace Super/Command With Ctrl";
                     exact_match = true;
                     application.only = [
-                      "firefox"
                       "chromium"
                       "chromium-browser"
                     ];
