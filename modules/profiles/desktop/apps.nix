@@ -65,6 +65,32 @@
     ];
     utilities.includes = [ programs.desktop.utilities ];
 
+    # Complete application sets used by profiles.workstation.full.
+    full-linux.includes = with den.aspects.profiles.desktop.apps; [
+      inputs
+      browsers
+      communication
+      office
+      notes
+      media
+      audio
+      gaming
+      remote
+      email
+      api-clients
+      security
+      database
+      flatpak
+    ];
+    full-darwin.includes = with den.aspects.profiles.desktop.apps; [
+      darwin.inputs
+      darwin.browsers
+      darwin.media
+      remote
+      networking
+      utilities
+    ];
+
     # macOS variants of groups whose contents differ from Linux.
     darwin = {
       inputs.includes = [ programs.input-methods.rime ];
