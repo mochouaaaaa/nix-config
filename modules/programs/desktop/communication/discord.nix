@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.desktop.communication.provides.discord = {
+  den.aspects.programs.desktop.communication.discord = {
 
     persistHome.directories = [ ".config/vesktop" ];
 

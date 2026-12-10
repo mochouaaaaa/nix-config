@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    services.provides.nginx.nixos = {
+    services.nginx.nixos = {
 
       services.nginx = {
         enable = true;

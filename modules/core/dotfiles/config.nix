@@ -4,19 +4,19 @@
     {
       lib,
       config,
-      myvars,
       ...
     }:
     {
       options.profiles = with lib; {
+        localDotfiles = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          description = "Explicit target-machine dotfiles directory; file names come from the locked source.";
+        };
         dotfiles = mkOption {
           type = types.path;
           apply = toString;
-          default =
-            let
-              localPath = "${config.xdg.configHome}/${myvars.dotfilePath}";
-            in
-            if builtins.pathExists localPath then localPath else inputs.dotfiles;
+          default = inputs.dotfiles;
         };
 
         dotfileLink = mkOption {
@@ -33,7 +33,9 @@
               lib.nameValuePair "${folderName}/${fileName}" {
                 force = true;
                 source = lib.mkForce (
-                  if isStorePath then
+                  if config.profiles.localDotfiles != null then
+                    config.lib.file.mkOutOfStoreSymlink "${config.profiles.localDotfiles}/${folderName}/${fileName}"
+                  else if isStorePath then
                     "${dotfilesPath}/${fileName}"
                   else
                     config.lib.file.mkOutOfStoreSymlink "${dotfilesPath}/${fileName}"

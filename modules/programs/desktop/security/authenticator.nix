@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.desktop.security.provides.authenticator = {
+  den.aspects.programs.desktop.security.authenticator = {
     persistHome.directories = [
       {
         directory = ".local/share/authenticator";
@@ -18,7 +18,7 @@
       ];
     };
 
-    darwin.homebrew.casks = [ "ente-auth" ];
+    darwinApplications.homebrew.casks = [ "ente-auth" ];
   };
 
 }

@@ -1,13 +1,13 @@
 {
 
-  den.aspects.programs.desktop.remote.provides.remmina = {
+  den.aspects.programs.desktop.remote.remmina = {
 
     persistHome.directories = [
       ".config/remmina"
       ".local/share/remmina"
     ];
 
-    homeManager = {
+    hmLinux = {
       services.remmina = {
         enable = true;
         systemdService = {

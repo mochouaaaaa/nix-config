@@ -1,6 +1,6 @@
-{ den, ... }: {
+{ den, ... }:
+{
   den.aspects.development.editors.jetbrains = {
-
     persistHome.directories = [
       ".config/JetBrains"
       ".cache/JetBrains"
@@ -8,22 +8,25 @@
       ".config/.jetbra-free"
     ];
 
-    homeManager =
-      {
-        host,
-        lib,
-        # pkgs,
-        # inputs,
+    includes = [
+      (den.lib.policy.when ({ hasAspect, ... }: hasAspect den.aspects.profiles.desktop.session) {
+        darwinApplications =
+          { lib, jetbrains-casks, ... }:
+          {
+            homebrew.casks = lib.unique (lib.flatten jetbrains-casks);
+          };
 
-        jetbrains-pkgs,
-
-        ...
-      }:
-      lib.mkIf (host.hasAspect den.aspects.profiles.desktop.session) {
-        home.packages = lib.optionals ((lib.lists.length jetbrains-pkgs) > 0) jetbrains-pkgs;
-        # [
-        # inputs.mochou_nur.packages.${pkgs.stdenv.hostPlatform.system}.jetbra-free
-        # ];
-      };
+        homeManager =
+          {
+            lib,
+            pkgs,
+            jetbrains-pkgs,
+            ...
+          }:
+          lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+            home.packages = jetbrains-pkgs;
+          };
+      })
+    ];
   };
 }

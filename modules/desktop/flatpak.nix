@@ -1,8 +1,8 @@
+{ inputs, ... }:
 {
   den.aspects.desktop.flatpak = {
     homeManager =
       {
-        inputs,
         lib,
         pkgs,
         config,
@@ -39,8 +39,6 @@
           ];
         };
       };
-
-    nixos = _: { };
 
     persistHome.directories = [
       ".local/share/containers"

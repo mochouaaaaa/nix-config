@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    programs.cli.provides.lazygit.homeManager = { lib, pkgs, ... }: {
+    programs.cli.lazygit.homeManager = { lib, pkgs, ... }: {
       programs.lazygit = {
         settings = {
           customCommands = [

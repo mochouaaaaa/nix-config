@@ -36,21 +36,12 @@
           toggle-window-floating = [ ];
         };
 
-        "Mod+Ctrl+a" = {
-          screenshot._props.show-pointer = true;
-        };
-
         "Mod+Ctrl+Print" = default-params // {
           # screenshot-screen = {
           #   show-pointer = false;
           #   write-to-disk = true;
           # };
           screenshot-screen = { };
-        };
-
-        "Mod+Ctrl+s" = default-params // {
-          # screenshot-window._props.write-to-disk = true;
-          screenshot-window = { };
         };
 
         "Mod+Escape".toggle-keyboard-shortcuts-inhibit = [ ];

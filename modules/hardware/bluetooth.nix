@@ -1,5 +1,5 @@
 {
-  den.aspects.hardware.provides.bluetooth.nixos =
+  den.aspects.hardware.bluetooth.nixos =
     {
       pkgs,
       ...

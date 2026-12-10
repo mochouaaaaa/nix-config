@@ -2,10 +2,8 @@ _:
 let
   mkDesktop = name: {
     system.nixos = {
-      label = "${name}-Desktop";
       tags = [ "${name}-Desktop" ];
     };
-    boot.loader.grub.configurationName = "${name}-Desktop";
   };
 in
 {

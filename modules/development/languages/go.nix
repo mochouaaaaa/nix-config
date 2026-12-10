@@ -1,6 +1,6 @@
 {
 
-  den.aspects.languages.go = {
+  den.aspects.development.languages.go = {
     homeManager = { config, pkgs, ... }: {
       programs.go = {
         enable = true;
@@ -30,6 +30,7 @@
 
     };
 
+    jetbrains-casks = [ "goland" ];
     jetbrains-pkgs = { pkgs, ... }: [ pkgs.goland ];
     vscode-settings = [
       {

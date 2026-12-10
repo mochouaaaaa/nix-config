@@ -814,7 +814,7 @@ rules:
   # Rule-set bootstrap
   - DOMAIN,cdn.jsdmirror.com,直连
   - DOMAIN,www.jsdelivr.com,直连
-  - DOMAIN,token.stellaisle.com,直连
+  # - DOMAIN,token.stellaisle.com,直连
 
   # Private networks first
   - RULE-SET,Lan,直连,no-resolve

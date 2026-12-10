@@ -1,5 +1,5 @@
 {
-  den.aspects.services.dns.provides.mosdns.nixos =
+  den.aspects.services.dns.mosdns.nixos =
     {
       pkgs,
       inputs,

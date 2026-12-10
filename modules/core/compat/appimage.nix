@@ -1,5 +1,5 @@
 {
-  den.aspects.core.compat.provides.appimage.nixos =
+  den.aspects.core.compat.appimage.nixos =
     { pkgs, ... }:
     {
       programs.appimage = {

@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.browsers.provides.firefox = { user }: {
+  den.aspects.programs.browsers.firefox = { user }: {
 
     persistHome.directories = [
       ".mozilla"
@@ -42,6 +42,13 @@
 
         xdg.mimeApps = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
           defaultApplicationPackages = [ config.programs.firefox.package ];
+          defaultApplications = {
+            "text/html" = "firefox.desktop";
+            "application/xhtml+xml" = "firefox.desktop";
+            "x-scheme-handler/http" = "firefox.desktop";
+            "x-scheme-handler/https" = "firefox.desktop";
+            "x-scheme-handler/ftp" = "firefox.desktop";
+          };
         };
 
       };

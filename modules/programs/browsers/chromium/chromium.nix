@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    programs.browsers.provides.chromium = {
+    programs.browsers.chromium = {
 
       persistHome.directories = [
         ".config/chromium"
@@ -34,11 +34,11 @@
       };
     };
 
-    darwin.hmDarwin = { lib, ... }: {
+    programs.browsers.chromium.hmDarwin = { lib, ... }: {
       programs.chromium.enable = lib.mkForce false;
     };
 
-    desktop-kde.homeManager = { pkgs, ... }: {
+    desktop.sessions.kde.homeManager = { pkgs, ... }: {
       programs.chromium = {
         nativeMessagingHosts = [
           pkgs.kdePackages.plasma-browser-integration

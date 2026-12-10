@@ -1,84 +1,77 @@
 {
   den.aspects.shell.zsh = {
-    provides.to-users = {
-      homeManager =
-        {
-          lib,
-          pkgs,
-          config,
-          ...
-        }:
-        {
-          home = {
-            packages = [
-              (pkgs.writeShellApplication {
-                name = "bak";
-                runtimeInputs = [ pkgs.coreutils ];
+    homeManager =
+      {
+        lib,
+        pkgs,
+        config,
+        ...
+      }:
+      {
+        xdg.userDirs.projects = lib.mkDefault "${config.home.homeDirectory}/Projects";
+        home = {
+          packages = [
+            (pkgs.writeShellApplication {
+              name = "bak";
+              runtimeInputs = [ pkgs.coreutils ];
 
-                text = ''
-                  if [[ $# -eq 0 ]]; then
-                    echo "Usage: bak <file...> [--suffix SUFFIX]" >&2
-                    exit 1
-                  fi
+              text = ''
+                if [[ $# -eq 0 ]]; then
+                  echo "Usage: bak <file...> [--suffix SUFFIX]" >&2
+                  exit 1
+                fi
 
-                  suffix="$(date +%Y%m%d-%H%M%S)"
-                  files=()
+                suffix="$(date +%Y%m%d-%H%M%S)"
+                files=()
 
-                  while [[ $# -gt 0 ]]; do
-                    if [[ "$1" == "--suffix" ]]; then
-                      if [[ $# -lt 2 ]]; then
-                        echo "Error: --suffix requires a value" >&2
-                        exit 1
-                      fi
-                      suffix="$2"
-                      shift 2
-                    else
-                      files+=("$1")
-                      shift
+                while [[ $# -gt 0 ]]; do
+                  if [[ "$1" == "--suffix" ]]; then
+                    if [[ $# -lt 2 ]]; then
+                      echo "Error: --suffix requires a value" >&2
+                      exit 1
                     fi
-                  done
-
-                  if [[ ''${#files[@]} -eq 0 ]]; then
-                    echo "Error: no files specified" >&2
-                    exit 1
+                    suffix="$2"
+                    shift 2
+                  else
+                    files+=("$1")
+                    shift
                   fi
+                done
 
-                  for file in "''${files[@]}"; do
-                    cp -iv -- "$file" "$file.$suffix"
-                  done
-                '';
-              })
-            ];
+                if [[ ''${#files[@]} -eq 0 ]]; then
+                  echo "Error: no files specified" >&2
+                  exit 1
+                fi
 
-            shellAliases = {
-              du = lib.getExe pkgs.dust;
-              ".." = "cd ..";
-            };
+                for file in "''${files[@]}"; do
+                  cp -iv -- "$file" "$file.$suffix"
+                done
+              '';
+            })
+          ];
+
+          shellAliases = {
+            du = lib.getExe pkgs.dust;
+            ".." = "cd ..";
           };
-
-          programs.zsh = {
-            dirHashes = {
-              desktop = "${config.xdg.userDirs.desktop}";
-              downloads = "${config.xdg.userDirs.download}";
-              documents = "${config.xdg.userDirs.documents}";
-              videos = "${config.xdg.userDirs.videos}";
-              music = "${config.xdg.userDirs.music}";
-              pictures = "${config.xdg.userDirs.pictures}";
-              projects = "${config.xdg.userDirs.projects}";
-            };
-          };
-
         };
 
-      hmDarwin = {
-        xdg.userDirs.projects = "/Volumes/Code/Projects";
-        programs.zsh.dirHashes.movies = "$HOME/Movies";
+        programs.zsh = {
+          dirHashes = {
+            desktop = "${config.xdg.userDirs.desktop}";
+            downloads = "${config.xdg.userDirs.download}";
+            documents = "${config.xdg.userDirs.documents}";
+            videos = "${config.xdg.userDirs.videos}";
+            music = "${config.xdg.userDirs.music}";
+            pictures = "${config.xdg.userDirs.pictures}";
+            projects = "${config.xdg.userDirs.projects}";
+          };
+        };
+
       };
 
-      hmLinux = { config, ... }: {
-        xdg.userDirs.projects = "${config.home.homeDirectory}/Projects";
-      };
-
+    hmDarwin = {
+      programs.zsh.dirHashes.movies = "$HOME/Movies";
     };
 
   };

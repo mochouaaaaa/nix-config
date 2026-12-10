@@ -1,11 +1,6 @@
-{ den, ... }:
 {
   den.aspects = {
-    desktop-user = {
-      includes = [ den.aspects.programs.input-methods.provides.rime ];
-    };
-
-    programs.input-methods.provides.rime.hmLinux =
+    programs.input-methods.rime.hmLinux =
       {
         pkgs,
         config,
@@ -108,14 +103,14 @@
 
               "app_options/gcr-prompter" = ascii;
               "app_options/org.wezfurlong.wezterm" = ascii;
-              "app_options/kitty" = ascii;
+              "app_options/kitty".ascii_punct = true;
               "app_options/Alacritty" = ascii;
               "app_options/com.mitchellh.ghostty" = ascii;
               "app_options/foot" = ascii;
               "app_options/code" = ascii;
               "app_options/dev.zed.Zed" = ascii;
-              "app_options/neovide" = ascii;
-              "app_options/firefox" = ascii;
+              "app_options/neovide".ascii_punct = true;
+              "app_options/firefox".ascii_punct = true;
               "app_options/.vicinae-wrapped" = ascii;
               "app_options/.intellij-wrapped" = ascii;
               "app_options/jetbrains-intellij" = ascii;

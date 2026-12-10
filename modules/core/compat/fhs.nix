@@ -1,7 +1,7 @@
 {
   # Optional compatibility environment for software that expects a conventional
   # FHS runtime. Hosts opt in explicitly instead of inheriting it from nixos.core.
-  den.aspects.core.compat.provides.fhs.nixos =
+  den.aspects.core.compat.fhs.nixos =
     { pkgs, ... }:
     let
       fhsArgs = pkgs.appimageTools.defaultFhsEnvArgs;

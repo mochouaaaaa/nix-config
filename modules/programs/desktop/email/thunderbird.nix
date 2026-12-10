@@ -1,10 +1,10 @@
 { den, ... }: {
   den.aspects = {
-    programs.desktop.email.provides.thunderbird = { user, ... }: {
+    programs.desktop.email.thunderbird = { user, ... }: {
       persistHome.directories = [ ".thunderbird/" ];
 
       includes = [
-        den.aspects.programs.desktop.email.provides.configuration
+        den.aspects.programs.desktop.email.configuration
       ];
 
       homeManager =
@@ -26,10 +26,11 @@
             thunderbird-gnome-theme;
 
           xdg.mimeApps.defaultApplicationPackages = [ config.programs.thunderbird.package ];
+          xdg.mimeApps.defaultApplications."x-scheme-handler/mailto" = "thunderbird.desktop";
         };
     };
 
-    programs.desktop.email.provides.configuration.includes = [
+    programs.desktop.email.configuration.includes = [
       ({ user }: {
         homeManager = {
 

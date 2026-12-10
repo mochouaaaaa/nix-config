@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    programs.cli.provides.jq.homeManager = {
+    programs.cli.jq.homeManager = {
       programs.jq.enable = true;
     };
   };

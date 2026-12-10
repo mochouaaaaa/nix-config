@@ -1,7 +1,7 @@
 {
   den.aspects = {
 
-    programs.cli.provides.direnv = {
+    programs.cli.direnv = {
 
       persistHome.directories = [ ".local/share/direnv" ];
 

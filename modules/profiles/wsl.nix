@@ -1,24 +1,29 @@
 { den, ... }:
 {
-  den.aspects.profiles.wsl = {
+  # WSL 本身由 den 的 wsl battery 提供：在 host 上设置 `wsl.enable = true;`，
+  # battery 会导入 NixOS-WSL 模块并启用 wsl.enable。
+  # 这里只放个人定制；`wsl` class 内容仅在 host.wsl.enable 时被路由到 nixos.wsl。
+  den.aspects.profiles.wsl.base = {
     includes = with den.aspects; [
-      wsl
-      linux
-      core
-      profiles.cli.full
-      development.editors.vscode
+      profiles.base
     ];
 
+    wsl = {
+      useWindowsDriver = true;
+      startMenuLaunchers = true;
+      usbip.enable = true;
+      ssh-agent.enable = true;
+    };
+
     nixos = {
-      wsl = {
-        enable = true;
-        useWindowsDriver = true;
-        startMenuLaunchers = true;
-        usbip.enable = true;
-        ssh-agent.enable = true;
-      };
       networking.resolvconf.enable = false;
       programs.nix-ld.enable = true;
     };
   };
+
+  den.aspects.profiles.wsl.development.includes = with den.aspects; [
+    profiles.wsl.base
+    profiles.cli.system
+    profiles.development
+  ];
 }

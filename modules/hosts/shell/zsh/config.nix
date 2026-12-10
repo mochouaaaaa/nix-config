@@ -10,7 +10,7 @@ in
 
     persistHome.directories = [ historyPath ];
 
-    provides.to-users.homeManager =
+    homeManager =
       {
         pkgs,
         config,

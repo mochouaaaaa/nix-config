@@ -1,5 +1,5 @@
 {
-  den.aspects.hardware.provides.audio = {
+  den.aspects.hardware.audio = {
 
     persistHome.directories = [
       ".config/pulse"

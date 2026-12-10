@@ -1,5 +1,6 @@
+{ inputs, ... }:
 {
-  den.aspects.desktop.sessions.cosmic.homeManager = { inputs, ... }: {
+  den.aspects.desktop.sessions.cosmic.homeManager = {
 
     imports = [ inputs.cosmic-manager.homeManagerModules.cosmic-manager ];
 

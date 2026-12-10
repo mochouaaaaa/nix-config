@@ -1,8 +1,8 @@
 {
   den.aspects = {
-    programs.desktop.media.provides.mpv = {
+    programs.desktop.media.mpv = {
 
-      homeManager =
+      hmLinux =
         {
           pkgs,
           config,

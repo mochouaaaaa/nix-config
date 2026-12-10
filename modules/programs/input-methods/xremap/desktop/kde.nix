@@ -1,10 +1,7 @@
 {
-  den.aspects = {
-    desktop.sessions.kde = {
-
-      homeManager = {
-        services.xremap.withKDE = true;
-      };
+  den.aspects.programs.input-methods.xremap.kde.homeManager =
+    { lib, ... }:
+    {
+      services.xremap.withKDE = lib.mkForce true;
     };
-  };
 }

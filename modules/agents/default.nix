@@ -1,16 +1,10 @@
-{ den, lib, ... }:
-let
-  allAgents = builtins.attrNames den.aspects.agents._;
-in
-{
-
-  den.aspects.agents =
-    {
-      disabled ? [ ],
-      ...
-    }:
-    {
-      includes = map (h: den.aspects.agents._.${h}) (lib.subtractLists disabled allAgents);
-    };
-
+{ den, ... }: {
+  den.aspects.agents.all.includes = [
+    den.aspects.agents.codex
+    den.aspects.agents.antigravity
+    den.aspects.agents.mcp
+  ];
+  den.aspects.agents.selected = { enabled, ... }: {
+    includes = map (name: den.aspects.agents.${name}) enabled;
+  };
 }

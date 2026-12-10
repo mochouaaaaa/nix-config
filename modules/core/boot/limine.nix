@@ -1,5 +1,4 @@
-{ den, ... }:
-{
+_: {
   den.schema.wsl-host.includes = [
     {
       nixos = { lib, ... }: {
@@ -10,11 +9,7 @@
 
   den.aspects = {
 
-    core = {
-      includes = [ den.aspects.core.boot.provides.limine ];
-    };
-
-    core.boot.provides.limine = {
+    core.boot.limine = {
       nixos =
         {
           lib,

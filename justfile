@@ -16,7 +16,7 @@ FLAKE := justfile_directory()
 
 # Default to the current username@hostname; NH_HOST can select another hosts/ entry.
 HOST := env_var_or_default("NH_HOST", `id -un` + "@" + `hostname`)
-VM := env_var_or_default("NH_VM", "microvm-test")
+VM_HOST := env_var_or_default("NH_VM_HOST", HOST)
 
 # These are only needed by configurations that intentionally allow
 # unfree/insecure packages. They are passed to Nix commands with --impure.
@@ -66,14 +66,16 @@ update-desktop:
 # List host directories.
 [group('flake')]
 hosts:
-    @for host_dir in "{{FLAKE}}"/hosts/*@*/; do \
+    @for host_dir in "{{FLAKE}}"/hosts/*/*@*/; do \
         if [ -d "$host_dir" ]; then basename "$host_dir"; fi; \
     done | sort
 
 # Print the selected host's Den modules across all classes.
 [group('flake')]
 host-config:
-    @find "{{FLAKE}}/hosts/{{HOST}}" -type f -name '*.nix' -print | sort | while IFS= read -r file; do echo "--- $file"; sed -n '1,220p' "$file"; done
+    @for host_dir in "{{FLAKE}}"/hosts/*/"{{HOST}}"; do \
+        if [ -d "$host_dir" ]; then rg --files "$host_dir" -g '*.nix'; fi; \
+    done | sort | while IFS= read -r file; do echo "--- $file"; sed -n '1,220p' "$file"; done
 
 # ---------------------------------------------------------------------------
 # Quality checks
@@ -82,7 +84,7 @@ host-config:
 # Format Nix files using the formatter configured by the Flake.
 [group('quality')]
 fmt:
-    nix fmt "{{FLAKE}}"
+    nix fmt "{{FLAKE}}" -- --no-cache
 
 # Run the Flake's formatting check without modifying files.
 [group('quality')]
@@ -99,7 +101,7 @@ lint:
 # Evaluate Flake checks across all systems without building their derivations.
 [group('quality')]
 check:
-    NIX_CONFIG_CHECK=1 {{NIX_ALLOW}} nix flake check "{{FLAKE}}" --no-build --impure --show-trace --all-systems
+    {{NIX_ALLOW}} nix flake check "{{FLAKE}}" --no-build --impure --show-trace --all-systems
 
 # Run Flake checks and build the derivations required by those checks.
 [group('quality')]
@@ -168,12 +170,11 @@ boot:
 test:
     {{NIX_ALLOW}} nh os test "{{FLAKE}}" -H "{{HOST}}" -- --impure
 
-# Build and launch the selected MicroVM runner for testing without activating the host.
-# Set NH_VM to choose another entry under microvm.vms.
+# Run the selected host's MicroVM runner. Set NH_VM_HOST to select an independent guest.
 [group('system')]
 [linux]
 vm:
-    {{NIX_ALLOW}} nix run --impure "{{FLAKE}}#nixosConfigurations.\"{{HOST}}\".config.microvm.vms.\"{{VM}}\".evaluatedConfig.config.microvm.declaredRunner"
+    {{NIX_ALLOW}} nix run --impure "{{FLAKE}}#nixosConfigurations.\"{{VM_HOST}}\".config.system.build.microvmRunner"
 
 # Open the NixOS rebuild REPL with the selected host's configuration available.
 [group('system')]
@@ -239,25 +240,30 @@ deploy $node="" $ip="" $port="" $mode="switch":
         printf 'Invalid deployment node: %s\n' "$node" >&2
         exit 1
     fi
-    default_ip=$({{NIX_ALLOW}} nix eval --raw "{{FLAKE}}#deploy.nodes.\"$node\".hostname" --impure)
+    target_json=$({{NIX_ALLOW}} nix eval --json "{{FLAKE}}#lib.deploymentTargets" --impure | jq -ce --arg node "$node" '.[$node] // error("Unknown deployment node: " + $node)')
+    default_ip=$(jq -r '.hostname' <<< "$target_json")
+    default_port=$(jq -r '.port' <<< "$target_json")
+    target_class=$(jq -r '.class' <<< "$target_json")
 
     if [[ "$interactive" == true ]]; then
         read -r -p "Target IP/hostname [$default_ip]: " ip
-        read -r -p "SSH port [22]: " port
+        read -r -p "SSH port [$default_port]: " port
     fi
     ip="${ip:-$default_ip}"
-    port="${port:-22}"
+    port="${port:-$default_port}"
     if [[ ! "$port" =~ ^[0-9]{1,5}$ ]] || (( 10#$port < 1 || 10#$port > 65535 )); then
         printf 'Invalid SSH port: %s (expected 1-65535).\n' "$port" >&2
         exit 1
     fi
     port=$((10#$port))
 
-    if [[ "{{os()}}" == macos && "$node" == remote ]]; then
-        # Build on the target NixOS store from macOS.
-        target="mochou@$ip"
+    if [[ "{{os()}}" == macos && "$target_class" == nixos ]]; then
+        # Cross-platform builds use the registered host's remote Nix store.
+        build_user=$(jq -r '.buildUser' <<< "$target_json")
+        toplevel_attr=$(jq -r '.toplevel' <<< "$target_json")
+        target="$build_user@$ip"
         toplevel=$(NIX_SSHOPTS="-p $port" {{NIX_ALLOW}} nix build \
-            "{{FLAKE}}#nixosConfigurations.\"mochou@remote\".config.system.build.toplevel" \
+            "{{FLAKE}}#$toplevel_attr" \
             --eval-store auto --store "ssh-ng://$target" --impure --no-link --print-out-paths)
         printf 'Build completed: %s\n' "$toplevel"
         if [[ "$mode" == dry ]]; then
@@ -272,13 +278,19 @@ deploy $node="" $ip="" $port="" $mode="switch":
             deploy_args+=(--dry-activate)
         fi
         cd "{{FLAKE}}"
-        {{NIX_ALLOW}} deploy "${deploy_args[@]}" ".#$node.system" -- --impure
+        if command -v deploy >/dev/null; then
+            {{NIX_ALLOW}} deploy "${deploy_args[@]}" ".#$node.system" -- --impure
+        else
+            {{NIX_ALLOW}} nix develop "{{FLAKE}}#deploy" --command deploy "${deploy_args[@]}" ".#$node.system" -- --impure
+        fi
     fi
 
-# Install or reinstall the remote NixOS host; this runs nixos-anywhere and reformats the selected disk.
+# Install a registered NixOS configuration; nixos-anywhere reformats the selected disk.
 [group('remote')]
 [linux]
-remote_install ip port:
+[macos]
+remote_install configuration ip port:
+    INSTALL_CONFIGURATION="{{configuration}}" \
     INSTALL_HOST="root@{{ip}}" \
     INSTALL_SSH_PORT="{{port}}" \
     nix run "{{FLAKE}}#remote_install" --
@@ -287,7 +299,7 @@ remote_install ip port:
 [group('nixos')]
 [linux]
 desktop:
-    @nix eval --json --impure "{{FLAKE}}#desktopProfiles" | jq -r --arg host "{{HOST}}" '(.enabled[$host] // error("Unknown NixOS host: " + $host)) as $enabled | .available[] as $name | $name + (if ($enabled | index($name)) != null then "  (current)" else "" end)'
+    @nix eval --json --impure "{{FLAKE}}#lib.desktopProfiles" | jq -r --arg host "{{HOST}}" '(.enabled[$host] // error("Unknown NixOS host: " + $host)) as $enabled | .available[] as $name | $name + (if ($enabled | index($name)) != null then "  (current)" else "" end)'
 
 # ---------------------------------------------------------------------------
 # Home Manager

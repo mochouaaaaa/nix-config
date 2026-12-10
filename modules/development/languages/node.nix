@@ -1,6 +1,6 @@
 {
 
-  den.aspects.languages.node = {
+  den.aspects.development.languages.node = {
     persistHome.directories = [
       ".npm"
       ".yarn"
@@ -25,6 +25,7 @@
       };
 
       home.packages = with pkgs; [
+        nodejs_24
         deno
         vtsls
         typescript

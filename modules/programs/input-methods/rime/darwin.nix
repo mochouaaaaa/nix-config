@@ -1,19 +1,15 @@
-{ den, ... }:
 {
   den.aspects = {
 
-    darwin = {
-      includes = [
-        den.aspects.programs.input-methods.provides.rime
-      ];
+    programs.input-methods.rime = {
 
-      darwin = {
+      darwinApplications = {
         homebrew.casks = [
           "squirrel-app" # input method for Chinese, rime-squirrel
         ];
       };
 
-      homeManager =
+      hmDarwin =
         {
           config,
           ...

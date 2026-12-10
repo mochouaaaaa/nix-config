@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.desktop.office.provides.wps.homeManager = { pkgs, ... }: {
+  den.aspects.programs.desktop.office.wps.homeManager = { pkgs, ... }: {
     home.packages = [
       pkgs.wpsoffice-cn
       # nur.repos.novel2430.wpsoffice-cn

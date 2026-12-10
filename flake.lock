@@ -119,11 +119,11 @@
     },
     "crane": {
       "locked": {
-        "lastModified": 1794962885,
-        "narHash": "sha256-zrweT2tXbcWiJMACOhOr2eYFJKVa6g59ouRaZ3BS5Do=",
+        "lastModified": 1796168165,
+        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
         "owner": "ipetkov",
         "repo": "crane",
-        "rev": "95e62def851e9d650f0eab63cb4f59a3306e20bd",
+        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
         "type": "github"
       },
       "original": {
@@ -170,11 +170,11 @@
     },
     "den": {
       "locked": {
-        "lastModified": 1796429018,
-        "narHash": "sha256-h5j75T05Q5cORNlL9xxbyLfrzILbrkvZOIPcwRdIue0=",
+        "lastModified": 1796775162,
+        "narHash": "sha256-otiN0+z3xsGJUXBlHgWttGhGe/elr17PmsUA0MR9kiw=",
         "owner": "denful",
         "repo": "den",
-        "rev": "dc18e45e2d1c94a54892f6b95a2700991f1b28b3",
+        "rev": "d168e91af227b7976d8ce6d773d98cb728865f79",
         "type": "github"
       },
       "original": {
@@ -289,18 +289,19 @@
     "dotfiles": {
       "flake": false,
       "locked": {
-        "lastModified": 1794646191,
-        "narHash": "sha256-Rlrax4Si9zDu87ULmKMNl1a97mnJ2YjVkaW6yT6rAPQ=",
-        "owner": "mochouaaaaa",
-        "repo": "dotfile",
-        "rev": "95643ba42e824daa0900f6535a245fcf4d1deb21",
-        "type": "github"
+        "lastModified": 1796483155,
+        "narHash": "sha256-gQuXAB+aWkeeepyZ13zpmkZDKKxmVQju09YAL1+FmB4=",
+        "ref": "master",
+        "rev": "5063be67f79cb77f37e65874baea4ac4adbc548f",
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/mochouaaaaa/dotfile.git"
       },
       "original": {
-        "owner": "mochouaaaaa",
         "ref": "master",
-        "repo": "dotfile",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/mochouaaaaa/dotfile.git"
       }
     },
     "flake-compat": {
@@ -462,17 +463,18 @@
         "nixpkgs-lib": "nixpkgs-lib"
       },
       "locked": {
-        "lastModified": 1793576659,
-        "narHash": "sha256-V1h85lUaJBQoHFrB2vpXZOE0Ju1MYSnIpsehoVZYlDo=",
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "rev": "ea2630b7470978622c7689a1ff75d2b389175399",
-        "type": "github"
+        "lastModified": 1796169493,
+        "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+        "ref": "refs/heads/main",
+        "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/hercules-ci/flake-parts.git"
       },
       "original": {
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/hercules-ci/flake-parts.git"
       }
     },
     "flake-parts_4": {
@@ -1270,17 +1272,18 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1793686154,
-        "narHash": "sha256-Zb/0L3soxrkfcrywpfp0J++0WFLB3tzh0Xtx9up+VNc=",
-        "owner": "cachix",
-        "repo": "git-hooks.nix",
-        "rev": "204b6977e00caac19e2313015a598543ca7be150",
-        "type": "github"
+        "lastModified": 1795742716,
+        "narHash": "sha256-ddfB/7u6gJk6VjxNOZit/MZssPhnFzC8BI5lfp6TuIk=",
+        "ref": "refs/heads/master",
+        "rev": "26f3f17f0d64137a569aa30ad953a59ab6662be2",
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/cachix/git-hooks.nix.git"
       },
       "original": {
-        "owner": "cachix",
-        "repo": "git-hooks.nix",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/cachix/git-hooks.nix.git"
       }
     },
     "gitignore": {
@@ -1725,32 +1728,34 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1796457714,
-        "narHash": "sha256-aJtyoCT8t5xPnJp5mufl7TeRrOFnIINPlCSs3fXVhfA=",
-        "owner": "numtide",
-        "repo": "iets",
-        "rev": "ded02f7ce713dc752a267f9f960aa0f216ba0f06",
-        "type": "github"
+        "lastModified": 1796563407,
+        "narHash": "sha256-cLv4T2i2oJCmwzrdHKiAMxlKy5K9DFnFPIHi8PYB2nE=",
+        "ref": "refs/heads/main",
+        "rev": "d13ab7b07a396c0c35021a44e601deb13693ebde",
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/numtide/iets.git"
       },
       "original": {
-        "owner": "numtide",
-        "repo": "iets",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/numtide/iets.git"
       }
     },
     "import-tree": {
       "locked": {
         "lastModified": 1788467110,
         "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
-        "owner": "vic",
-        "repo": "import-tree",
+        "ref": "refs/heads/main",
         "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/vic/import-tree.git"
       },
       "original": {
-        "owner": "vic",
-        "repo": "import-tree",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/vic/import-tree.git"
       }
     },
     "luciole": {
@@ -2154,11 +2159,11 @@
     },
     "nixpkgs-lib": {
       "locked": {
-        "lastModified": 1793504054,
-        "narHash": "sha256-ThkfL3D/FhCiZFc9+3BtxwuMmpuK+/bGtXCSo1+yVew=",
+        "lastModified": 1795928076,
+        "narHash": "sha256-2/n+aJ69nHqhMh3//zNOzohEu5bI29vtIhtXQ6Cns3M=",
         "owner": "nix-community",
         "repo": "nixpkgs.lib",
-        "rev": "7851ba61fd862b277cb6a9cef37394bc18bb94e4",
+        "rev": "052e13f3a0d2defdd6ac5024c21fc127d1da09ee",
         "type": "github"
       },
       "original": {
@@ -2184,50 +2189,53 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1796000442,
-        "narHash": "sha256-webM68H697w4kVNKPw4yhSVRB9UDlRHrTCihlphxP/Q=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "990c2f4aa22801783f7ff66cc69ce4bf54024f0f",
-        "type": "github"
+        "lastModified": 1796614717,
+        "narHash": "sha256-khDSkSPWHQ/UPXXDFSnpvnXH0AxiinHFqhSFJJcXLzs=",
+        "ref": "master",
+        "rev": "7bdd9c4f9ebfaee2e1bc86bc902ab998c9075199",
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/nixos/nixpkgs.git"
       },
       "original": {
-        "owner": "nixos",
         "ref": "master",
-        "repo": "nixpkgs",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/nixos/nixpkgs.git"
       }
     },
     "nixpkgs-stable": {
       "locked": {
-        "lastModified": 1796208495,
-        "narHash": "sha256-G8xrdE/SekvMGFcFUBT6yRhWtfuewfq9tCb70HiSy3k=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "ddb397fda8b255035d717e1d2b9170f57a8edfc7",
-        "type": "github"
+        "lastModified": 1796288735,
+        "narHash": "sha256-T8KUB70oTLD9fjeCP0yS2gNVD4FiVTParnFUtZy42oI=",
+        "ref": "nixos-26.11",
+        "rev": "dd3cfcafd3168dacca0c76edcb40f60247041ade",
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/nixos/nixpkgs.git"
       },
       "original": {
-        "owner": "nixos",
         "ref": "nixos-26.11",
-        "repo": "nixpkgs",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/nixos/nixpkgs.git"
       }
     },
     "nixpkgs_10": {
       "locked": {
-        "lastModified": 1796090349,
-        "narHash": "sha256-5srci57zsJ5GoJXaLjCpxTUI/D8FJTt+uDCcC4gMcC0=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "478c8314389ef60a6286b825d8ab363ab62f73bd",
-        "type": "github"
+        "lastModified": 1796122893,
+        "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
+        "ref": "nixpkgs-unstable",
+        "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/nixos/nixpkgs.git"
       },
       "original": {
-        "owner": "nixos",
         "ref": "nixpkgs-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/nixos/nixpkgs.git"
       }
     },
     "nixpkgs_11": {
@@ -2328,11 +2336,11 @@
     },
     "nixpkgs_6": {
       "locked": {
-        "lastModified": 1795234589,
-        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -2573,7 +2581,8 @@
         "treefmt-nix": "treefmt-nix_5",
         "vicinae-extensions": "vicinae-extensions",
         "vscode-extensions": "vscode-extensions",
-        "xremap-flake": "xremap-flake"
+        "xremap-flake": "xremap-flake",
+        "zen-browser": "zen-browser"
       }
     },
     "spectrum": {
@@ -2626,15 +2635,16 @@
       "locked": {
         "lastModified": 1791244623,
         "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
-        "owner": "nix-systems",
-        "repo": "default",
+        "ref": "refs/heads/main",
         "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/nix-systems/default.git"
       },
       "original": {
-        "owner": "nix-systems",
-        "repo": "default",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/nix-systems/default.git"
       }
     },
     "systems_4": {
@@ -2741,17 +2751,18 @@
         "nixpkgs": "nixpkgs_11"
       },
       "locked": {
-        "lastModified": 1791885023,
-        "narHash": "sha256-C3alQ2MEt0zVrUSho5NUDo3jmhbff72++bfwoqT9Omo=",
-        "owner": "numtide",
-        "repo": "treefmt-nix",
-        "rev": "0d6d739a833ba9a9c93034862e4a7b061a062a1c",
-        "type": "github"
+        "lastModified": 1796276933,
+        "narHash": "sha256-E2C564piKu5af5zZVZh2xQjz/eH45Dj8o8xRGfzT5L0=",
+        "ref": "refs/heads/main",
+        "rev": "6a8b297e5511e51b6da5b6c72de8ff85aba1dcaf",
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/numtide/treefmt-nix.git"
       },
       "original": {
-        "owner": "numtide",
-        "repo": "treefmt-nix",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/numtide/treefmt-nix.git"
       }
     },
     "utils": {
@@ -2827,11 +2838,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796344925,
-        "narHash": "sha256-VGIVQcE7fvkeKnMTTcZ2BD9f5aRCQ2Moxh5v3aUJ37g=",
+        "lastModified": 1796725981,
+        "narHash": "sha256-gyU51a5OClaKFWZJSKzLiwmSTuSbPvdyOvkboeiBtSE=",
         "owner": "nix-community",
         "repo": "nix-vscode-extensions",
-        "rev": "2241998e360c5af266a195b78e905f4dba18f5fb",
+        "rev": "ec4826f478d712466d55a1ba97ddaf5644fae52b",
         "type": "github"
       },
       "original": {
@@ -2928,6 +2939,29 @@
       "original": {
         "owner": "xremap",
         "repo": "nix-flake",
+        "type": "github"
+      }
+    },
+    "zen-browser": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796508656,
+        "narHash": "sha256-aCCRGQjB/RYgGmHwBznaX4x7Cnrlmt21N9OVcECBipM=",
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
+        "rev": "3fbf7eed3c215aba7a64e37d4e75a28538d080b8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
         "type": "github"
       }
     }

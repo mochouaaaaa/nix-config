@@ -1,5 +1,5 @@
 {
-  den.aspects.services.proxy.provides.dae-mihomo.nixos =
+  den.aspects.services.proxy.dae-mihomo.nixos =
     {
       config,
       lib,

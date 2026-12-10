@@ -1,5 +1,5 @@
 {
-  den.aspects.shell.zsh.provides.to-users.homeManager =
+  den.aspects.shell.zsh.homeManager =
     let
       proxy_config = ''
         proxy() {

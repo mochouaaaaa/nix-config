@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.desktop.notes.provides.obsidian = {
+  den.aspects.programs.desktop.notes.obsidian = {
 
     homeManager = { pkgs, ... }: {
       programs.obsidian = {
@@ -12,7 +12,7 @@
       };
     };
 
-    darwin = {
+    darwinApplications = {
       homebrew.casks = [ "obsidian" ];
     };
   };

@@ -1,19 +1,9 @@
-{ den, lib, ... }:
-let
-  allSecurity = [ "darwin" ] ++ builtins.attrNames den.aspects.security.provides;
-in
-{
-
-  den.aspects.security.configured =
-    {
-      disabled ? [ ],
-      ...
-    }:
-    {
-      includes = map (
-        name:
-        if name == "darwin" then den.aspects.security.darwin else den.aspects.security.provides.${name}
-      ) (lib.subtractLists disabled allSecurity);
-    };
-
+{ den, ... }: {
+  den.aspects.security.all.includes = [
+    den.aspects.security.sudo
+    den.aspects.security.local-auth
+  ];
+  den.aspects.security.selected = { enabled, ... }: {
+    includes = map (name: den.aspects.security.${name}) enabled;
+  };
 }

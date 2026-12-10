@@ -1,9 +1,6 @@
-{ den, ... }:
-{
+_: {
   den.aspects = {
-    development.editors.neovim.includes = [ den.aspects.editors._.neovim ];
-
-    editors.provides.neovim = {
+    development.editors.neovim = {
 
       persistHome.directories = [
         ".local/share/nvim"

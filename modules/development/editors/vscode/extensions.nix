@@ -1,5 +1,5 @@
 {
-  den.aspects.editors.vscode.vscode-extensions =
+  den.aspects.development.editors.vscode.vscode-extensions =
     { pkgs, ... }:
     let
       inherit (pkgs.vscode-utils) buildVscodeMarketplaceExtension;
@@ -30,6 +30,7 @@
       k--kato.intellij-idea-keybindings
       finditfaster
       mkhl.direnv
+      aaron-bond.better-comments
 
       (buildVscodeMarketplaceExtension {
         mktplcRef = {
@@ -40,21 +41,9 @@
         };
       })
 
-      #ai FittenTech.Fitten-Code
-      # FittenTech.Fitten-Code
-      (buildVscodeMarketplaceExtension {
-        mktplcRef = {
-          name = "Fitten-Code";
-          publisher = "FittenTech";
-          version = "1.0.3";
-          hash = "sha256-BPkCKefKVqTl4VF0/Dct52j2kz0K3bw3BuLOLMkkMII=";
-        };
-      })
-
       # asvetliakov.vscode-neovim
 
       # theme
-      # Vogadero.auto-theme
       vscode-icons-team.vscode-icons
       zhuangtongfa.material-theme
 

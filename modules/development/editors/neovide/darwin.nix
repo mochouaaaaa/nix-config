@@ -1,5 +1,5 @@
 _: {
-  den.aspects.darwin.hmDarwin =
+  den.aspects.development.editors.neovide.hmDarwin =
     { lib, ... }:
     {
       programs.neovide.package = null;

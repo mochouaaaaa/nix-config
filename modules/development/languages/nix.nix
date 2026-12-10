@@ -1,8 +1,9 @@
-{ den, ... }:
+{ den, lib, ... }:
 let
-  mkVSCodeNixdConfig =
+  flakeExpr = "(builtins.getFlake (toString ./.))";
+
+  nixdExpressions =
     {
-      user ? null,
       host ? null,
       homeName ? null,
     }:
@@ -10,31 +11,51 @@ let
       lib,
       osConfig ? null,
       pkgs,
+    }:
+    let
+      hasHost = osConfig != null && host != null && host.intoAttr != [ ];
+      hostPath = lib.concatMapStrings (part: ".${builtins.toJSON part}") host.intoAttr;
+      hostOptions = if hasHost then "${flakeExpr}${hostPath}.options" else null;
+      homeOptions =
+        if homeName != null then
+          "${flakeExpr}.homeConfigurations.${builtins.toJSON homeName}.options"
+        else if hasHost then
+          "${hostOptions}.home-manager.users.type.getSubOptions []"
+        else
+          null;
+    in
+    {
+      inherit hostOptions homeOptions;
+      hostClass = if hasHost then host.class else null;
+      nixpkgsExpr = if hasHost then "${flakeExpr}${hostPath}.pkgs" else "import ${pkgs.path} {}";
+    };
+
+  mkVSCodeNixdConfig =
+    context:
+    {
+      lib,
+      osConfig ? null,
+      pkgs,
       ...
     }:
     let
-      flakeExpr = "(builtins.getFlake (builtins.toString ./.))";
-      hasHostConfig = osConfig != null && host != null && user != null;
-      hasStandaloneHome = homeName != null;
-      configuration = if hasHostConfig then "${host.class}Configurations" else null;
-      hostExpr =
-        if hasHostConfig then
-          "${flakeExpr}.${configuration}.\"${user.userName}@${host.hostName}\""
-        else
-          null;
-      optionsExpr = if hasHostConfig then "${hostExpr}.options" else null;
+      inherit (nixdExpressions context { inherit lib osConfig pkgs; })
+        hostClass
+        hostOptions
+        homeOptions
+        nixpkgsExpr
+        ;
       nixdSettings = {
-        nixpkgs.expr = if hasHostConfig then "${hostExpr}.pkgs" else "import ${pkgs.path} {}";
+        nixpkgs.expr = nixpkgsExpr;
         formatting.command = [ (lib.getExe pkgs.nixfmt) ];
       }
-      // lib.optionalAttrs hasHostConfig {
+      // lib.optionalAttrs (homeOptions != null) {
         options = {
-          "${host.class}".expr = optionsExpr;
-          "home-manager".expr = "${optionsExpr}.home-manager.users.type.getSubOptions []";
+          "home-manager".expr = homeOptions;
+        }
+        // lib.optionalAttrs (hostOptions != null) {
+          ${hostClass}.expr = hostOptions;
         };
-      }
-      // lib.optionalAttrs hasStandaloneHome {
-        options."home-manager".expr = "${flakeExpr}.homeConfigurations.\"${homeName}\".options";
       };
     in
     {
@@ -42,11 +63,7 @@ let
     };
 
   mkNeovimNixdConfig =
-    {
-      user ? null,
-      host ? null,
-      homeName ? null,
-    }:
+    context:
     {
       lib,
       osConfig ? null,
@@ -54,37 +71,19 @@ let
       ...
     }:
     let
-      flakeExpr = "(builtins.getFlake (toString ./.))";
-      hasHostConfig = osConfig != null && host != null && user != null;
-      hasStandaloneHome = homeName != null;
-      configuration = if hasHostConfig then "${host.class}Configurations" else null;
-      hostExpr =
-        if hasHostConfig then
-          "${flakeExpr}.${configuration}.\"${user.userName}@${host.hostName}\""
-        else
-          null;
-      optionsExpr = if hasHostConfig then "${hostExpr}.options" else null;
-      nixpkgsExpr = if hasHostConfig then "${hostExpr}.pkgs" else "import ${pkgs.path} {}";
-      optionSettings =
-        if hasHostConfig then
-          ''
-            [${builtins.toJSON host.class}] = {
-              expr = ${builtins.toJSON optionsExpr},
-            },
-            home_manager = {
-              expr = ${builtins.toJSON "${optionsExpr}.home-manager.users.type.getSubOptions []"},
-            },
-          ''
-        else if hasStandaloneHome then
-          ''
-            home_manager = {
-              expr = ${builtins.toJSON "${flakeExpr}.homeConfigurations.\"${homeName}\".options"},
-            },
-          ''
-        else
-          "";
+      inherit (nixdExpressions context { inherit lib osConfig pkgs; })
+        hostClass
+        hostOptions
+        homeOptions
+        nixpkgsExpr
+        ;
+      hostSettings = lib.optionalString (hostOptions != null) ''
+        [${builtins.toJSON hostClass}] = {
+          expr = ${builtins.toJSON hostOptions},
+        },
+      '';
     in
-    lib.mkIf (hasHostConfig || hasStandaloneHome) {
+    lib.mkIf (homeOptions != null) {
       programs.neovim.initLua = ''
         vim.lsp.config("nixd", {
           cmd = { "nixd" },
@@ -99,7 +98,10 @@ let
                 command = { "nixfmt" },
               },
               options = {
-                ${optionSettings}
+                ${hostSettings}
+                home_manager = {
+                  expr = ${builtins.toJSON homeOptions},
+                },
                 flake_parts = {
                   expr = string.format('let flake = %s; in flake.debug.options // flake.currentSystem.options', '${flakeExpr}')
                 },
@@ -113,7 +115,7 @@ let
     };
 in
 {
-  den.aspects.languages.nix = {
+  den.aspects.development.languages.nix = {
     homeManager = { pkgs, ... }: {
       home.packages = with pkgs; [
         nil
@@ -121,56 +123,39 @@ in
         nixfmt
       ];
     };
-
-    vscode-settings =
-      { lib, pkgs, ... }:
-      [
-        {
-          "[nix]" = {
-            "editor.defaultFormatter" = "brettm12345.nixfmt-vscode";
-            "editor.formatOnSave" = true;
-            "editor.tabSize" = 2;
-          };
-          "nix.enableLanguageServer" = true;
-          "nix.hiddenLanguageServerErrors" = [ "textDocument/definition" ];
-          "nix.serverPath" = lib.getExe pkgs.nixd;
-        }
-      ];
-
-    vscode-extensions = { pkgs, ... }: with pkgs.vscode-extensions;
-      [
-        jnoortheen.nix-ide
-        bbenoist.nix
-        brettm12345.nixfmt-vscode
-      ];
   };
 
-  den.aspects.editors.provides.vscode = {
-    includes = [ den.aspects.editors.provides.vscode.standalone ];
+  den.aspects.development.editors.vscode = {
+    includes = [ den.aspects.development.editors.vscode.standalone ];
   };
 
-  den.aspects.editors.provides.vscode.standalone =
+  den.aspects.development.editors.vscode.standalone =
     { home, ... }:
-    {
+    # Homes bound to a declared host get the host variant from languages.nix.includes.
+    lib.optionalAttrs (!(home.host ? class)) {
       homeManager = mkVSCodeNixdConfig { homeName = home.name; };
     };
 
-  den.aspects.languages.nix.provides.to-users =
-    { user, host, ... }:
-    {
-      homeManager.imports = [
-        (mkVSCodeNixdConfig { inherit user host; })
-        (mkNeovimNixdConfig { inherit user host; })
-      ];
-    };
+  den.aspects.development.languages.nix.includes = [
+    (
+      { host, ... }:
+      {
+        homeManager.imports = [
+          (mkVSCodeNixdConfig { inherit host; })
+          (mkNeovimNixdConfig { inherit host; })
+        ];
+      }
+    )
+  ];
 
-  den.aspects.editors.provides.neovim = {
-    includes = [ den.aspects.editors.provides.neovim.standalone ];
+  den.aspects.development.editors.neovim = {
+    includes = [ den.aspects.development.editors.neovim.standalone ];
   };
 
-  den.aspects.editors.provides.neovim.standalone =
+  den.aspects.development.editors.neovim.standalone =
     { home, ... }:
-    {
+    # Homes bound to a declared host get the host variant from languages.nix.includes.
+    lib.optionalAttrs (!(home.host ? class)) {
       homeManager = mkNeovimNixdConfig { homeName = home.name; };
     };
 

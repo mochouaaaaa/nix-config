@@ -26,7 +26,7 @@
 
     };
 
-  den.aspects.agenix.settings.imports = [
+  den.aspects.security.agenix.settings.imports = [
     {
       options = {
         nixosHostPubkey = lib.mkOption {

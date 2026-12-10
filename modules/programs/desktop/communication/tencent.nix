@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.desktop.communication.provides.tencent = {
+  den.aspects.programs.desktop.communication.tencent = {
 
     persistHome.directories = [
       ".local/share/fractal"

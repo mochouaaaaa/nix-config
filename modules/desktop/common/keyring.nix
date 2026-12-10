@@ -1,6 +1,6 @@
 { den, ... }: {
   den.aspects = {
-    desktop.provides.keyring = {
+    desktop.keyring = {
 
       persistHome.directories = [
         {
@@ -19,7 +19,7 @@
       };
     };
 
-    desktop.sessions.hyprland.includes = [ den.aspects.desktop.provides.keyring ];
-    desktop.sessions.niri.includes = [ den.aspects.desktop.provides.keyring ];
+    desktop.sessions.hyprland.includes = [ den.aspects.desktop.keyring ];
+    desktop.sessions.niri.includes = [ den.aspects.desktop.keyring ];
   };
 }

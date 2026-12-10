@@ -1,7 +1,12 @@
 { inputs, ... }: {
-  den.aspects.agents.provides.mcp = {
-    homeManager = {
+  den.aspects.agents.mcp = {
+
+    persistHome.directories = [ ".cc-switch" ];
+
+    homeManager = { pkgs, lib, ... }: {
       imports = [ inputs.mcp-servers-nix.homeManagerModules.default ];
+
+      home.packages = lib.optional (pkgs ? cc-switch) pkgs.cc-switch;
 
       programs = {
         mcp.enable = true;

@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    programs.cli.provides.lazygit.homeManager = {
+    programs.cli.lazygit.homeManager = {
       home.shellAliases = {
         lg = "lazygit";
         lg-gemini = "LAZYGIT_COMMIT_PROVIDER=gemini lazygit";

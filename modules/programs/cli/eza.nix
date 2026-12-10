@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    programs.cli.provides.eza.homeManager = { config, ... }: {
+    programs.cli.eza.homeManager = { config, ... }: {
       home.shellAliases.tree = "eza --tree";
 
       programs.eza = {

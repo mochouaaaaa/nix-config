@@ -2,16 +2,13 @@
 {
   den.aspects = {
 
-    services.virtualisation.configured =
+    services.virtualisation.selected =
       {
         enabled ? [ ],
         ...
       }:
       {
-        includes = map (vm: den.aspects.services.virtualisation.provides.${vm}) enabled;
-
-        nixos = {
-        };
+        includes = map (vm: den.aspects.services.virtualisation.${vm}) enabled;
       };
 
   };

@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.programs.browsers.configured = { browsers, ... }: {
-    includes = map (browser: den.aspects.programs.browsers.provides.${browser}) browsers;
+  den.aspects.programs.browsers.selected = { enabled, ... }: {
+    includes = map (browser: den.aspects.programs.browsers.${browser}) enabled;
   };
 }

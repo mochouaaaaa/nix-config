@@ -1,6 +1,8 @@
 {
   den.aspects = {
-    core.nixos = { config, pkgs, ... }: {
+    core.console.nixos = { config, pkgs, ... }: {
+
+      services.bootvine.enable = true;
 
       fonts.packages = with pkgs; [
         hack-font

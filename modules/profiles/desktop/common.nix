@@ -1,39 +1,35 @@
 { den, lib, ... }:
 let
-  isSession = aspect: builtins.isAttrs aspect && aspect ? __aspectChain;
-  sessions = lib.filterAttrs (_: isSession) den.aspects.profiles.desktop.sessions;
+  available = [
+    "hyprland"
+    "niri"
+    "umbriel"
+    "kde"
+    "cosmic"
+  ];
   hosts = lib.concatMap builtins.attrValues (builtins.attrValues den.hosts);
-  available = builtins.attrNames sessions;
 in
 {
-  flake.desktopProfiles = {
+  flake.lib.desktopProfiles = {
     inherit available;
     enabled = builtins.listToAttrs (
       map (host: {
         inherit (host) name;
-        value = builtins.filter (name: host.hasAspect sessions.${name}) available;
+        value = lib.optional (host.desktop.session != null) host.desktop.session;
       }) (builtins.filter (host: host.class == "nixos") hosts)
     );
   };
 
-  den.aspects.profiles.desktop.session = {
-    nixos = _: { };
-  };
+  # Marker role: hasAspect counts it through inclusion, so it needs no class content.
+  den.aspects.profiles.desktop.session = { };
 
   den.aspects.profiles.desktop.base = {
     includes = [
-      den.aspects.profiles.cli.base
-      den.aspects.desktop.base
+      den.aspects.profiles.base
+      den.aspects.core.console
       den.aspects.desktop.user
+      den.aspects.desktop.base
       den.aspects.hardware.desktop
-    ];
-    nixos = _: { };
-    homeManager = _: { };
-  };
-
-  den.aspects.profiles.desktop.development = {
-    includes = [
-      den.aspects.profiles.workstation.development
     ];
   };
 }

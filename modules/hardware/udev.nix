@@ -1,6 +1,6 @@
 {
   # System-level device rules for embedded development hardware.
-  den.aspects.hardware.provides.udev.nixos = { pkgs, ... }: {
+  den.aspects.hardware.udev.nixos = { pkgs, ... }: {
     services.udev.packages = with pkgs; [
       platformio
       openocd

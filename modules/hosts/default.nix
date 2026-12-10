@@ -2,12 +2,8 @@
 {
   den.schema.host.includes = [
     den.batteries.host-aspects
-    den.batteries.user-aspects
     den.batteries.mutual-provider
 
-    den.aspects.openssh
-    den.aspects.shell.zsh
-    den.aspects.host.git
   ];
 
   den.schema.user = {
@@ -17,6 +13,9 @@
       den.batteries.primary-user
     ];
   };
+
+  # Standalone homes resolve at home scope; define-user's hmContext needs `{ home }`.
+  den.schema.home.includes = [ den.batteries.define-user ];
 
   den.default = {
     includes = [

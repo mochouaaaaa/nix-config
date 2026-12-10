@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.desktop.communication.provides.materialgram = {
+  den.aspects.programs.desktop.communication.materialgram = {
 
     persistHome.directories = [
       ".local/share/materialgram"

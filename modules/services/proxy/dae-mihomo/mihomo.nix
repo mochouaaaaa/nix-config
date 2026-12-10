@@ -1,5 +1,5 @@
 {
-  den.aspects.services.proxy.provides.dae-mihomo = {
+  den.aspects.services.proxy.dae-mihomo = {
 
     persist.directories = [ "/var/lib/private/mihomo" ];
 

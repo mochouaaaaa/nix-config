@@ -18,6 +18,5 @@
         };
       };
 
-      services.bootvine.enable = true;
     };
 }

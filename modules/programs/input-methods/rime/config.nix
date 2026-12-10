@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.input-methods.provides.rime.homeManager =
+  den.aspects.programs.input-methods.rime.homeManager =
     {
       lib,
       pkgs,
@@ -55,6 +55,28 @@
             "style/candidate_list_layout" = "linear";
             "style/translucency" = true;
             "select_keys" = "123456789";
+            "key_binder/bindings" = [
+              {
+                when = "has_menu";
+                accept = "Super+j";
+                send = "Page_Down";
+              }
+              {
+                when = "has_menu";
+                accept = "Super+k";
+                send = "Page_Up";
+              }
+              {
+                when = "has_menu";
+                accept = "Super+h";
+                select = ".prev";
+              }
+              {
+                when = "has_menu";
+                accept = "Super+l";
+                select = ".next";
+              }
+            ];
 
           };
         };

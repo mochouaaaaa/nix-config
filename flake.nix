@@ -19,16 +19,26 @@
 
   inputs = {
     # Official NixOS package source, using nixos's unstable branch by default
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    # nixpkgs.url = "git+https://gh-proxy.com/https://github.com/nixos/nixpkgs.git?ref=nixpkgs-unstable&shallow=1";
+    # nixpkgs-unstable.follows = "nixpkgs";
+    # nixpkgs-stable.url = "git+https://gh-proxy.com/https://github.com/nixos/nixpkgs.git?ref=nixos-26.11&shallow=1";
+    # nixpkgs-master.url = "git+https://gh-proxy.com/https://github.com/nixos/nixpkgs.git?ref=master&shallow=1";
+    # systems.url = "git+https://gh-proxy.com/https://github.com/nix-systems/default.git?shallow=1";
+    # flake-parts.url = "git+https://gh-proxy.com/https://github.com/hercules-ci/flake-parts.git?shallow=1";
+    # import-tree.url = "git+https://gh-proxy.com/https://github.com/vic/import-tree.git?shallow=1";
+    # treefmt-nix.url = "git+https://gh-proxy.com/https://github.com/numtide/treefmt-nix.git?shallow=1";
+    # git-hooks-nix.url = "git+https://gh-proxy.com/https://github.com/cachix/git-hooks.nix.git?shallow=1";
+    # iets.url = "git+https://gh-proxy.com/https://github.com/numtide/iets.git?shallow=1";
+    nixpkgs.url = "git+https://gh-proxy.com/https://github.com/nixos/nixpkgs.git?ref=nixpkgs-unstable&shallow=1";
     nixpkgs-unstable.follows = "nixpkgs";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
-    nixpkgs-master.url = "github:nixos/nixpkgs/master";
-    systems.url = "github:nix-systems/default";
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    import-tree.url = "github:vic/import-tree";
-    treefmt-nix.url = "github:numtide/treefmt-nix";
-    git-hooks-nix.url = "github:cachix/git-hooks.nix";
-    iets.url = "github:numtide/iets";
+    nixpkgs-stable.url = "git+https://gh-proxy.com/https://github.com/nixos/nixpkgs.git?ref=nixos-26.11&shallow=1";
+    nixpkgs-master.url = "git+https://gh-proxy.com/https://github.com/nixos/nixpkgs.git?ref=master&shallow=1";
+    systems.url = "git+https://gh-proxy.com/https://github.com/nix-systems/default.git?shallow=1";
+    flake-parts.url = "git+https://gh-proxy.com/https://github.com/hercules-ci/flake-parts.git?shallow=1";
+    import-tree.url = "git+https://gh-proxy.com/https://github.com/vic/import-tree.git?shallow=1";
+    treefmt-nix.url = "git+https://gh-proxy.com/https://github.com/numtide/treefmt-nix.git?shallow=1";
+    git-hooks-nix.url = "git+https://gh-proxy.com/https://github.com/cachix/git-hooks.nix.git?shallow=1";
+    iets.url = "git+https://gh-proxy.com/https://github.com/numtide/iets.git?shallow=1";
 
     # Den uses the Gen hub for schema evaluation; declaring it here keeps its
     # library dependencies in this flake's lock graph instead of fetchTarball.
@@ -56,7 +66,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dotfiles = {
-      url = "github:mochouaaaaa/dotfile/master";
+      url = "git+https://gh-proxy.com/https://github.com/mochouaaaaa/dotfile.git?ref=master&shallow=1";
       flake = false;
     };
 
@@ -157,6 +167,12 @@
     };
 
     luciole.url = "github:noctalia-dev/luciole";
+
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
 
     # desktop components
     cosmic-manager = {

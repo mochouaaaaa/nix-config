@@ -1,15 +1,15 @@
 {
   den.aspects = {
-    darwin = {
+    programs.desktop.media.mpv = {
 
-      darwin = {
+      darwinApplications = {
         homebrew.casks = [
           "iina"
           "iina+"
         ];
       };
 
-      homeManager = { lib, ... }: {
+      hmDarwin = { lib, ... }: {
         programs.mpv.enable = lib.mkForce false;
       };
     };

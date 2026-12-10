@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    programs.cli.provides.zoxide.homeManager = { config, ... }: {
+    programs.cli.zoxide.homeManager = { config, ... }: {
       home.shellAliases.j = "z";
 
       programs.zoxide = {

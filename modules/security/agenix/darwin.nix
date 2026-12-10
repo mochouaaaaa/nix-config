@@ -1,10 +1,8 @@
-_: {
-  den.aspects = {
+{ inputs, self, ... }: {
+  den.aspects.security = {
     agenix = {
       darwin =
         {
-          self,
-          inputs,
           lib,
           pkgs,
           host,
@@ -19,9 +17,8 @@ _: {
             inputs.agenix-rekey.darwinModules.default
           ];
 
-          services.openssh.enable = true;
-
           age = {
+            secrets = host.settings.security.agenix.secrets.darwin;
             rekey = {
               masterIdentities = [
                 {
@@ -32,6 +29,9 @@ _: {
               storageMode = "local";
               localStorageDir =
                 self.outPath + "/secrets/rekeyed/darwin/${pkgs.stdenv.hostPlatform.system}/${host.hostName}";
+            }
+            // lib.optionalAttrs (host.settings.security.agenix.darwinHostPubkey != null) {
+              hostPubkey = host.settings.security.agenix.darwinHostPubkey;
             };
           };
         };

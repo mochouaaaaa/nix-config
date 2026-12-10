@@ -1,5 +1,5 @@
 {
-  den.aspects.system.darwin = {
+  den.aspects.macos.system.darwin = {
     system = {
       defaults = {
         # customize dock

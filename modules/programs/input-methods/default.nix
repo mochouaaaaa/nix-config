@@ -2,10 +2,8 @@
 {
   den.aspects = {
 
-    programs.input-methods.configured = { inputMethods, ... }: {
-      includes = map (
-        inputMethod: den.aspects.programs.input-methods.provides.${inputMethod}
-      ) inputMethods;
+    programs.input-methods.selected = { enabled, ... }: {
+      includes = map (inputMethod: den.aspects.programs.input-methods.${inputMethod}) enabled;
     };
 
   };

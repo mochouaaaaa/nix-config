@@ -1,17 +1,14 @@
 { den, ... }:
 {
-  den.aspects.programs.desktop.database.configured =
+  den.aspects.programs.desktop.database.selected =
     {
-      databases ? [ ],
+      enabled ? [ ],
       ...
     }:
     {
       includes = [
-        den.aspects.programs.desktop.database.provides.clients
+        den.aspects.programs.desktop.database.clients
       ]
-      ++ map (database: den.aspects.programs.desktop.database.provides.${database}) databases;
-      nixos = _: { };
-      darwin = _: { };
-      homeManager = _: { };
+      ++ map (database: den.aspects.programs.desktop.database.${database}) enabled;
     };
 }

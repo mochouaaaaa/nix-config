@@ -1,7 +1,7 @@
 {
 
   den.aspects = {
-    programs.cli.provides.fzf = {
+    programs.cli.fzf = {
       hmDarwin = {
         programs.fzf = { };
       };

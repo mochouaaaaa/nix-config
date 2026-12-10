@@ -1,12 +1,12 @@
 {
   # Shared VS Code application settings and baseline extensions.
-  den.aspects.editors.vscode = {
+  den.aspects.development.editors.vscode = {
 
     persistHome.directories = [
       ".vscode"
       ".config/Code"
       ".vscode-insiders"
-      ".config/Code - Insiders"
+      # ".config/Code - Insiders"
     ];
 
     homeManager =
@@ -18,9 +18,10 @@
       }:
       {
         programs.vscode = {
-          mutableExtensionsDir = false;
+          mutableExtensionsDir = true;
 
           profiles.default = {
+            enableMcpIntegration = true;
             userSettings = lib.mkMerge vscode-settings;
             extensions = lib.unique (lib.flatten vscode-extensions);
           };

@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    programs.cli.provides.nh.homeManager = {
+    programs.cli.nh.homeManager = {
       programs.nh = {
         enable = true;
         clean = {

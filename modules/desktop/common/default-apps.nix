@@ -1,18 +1,21 @@
-_:
-
+{ den, ... }:
+let
+  whenAspect = aspect: den.lib.policy.when ({ hasAspect, ... }: hasAspect aspect);
+in
 {
   den.aspects = {
-    desktop-default-apps = {
+    desktop.default-apps = {
+      includes = [
+        (whenAspect den.aspects.desktop.nautilus {
+          homeManager.xdg.mimeApps.defaultApplications."inode/directory" = "org.gnome.Nautilus.desktop";
+        })
+      ];
+
       homeManager =
         { pkgs, ... }:
         let
-          documentViewers = [
-            pkgs.evince
-          ];
-
-          archiveManagers = [
-            pkgs.file-roller
-          ];
+          documentViewers = [ pkgs.evince ];
+          archiveManagers = [ pkgs.file-roller ];
         in
         {
           home.packages = documentViewers ++ archiveManagers;
@@ -21,19 +24,8 @@ _:
             # Use explicit desktop-file IDs so desktop environments do not have
             # to guess between every application that advertises a MIME type.
             defaultApplications = {
-              # Web browser
-              "text/html" = "firefox.desktop";
-              "application/xhtml+xml" = "firefox.desktop";
-              "x-scheme-handler/http" = "firefox.desktop";
-              "x-scheme-handler/https" = "firefox.desktop";
-              "x-scheme-handler/ftp" = "firefox.desktop";
-
               # Documents and images
               "application/pdf" = "org.gnome.Evince.desktop";
-
-              # Media
-              "application/ogg" = "mpv.desktop";
-              "application/x-ogg" = "mpv.desktop";
 
               # Archives
               "application/zip" = "org.gnome.FileRoller.desktop";
@@ -47,10 +39,6 @@ _:
               "application/x-xz" = "org.gnome.FileRoller.desktop";
               "application/x-rar" = "org.gnome.FileRoller.desktop";
               "application/vnd.rar" = "org.gnome.FileRoller.desktop";
-
-              # Email and directories
-              "x-scheme-handler/mailto" = "thunderbird.desktop";
-              "inode/directory" = "org.gnome.Nautilus.desktop";
             };
 
             # Keep the package-derived associations as fallbacks. Program modules

@@ -2,29 +2,43 @@
 {
   den.aspects.profiles.server = {
     base.includes = [
+      den.aspects.profiles.base
       den.aspects.profiles.cli.system
     ];
 
-    deployment.includes = [
-      den.aspects.profiles.server.base
-    ];
+    development =
+      {
+        languages ? [
+          "nix"
+          "go"
+          "python"
+          "rust"
+          "node"
+        ],
+        ...
+      }:
+      {
+        includes = [
+          den.aspects.profiles.server.base
+          (den.aspects.profiles.development { inherit languages; })
+        ];
+      };
 
-    monitoring.includes = [ den.aspects.services.provides.prometheus.node-exporter ];
-
-    database.postgresql.includes = [ den.aspects.services.databases.provides.postgresql ];
+    monitoring.includes = [ den.aspects.services.prometheus.node-exporter ];
 
     workloads =
       {
         services ? [ ],
         databases ? [ ],
-        containers ? [ ],
+        virtualisation ? [ ],
         ...
       }:
       {
-        includes =
-          map (name: den.aspects.services.provides.${name}) services
-          ++ map (name: den.aspects.services.databases.provides.${name}) databases
-          ++ map (name: den.aspects.services.virtualisation.provides.${name}) containers;
+        includes = [
+          (den.aspects.services.selected { enabled = services; })
+          (den.aspects.services.databases.selected { enabled = databases; })
+          (den.aspects.services.virtualisation.selected { enabled = virtualisation; })
+        ];
       };
   };
 }

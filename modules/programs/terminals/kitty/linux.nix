@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.terminals.provides.kitty.hmLinux =
+  den.aspects.programs.terminals.kitty.hmLinux =
     {
       pkgs,
       config,
@@ -32,7 +32,4 @@
       };
     };
 
-  den.aspects.desktop.sessions.kde.homeManager = {
-    programs.kitty.extraConfig = "# hide_window_decorations yes";
-  };
 }

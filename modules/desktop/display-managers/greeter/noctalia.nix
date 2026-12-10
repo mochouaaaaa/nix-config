@@ -1,7 +1,7 @@
 {
   den.aspects = {
 
-    display-managers.provides.noctalia = {
+    desktop.display-managers.noctalia = {
 
       persist.directories = [ "/var/lib/noctalia-greeter" ];
 

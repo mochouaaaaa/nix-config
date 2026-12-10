@@ -1,5 +1,5 @@
 {
-  den.aspects.editors.provides.neovim.homeManager = { pkgs, ... }: {
+  den.aspects.development.editors.neovim.homeManager = { pkgs, ... }: {
     xdg.configFile."rustfmt/rustfmt.toml".source =
       let
         settings = {

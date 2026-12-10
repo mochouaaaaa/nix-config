@@ -1,0 +1,21 @@
+{ den, ... }:
+{
+  host.settings.deploy.enable = true;
+
+  includes = with den.aspects; [
+    # security.agenix
+    agents.all
+    (profiles.workstation.development {
+      applications = with den.aspects.profiles.desktop.apps; [
+        darwin.inputs
+        darwin.media
+        remote
+        networking
+        utilities
+      ];
+    })
+  ];
+
+  os.system.stateVersion = 6;
+  homeManager.home.stateVersion = "24.11";
+}

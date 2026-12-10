@@ -1,25 +1,18 @@
-{
+_: {
   den.aspects = {
-    services.provides.ollama = {
-      homeManager = { pkgs, ... }: {
-        services.ollama = {
-          enable = true;
-          package = pkgs.ollama-rocm;
-          acceleration = "rocm";
-          environmentVariables = {
-            HSA_OVERRIDE_GFX_VERSION = "10.3.0";
+    services.ollama = {
+      hmLinux =
+        { pkgs, lib, ... }:
+        {
+          services.ollama = {
+            enable = true;
+            package = lib.mkDefault pkgs.ollama;
+            acceleration = lib.mkDefault false;
           };
         };
-      };
 
-      nixos = _: { };
-      persistHome.directories = [ ".ollama" ];
-    };
-
-    darwin.hmDarwin = { lib, pkgs, ... }: {
-      services.ollama = {
-        enable = lib.mkForce false;
-        package = lib.mkForce pkgs.ollama;
+      provides.to-users = {
+        persistHome.directories = [ ".ollama" ];
       };
     };
   };

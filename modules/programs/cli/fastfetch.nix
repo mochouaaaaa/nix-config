@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    programs.cli.provides.fastfetch.homeManager = {
+    programs.cli.fastfetch.homeManager = {
 
       programs.fastfetch = {
         enable = true;

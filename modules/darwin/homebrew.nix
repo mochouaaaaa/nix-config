@@ -1,18 +1,7 @@
-{ den, ... }: {
-  den.aspects = {
-    "homebrew" = { user, ... }: {
-      includes = [
-        den.aspects.programs
-        (den.aspects.programs.desktop.networking.configured {
-          networking = [
-            "openvpn"
-            "wireshark"
-          ];
-        })
-        den.aspects.desktop-remote
-      ];
-
-      darwin = _: {
+_: {
+  den.aspects.macos = {
+    homebrew = {
+      darwin = {
         # Homebrew mirrors are only relevant when Homebrew is enabled.
         environment.variables = {
           HOMEBREW_BREW_GIT_REMOTE = "https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/brew.git";
@@ -55,17 +44,8 @@
             # "zlib"
           ];
 
-          # `brew install --cask`
-          casks = [
-            # "neovide-app"
-            "openinterminal-lite"
-            "appcleaner"
-            "neteasemusic"
-            # "adguard"
-          ];
-
           caskArgs = {
-            appdir = "/Users/${user.userName}/Applications";
+            appdir = "/Applications";
             no_quarantine = true;
           };
         };

@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.desktop.media.provides.mpv.homeManager =
+  den.aspects.programs.desktop.media.mpv.hmLinux =
     { pkgs, ... }:
     let
       translations = pkgs.fetchurl {

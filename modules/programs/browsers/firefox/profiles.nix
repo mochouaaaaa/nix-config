@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.programs.browsers.provides.firefox.includes = [
+  den.aspects.programs.browsers.firefox.includes = [
     (den.aspects.programs.browsers.gecko { browser = "firefox"; })
     ({ user }: {
       homeManager =

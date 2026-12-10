@@ -1,9 +1,10 @@
 { den, ... }:
 {
   den.aspects = {
-    programs.desktop.email.provides.evolution = {
-      includes = [ den.aspects.programs.desktop.email.provides.evolution-system ];
-      nixos = _: { };
+    programs.desktop.email.evolution = {
+      includes = [ den.aspects.programs.desktop.email.evolution-system ];
+      homeManager.xdg.mimeApps.defaultApplications."x-scheme-handler/mailto" =
+        "org.gnome.Evolution.desktop";
       persistHome.directories = [
         ".config/evolution"
         ".local/share/evolution"
@@ -11,7 +12,7 @@
       ];
     };
 
-    programs.desktop.email.provides.evolution-system.nixos =
+    programs.desktop.email.evolution-system.nixos =
       {
         pkgs,
         ...

@@ -32,6 +32,19 @@
   den.aspects = {
     desktop.user.includes = [ den.aspects.appearance.fonts ];
     appearance.fonts = {
+      includes = [
+        (
+          { host, ... }:
+          {
+            homeManager =
+              { lib, ... }:
+              lib.optionalAttrs (host.class == "nixos") {
+                profiles.fonts.default = lib.mkForce "Monaco Fira Nerd";
+              };
+          }
+        )
+      ];
+
       homeManager =
         {
           lib,
@@ -80,49 +93,31 @@
           };
         };
 
-      includes = [
-        ({ user }: {
-          nixos =
-            {
-              lib,
-              options,
-              pkgs,
-              ...
-            }:
-            {
-              config = lib.mkMerge [
-                {
-                  fonts = {
-                    packages = [
-                      inputs.apple-emoji-font.packages.${pkgs.stdenv.hostPlatform.system}.apple-emoji-linux
-                    ];
-                    fontDir.enable = true;
-                    enableDefaultPackages = false;
-                    fontconfig = {
-                      useEmbeddedBitmaps = true;
-                      defaultFonts = {
-                        serif = [
-                          "Monaco Nerd Font"
-                          "Source Han Serif"
-                        ];
-                        sansSerif = [ "Source Han Sans" ];
-                        monospace = [ "Maple Mono CN" ];
-                        emoji = [
-                          "Apple Color Emoji"
-                          "Symbols Nerd Font"
-                          "Noto Color Emoji"
-                        ];
-                      };
-                    };
-                  };
-                }
-                (lib.mkIf (options ? home-manager) {
-                  home-manager.users.${user.userName}.profiles.fonts.default = lib.mkForce "Monaco Fira Nerd";
-                })
+      nixos = { pkgs, ... }: {
+        fonts = {
+          packages = [
+            inputs.apple-emoji-font.packages.${pkgs.stdenv.hostPlatform.system}.apple-emoji-linux
+          ];
+          fontDir.enable = true;
+          enableDefaultPackages = false;
+          fontconfig = {
+            useEmbeddedBitmaps = true;
+            defaultFonts = {
+              serif = [
+                "Monaco Nerd Font"
+                "Source Han Serif"
+              ];
+              sansSerif = [ "Source Han Sans" ];
+              monospace = [ "Maple Mono CN" ];
+              emoji = [
+                "Apple Color Emoji"
+                "Symbols Nerd Font"
+                "Noto Color Emoji"
               ];
             };
-        })
-      ];
+          };
+        };
+      };
 
       darwin = { pkgs, ... }: {
         fonts.packages = with pkgs; [

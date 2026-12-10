@@ -1,7 +1,50 @@
 { den, inputs, ... }:
 {
-  den.aspects.programs.browsers.provides.zen = {
-    includes = [ (den.aspects.programs.browsers.gecko { browser = "zen-browser"; }) ];
+  den.aspects.programs.browsers.zen = {
+    includes = [
+      (den.aspects.programs.browsers.gecko { browser = "zen-browser"; })
+      (den.lib.policy.when ({ hasAspect, ... }: hasAspect den.aspects.desktop.shell.noctalia) {
+        hmLinux =
+          {
+            config,
+            pkgs,
+            ...
+          }:
+          let
+            profile = config.programs.zen-browser.profiles.${config.home.username};
+            chromeDir = "${config.xdg.configHome}/zen/${profile.path}/chrome";
+            templateUrl = "https://raw.githubusercontent.com/noctalia-dev/community-templates/bb0a4563e736d5bdce33b102be5f9117666e93c4/zen-browser";
+            chromeTemplate = pkgs.fetchurl {
+              url = "${templateUrl}/zen-userChrome.css";
+              hash = "sha256-ruDrwSsVCU0yDDRtNJ5A8dsTIKuLbVeKyZSabm8CbUA=";
+            };
+            contentTemplate = pkgs.fetchurl {
+              url = "${templateUrl}/zen-userContent.css";
+              hash = "sha256-dMlYPj9WgFZw64Bh0r7sE3n/StfMy8FCNhyQmZSG9BI=";
+            };
+          in
+          {
+            # Zen resolves CSS imports against the real file location. Render the
+            # complete stylesheets into the profile to keep the palette writable.
+            programs.noctalia.settings.theme.templates.user = {
+              zen-browser-chrome = {
+                input_path = "${chromeTemplate}";
+                output_path = "${chromeDir}/userChrome.css";
+              };
+              zen-browser-content = {
+                input_path = "${pkgs.concatText "zen-userContent.css" [
+                  contentTemplate
+                  ./zen-browser-content.css
+                ]}";
+                output_path = "${chromeDir}/userContent.css";
+              };
+            };
+
+            programs.zen-browser.profiles.${config.home.username}.settings."toolkit.legacyUserProfileCustomizations.stylesheets" =
+              true;
+          };
+      })
+    ];
 
     persistHome.directories = [
       {
@@ -13,49 +56,6 @@
     hmDarwin = {
       programs.zen-browser.darwinDefaultsId = "org.mozilla.firefox.plist";
     };
-
-    hmLinux =
-      {
-        config,
-        pkgs,
-        lib,
-        ...
-      }:
-      let
-        profile = config.programs.zen-browser.profiles.${config.home.username};
-        chromeDir = "${config.xdg.configHome}/zen/${profile.path}/chrome";
-        templateUrl = "https://raw.githubusercontent.com/noctalia-dev/community-templates/bb0a4563e736d5bdce33b102be5f9117666e93c4/zen-browser";
-        chromeTemplate = pkgs.fetchurl {
-          url = "${templateUrl}/zen-userChrome.css";
-          hash = "sha256-ruDrwSsVCU0yDDRtNJ5A8dsTIKuLbVeKyZSabm8CbUA=";
-        };
-        contentTemplate = pkgs.fetchurl {
-          url = "${templateUrl}/zen-userContent.css";
-          hash = "sha256-dMlYPj9WgFZw64Bh0r7sE3n/StfMy8FCNhyQmZSG9BI=";
-        };
-      in
-      {
-        # Zen resolves CSS imports against the real file location. Render the
-        # complete stylesheets into the profile to keep the palette writable.
-        programs = lib.mkIf config.programs.noctalia.enable {
-          noctalia.settings.theme.templates.user = {
-            zen-browser-chrome = {
-              input_path = "${chromeTemplate}";
-              output_path = "${chromeDir}/userChrome.css";
-            };
-            zen-browser-content = {
-              input_path = "${pkgs.concatText "zen-userContent.css" [
-                contentTemplate
-                ./zen-browser-content.css
-              ]}";
-              output_path = "${chromeDir}/userContent.css";
-            };
-          };
-
-          programs.zen-browser.profiles.${config.home.username}.settings."toolkit.legacyUserProfileCustomizations.stylesheets" =
-            true;
-        };
-      };
 
     homeManager =
       {

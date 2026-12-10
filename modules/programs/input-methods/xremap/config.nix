@@ -10,7 +10,7 @@
 
   den.aspects = {
 
-    programs.input-methods.provides.xremap.homeManager =
+    programs.input-methods.xremap.homeManager =
       {
         lib,
         config,

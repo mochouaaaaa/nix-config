@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop-cosmic.homeManager =
+  den.aspects.desktop.sessions.cosmic.homeManager =
     { cosmicLib, ... }:
 
     let

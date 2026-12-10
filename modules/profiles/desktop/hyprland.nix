@@ -1,14 +1,11 @@
 { den, ... }: {
   den.aspects.profiles.desktop.sessions.hyprland = {
     includes = [
+      den.aspects.profiles.desktop.base
       den.aspects.profiles.desktop.session
       den.aspects.desktop.sessions.hyprland
-      (den.aspects.display-managers { dm = "noctalia"; })
-      den.aspects.desktop-shell.provides.noctalia
-      den.aspects.launcher.provides.vicinae
+      den.aspects.desktop.launcher.vicinae
 
     ];
-    nixos = _: { };
-    homeManager = _: { };
   };
 }

@@ -1,6 +1,6 @@
 {
-  den.aspects.editors.provides.emacs = {
-    homeManager = { pkgs, ... }: {
+  den.aspects.development.editors.emacs = {
+    homeManager = { pkgs, config, ... }: {
 
       programs.emacs = {
         enable = true;
@@ -32,6 +32,8 @@
             markdown-mode
           ];
       };
+
+      xdg.configFile = config.profiles.dotfileLink "emacs";
 
     };
   };

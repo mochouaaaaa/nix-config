@@ -1,6 +1,6 @@
 { den, ... }: {
   den.aspects = {
-    "desktop.nautilus".nixos = { pkgs, ... }: {
+    desktop.nautilus.nixos = { pkgs, ... }: {
       programs.nautilus-open-any-terminal = {
         enable = true;
         terminal = "kitty";
@@ -31,7 +31,7 @@
       };
     };
 
-    desktop.sessions.hyprland.includes = [ den.aspects."desktop.nautilus" ];
-    desktop.sessions.niri.includes = [ den.aspects."desktop.nautilus" ];
+    desktop.sessions.hyprland.includes = [ den.aspects.desktop.nautilus ];
+    desktop.sessions.niri.includes = [ den.aspects.desktop.nautilus ];
   };
 }

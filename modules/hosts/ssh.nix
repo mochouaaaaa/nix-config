@@ -7,7 +7,6 @@
     homeManager =
       { mylib, ... }:
       {
-        home.sessionVariables.TEST_SSH_ASPECT = "loaded";
         programs.ssh = {
           enable = true;
           enableDefaultConfig = false;
@@ -28,11 +27,6 @@
               ObscureKeystrokeTiming = "no";
             };
 
-            "github.com" = {
-              hostname = "github.com";
-              addKeysToAgent = "yes";
-              identityFile = "~/.ssh/github";
-            };
           };
         };
 
@@ -41,8 +35,15 @@
         '';
       };
 
-    hmDarwin.programs.ssh.settings."github.com".UseKeychain = "yes";
+  };
 
+  den.aspects.home.ssh-github = {
+    homeManager.programs.ssh.settings."github.com" = {
+      hostname = "github.com";
+      addKeysToAgent = "yes";
+      identityFile = "~/.ssh/github";
+    };
+    hmDarwin.programs.ssh.settings."github.com".UseKeychain = "yes";
   };
 
 }

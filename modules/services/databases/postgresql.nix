@@ -1,59 +1,35 @@
 {
-  den.aspects = {
-
-    services.databases.provides.postgresql.includes = [
-      ({ user }: {
-        nixos =
+  den.aspects.services.databases.postgresql.persist.directories = [
+    {
+      directory = "/var/lib/postgresql";
+      user = "postgres";
+      group = "postgres";
+      mode = "0700";
+    }
+  ];
+  den.aspects.services.databases.postgresql.nixos =
+    { host, lib, ... }:
+    {
+      services.postgresql = {
+        enable = true;
+        enableJIT = true;
+        enableTCPIP = true;
+        # Local accounts use peer authentication; TCP passwords are provisioned separately.
+        authentication = lib.mkDefault "local all all peer\nhost all all 127.0.0.1/32 scram-sha-256\nhost all all ::1/128 scram-sha-256";
+        settings = {
+          listen_addresses = lib.mkDefault "localhost";
+          password_encryption = "scram-sha-256";
+          log_connections = true;
+          log_disconnections = true;
+          log_statement = "ddl";
+        };
+        ensureDatabases = [ host.primaryUser ];
+        ensureUsers = [
           {
-            pkgs,
-
-            ...
-          }:
-          {
-
-            services.postgresql = {
-              enable = true;
-              enableJIT = true;
-              enableTCPIP = true;
-
-              # 密码不要硬编码；用 agenix 或首次部署后手动设置
-              initialScript = pkgs.writeText "init-sql-script" ''
-                ALTER USER "${user.userName}" WITH PASSWORD 'CHANGE_ME';
-              '';
-
-              authentication = ''
-                # TYPE  DATABASE  USER  ADDRESS       METHOD
-                local   all       postgres            peer
-                local   all       all                 scram-sha-256
-                host    all       all   127.0.0.1/32  scram-sha-256
-                host    all       all   ::1/128       scram-sha-256
-              '';
-
-              settings = {
-                password_encryption = "scram-sha-256";
-
-                log_connections = true;
-                log_disconnections = true;
-                log_statement = "ddl"; # 只记录 DDL，避免全量日志开销
-                # log_destination = "syslog";
-              };
-
-              ensureDatabases = [ user.userName ];
-
-              ensureUsers = [
-                {
-                  name = user.userName;
-                  ensureClauses = {
-                    createdb = true;
-                    # superuser = true;
-                    # createrole = true;
-                    # 去掉 superuser 和 createrole，日常开发不需要
-                  };
-                }
-              ];
-            };
-          };
-      })
-    ];
-  };
+            name = host.primaryUser;
+            ensureDBOwnership = true;
+          }
+        ];
+      };
+    };
 }

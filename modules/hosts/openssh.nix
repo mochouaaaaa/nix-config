@@ -30,7 +30,7 @@
     ];
 
     os = { lib, ... }: {
-      services.openssh.enable = lib.mkForce true;
+      services.openssh.enable = lib.mkDefault true;
     };
 
     nixos = {

@@ -2,13 +2,13 @@
 {
   den.aspects = {
 
-    services.proxy.configured =
+    services.proxy.selected =
       {
         enabled ? [ ],
         ...
       }:
       {
-        includes = map (proxy: den.aspects.services.proxy.provides.${proxy}) enabled;
+        includes = map (proxy: den.aspects.services.proxy.${proxy}) enabled;
       };
 
   };

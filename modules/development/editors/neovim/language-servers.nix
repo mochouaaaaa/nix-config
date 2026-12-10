@@ -1,5 +1,5 @@
 {
-  den.aspects.editors.provides.neovim.homeManager =
+  den.aspects.development.editors.neovim.homeManager =
     {
       pkgs,
       ...

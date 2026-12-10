@@ -84,7 +84,7 @@ _: {
     };
 
   den.aspects = {
-    services.dns.provides.mosdns = {
+    services.dns.mosdns = {
       nixos =
         {
           lib,

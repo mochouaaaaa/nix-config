@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.desktop.gaming.provides.steam = {
+  den.aspects.programs.desktop.gaming.steam = {
 
     persistHome.directories = [
       ".local/share/Steam"

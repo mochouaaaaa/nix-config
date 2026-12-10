@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    services.provides.uptermd.nixos = { pkgs, ... }: {
+    services.uptermd.nixos = { pkgs, ... }: {
       environment.systemPackages = [ pkgs.upterm ];
       services.uptermd = {
         enable = true;

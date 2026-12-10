@@ -1,8 +1,9 @@
 {
-  den.aspects.darwin = { user }: {
+  den.aspects.programs.browsers.firefox = {
     hmDarwin =
       {
         pkgs,
+        user,
         ...
       }:
       {

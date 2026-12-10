@@ -1,12 +1,16 @@
-{
+_: {
   den.aspects = {
-    services.provides.samba = { user }: {
+    services.samba = {
 
-      persistHome.directories = [ "Share/" ];
+      provides.to-users = {
+        persistHome.directories = [ "Share/" ];
+      };
 
       nixos =
         {
           pkgs,
+          host,
+          config,
           ...
         }:
         {
@@ -21,15 +25,18 @@
                 "netbios name" = "smbnix";
                 security = "user";
               };
+            }
+            // {
               Share = {
-                path = "/home/${user.userName}/Share";
+                path = "${config.users.users.${host.primaryUser}.home}/Share";
                 browseable = "yes";
                 "read only" = "no";
                 "guest ok" = "no";
+                "valid users" = host.primaryUser;
                 "create mask" = "0644";
                 "directory mask" = "0755";
-                "force user" = user.userName;
-                "force group" = user.userName;
+                "force user" = host.primaryUser;
+                "force group" = config.users.users.${host.primaryUser}.group;
               };
             };
           };

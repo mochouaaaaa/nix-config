@@ -1,9 +1,9 @@
+{ inputs, ... }:
 {
   den.aspects.desktop.sessions.hyprland.homeManager =
     {
       lib,
       pkgs,
-      inputs,
       ...
     }:
     let

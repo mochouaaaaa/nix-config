@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, lib, ... }:
 let
   sharedSettings = {
     max-jobs = "auto";
@@ -65,12 +65,12 @@ let
       automatic = true;
     };
 
-    settings.trusted-users = [ userName ];
+    settings.trusted-users = lib.optional (userName != null) userName;
   };
 
 in
 {
-  den.schema.user.includes = [ den.aspects.nix-config ];
+  den.schema.host.includes = [ den.aspects.nix-config ];
   den.default.nix = sharedSettings;
   den.default.homeManager =
     {
@@ -102,39 +102,36 @@ in
       };
     };
 
-    nix-config.includes = [
-      ({ user }: {
-        nixos =
-          {
-            lib,
-            pkgs,
-            ...
-          }:
-          {
-            nix = lib.recursiveUpdate (mkNixConfig pkgs user.userName) {
-              optimise.dates = "weekly";
+    nix-config = {
+      nixos =
+        {
+          host,
+          lib,
+          pkgs,
+          ...
+        }:
+        {
+          nix = lib.recursiveUpdate (mkNixConfig pkgs host.primaryUser) {
+            optimise.dates = "weekly";
+          };
+        };
+      darwin =
+        {
+          host,
+          lib,
+          pkgs,
+          ...
+        }:
+        {
+          nix = lib.recursiveUpdate (mkNixConfig pkgs host.primaryUser) {
+            settings = {
+              sandbox = "relaxed";
+            }
+            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isAarch64 {
+              extra-platforms = "x86_64-darwin";
             };
           };
-
-        darwin =
-          {
-            lib,
-            pkgs,
-            ...
-          }:
-          {
-            nix = lib.recursiveUpdate (mkNixConfig pkgs user.userName) {
-              settings = {
-                sandbox = "relaxed";
-              }
-              // lib.optionalAttrs pkgs.stdenv.hostPlatform.isAarch64 {
-                extra-platforms = "x86_64-darwin";
-              };
-            };
-          };
-
-      })
-    ];
+        };
+    };
   };
-
 }

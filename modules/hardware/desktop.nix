@@ -1,17 +1,21 @@
 { den, ... }: {
-  den.aspects.hardware.desktop = { user }: {
+  den.aspects.hardware.desktop = {
     includes = [
-      den.aspects.hardware._.bluetooth
-      den.aspects.hardware._.audio
+      ({ user, ... }: {
+        nixos.users.users.${user.userName} = {
+          extraGroups = [
+            "input"
+            "uinput"
+            "video"
+          ];
+        };
+      })
+      den.aspects.hardware.bluetooth
+      den.aspects.hardware.audio
     ];
 
     nixos = {
       users.groups.uinput = { };
-      users.users.${user.userName}.extraGroups = [
-        "input"
-        "uinput"
-        "video"
-      ];
 
       services.udev.extraRules = ''
         KERNEL=="uinput", GROUP="input", TAG+="uaccess"

@@ -1,5 +1,5 @@
 {
-  den.aspects.languages.rust = {
+  den.aspects.development.languages.rust = {
     persistHome.directories = [
       ".local/share/cargo"
       ".local/share/rustup"

@@ -3,143 +3,154 @@
   self,
   den,
   lib,
+  withSystem,
   ...
 }:
 {
   den.aspects.remote-install.apps =
     { system, ... }:
-    let
-      pkgs = import (if system == "x86_64-darwin" then inputs.nixpkgs-darwin else inputs.nixpkgs) {
-        inherit system;
-      };
-      nixosAnywhere =
-        if system == "x86_64-darwin" then
-          pkgs.nixos-anywhere
-        else
-          inputs.nixos-anywhere.packages.${system}.nixos-anywhere;
+    withSystem system (
+      { pkgs, ... }:
+      let
+        nixosAnywhere =
+          if system == "x86_64-darwin" then
+            pkgs.nixos-anywhere
+          else
+            inputs.nixos-anywhere.packages.${system}.nixos-anywhere;
 
-      remoteInstall = pkgs.writeShellApplication {
-        name = "remote_install";
-        runtimeInputs = [
-          nixosAnywhere
-          pkgs.jq
-        ];
-        text = ''
-          target_host="''${INSTALL_HOST:-root@192.168.122.246}"
-
-          # Resolve the effective SSH port from ssh_config unless explicitly overridden.
-          ssh_config="$(ssh -G "$target_host")"
-          ssh_port="''${INSTALL_SSH_PORT:-$(awk '$1 == "port" { print $2; exit }' <<< "$ssh_config")}"
-          post_kexec_ssh_port="''${INSTALL_POST_KEXEC_SSH_PORT:-$ssh_port}"
-
-          for port in "$ssh_port" "$post_kexec_ssh_port"; do
-            if [[ ! "$port" =~ ^[0-9]+$ ]] || (( 10#$port < 1 || 10#$port > 65535 )); then
-              printf 'Invalid SSH port: %s\n' "$port" >&2
+        remoteInstall = pkgs.writeShellApplication {
+          name = "remote_install";
+          runtimeInputs = [
+            nixosAnywhere
+            pkgs.jq
+            pkgs.openssh
+            pkgs.gawk
+            pkgs.coreutils
+          ];
+          text = ''
+            configuration="''${INSTALL_CONFIGURATION:?Set INSTALL_CONFIGURATION to a registered NixOS host}"
+            target_host="''${INSTALL_HOST:?Set INSTALL_HOST to the target SSH address}"
+            if ! jq -e --arg configuration "$configuration" 'index($configuration) != null' \
+              ${pkgs.writeText "install-configurations.json" (builtins.toJSON (builtins.attrNames self.nixosConfigurations))} >/dev/null; then
+              printf 'Unknown NixOS configuration: %s\n' "$configuration" >&2
               exit 1
             fi
-          done
 
-          ssh_args=(-p "$ssh_port")
+            # Resolve the effective SSH port from ssh_config unless explicitly overridden.
+            ssh_config="$(ssh -G "$target_host")"
+            ssh_port="''${INSTALL_SSH_PORT:-$(awk '$1 == "port" { print $2; exit }' <<< "$ssh_config")}"
+            post_kexec_ssh_port="''${INSTALL_POST_KEXEC_SSH_PORT:-$ssh_port}"
 
-          printf '\nWARNING: nixos-anywhere will repartition and format the target disk.\n'
-          printf 'Target: %s\n' "$target_host"
-          printf 'SSH port: %s\n' "$ssh_port"
-          printf 'Post-kexec SSH port: %s\n' "$post_kexec_ssh_port"
-          printf 'This destroys existing data on the target machine.\n\n'
-          read -r -p "Type the target host exactly to continue: " confirmation
-          if [[ "$confirmation" != "$target_host" ]]; then
-            printf 'Confirmation did not match; installation cancelled.\n' >&2
-            exit 1
-          fi
+            for port in "$ssh_port" "$post_kexec_ssh_port"; do
+              if [[ ! "$port" =~ ^[0-9]+$ ]] || (( 10#$port < 1 || 10#$port > 65535 )); then
+                printf 'Invalid SSH port: %s\n' "$port" >&2
+                exit 1
+              fi
+            done
 
-          printf '\nDetecting disks on %s...\n' "$target_host"
-          disk_info="$(
-            ssh "''${ssh_args[@]}" "$target_host" \
-              'lsblk --json --nodeps --paths --output PATH,SIZE,MODEL,TYPE' |
-              jq -r '.blockdevices[] | select(.type == "disk") | [.path, .size, (.model // "")] | @tsv'
-          )"
+            ssh_args=(-p "$ssh_port")
 
-          if [[ -z "$disk_info" ]]; then
-            printf 'No disks were detected on the target host. Installation cancelled.\n' >&2
-            exit 1
-          fi
+            printf '\nWARNING: nixos-anywhere will repartition and format the target disk.\n'
+            printf 'Configuration: %s\n' "$configuration"
+            printf 'Target: %s\n' "$target_host"
+            printf 'SSH port: %s\n' "$ssh_port"
+            printf 'Post-kexec SSH port: %s\n' "$post_kexec_ssh_port"
+            printf 'This destroys existing data on the target machine.\n\n'
+            read -r -p "Type the target host exactly to continue: " confirmation
+            if [[ "$confirmation" != "$target_host" ]]; then
+              printf 'Confirmation did not match; installation cancelled.\n' >&2
+              exit 1
+            fi
 
-          mapfile -t disks <<< "$disk_info"
-          printf '\nAvailable disks:\n'
-          for index in "''${!disks[@]}"; do
-            IFS=$'\t' read -r device size model <<< "''${disks[$index]}"
-            printf '  %d) %-24s %-10s %s\n' "$((index + 1))" "$device" "$size" "$model"
-          done
+            printf '\nDetecting disks on %s...\n' "$target_host"
+            disk_info="$(
+              ssh "''${ssh_args[@]}" "$target_host" \
+                'lsblk --json --nodeps --paths --output PATH,SIZE,MODEL,TYPE' |
+                jq -r '.blockdevices[] | select(.type == "disk") | [.path, .size, (.model // "")] | @tsv'
+            )"
 
-          read -r -p "Select the disk to erase [1-''${#disks[@]}]: " disk_selection
-          if [[ ! "$disk_selection" =~ ^[0-9]+$ ]] ||
-            (( disk_selection < 1 || disk_selection > ''${#disks[@]} )); then
-            printf 'Invalid disk selection; installation cancelled.\n' >&2
-            exit 1
-          fi
+            if [[ -z "$disk_info" ]]; then
+              printf 'No disks were detected on the target host. Installation cancelled.\n' >&2
+              exit 1
+            fi
 
-          IFS=$'\t' read -r selected_device selected_size selected_model \
-            <<< "''${disks[$((disk_selection - 1))]}"
+            mapfile -t disks <<< "$disk_info"
+            printf '\nAvailable disks:\n'
+            for index in "''${!disks[@]}"; do
+              IFS=$'\t' read -r device size model <<< "''${disks[$index]}"
+              printf '  %d) %-24s %-10s %s\n' "$((index + 1))" "$device" "$size" "$model"
+            done
 
-          disk_id="$(
-            printf '%s\n' "$selected_device" |
-              ssh "''${ssh_args[@]}" "$target_host" '
-                read -r selected_device
-                for id in /dev/disk/by-id/*; do
-                  [ -L "$id" ] || continue
-                  [ "$(readlink -f "$id")" = "$selected_device" ] || continue
-                  case "$id" in *-part[0-9]*) continue ;; esac
-                  printf "%s\n" "$id"
-                done | sort | head -n1
-              '
-          )"
+            read -r -p "Select the disk to erase [1-''${#disks[@]}]: " disk_selection
+            if [[ ! "$disk_selection" =~ ^[0-9]+$ ]] ||
+              (( disk_selection < 1 || disk_selection > ''${#disks[@]} )); then
+              printf 'Invalid disk selection; installation cancelled.\n' >&2
+              exit 1
+            fi
 
-          if [[ -n "$disk_id" ]]; then
-            disk_device="$disk_id"
-          else
-            printf '\nWARNING: no /dev/disk/by-id link found; using %s.\n' "$selected_device" >&2
-            disk_device="$selected_device"
-          fi
+            IFS=$'\t' read -r selected_device selected_size selected_model \
+              <<< "''${disks[$((disk_selection - 1))]}"
 
-          printf '\nSelected disk:\n'
-          printf '  Device: %s\n  Size:   %s\n  Model:  %s\n' \
-            "$disk_device" "$selected_size" "$selected_model"
-          printf '\nALL DATA ON THIS DISK WILL BE DESTROYED.\n'
-          read -r -p "Type the disk path exactly to continue: " disk_confirmation
-          if [[ "$disk_confirmation" != "$disk_device" ]]; then
-            printf 'Disk confirmation did not match; installation cancelled.\n' >&2
-            exit 1
-          fi
+            disk_id="$(
+              printf '%s\n' "$selected_device" |
+                ssh "''${ssh_args[@]}" "$target_host" '
+                  read -r selected_device
+                  for id in /dev/disk/by-id/*; do
+                    [ -L "$id" ] || continue
+                    [ "$(readlink -f "$id")" = "$selected_device" ] || continue
+                    case "$id" in *-part[0-9]*) continue ;; esac
+                    printf "%s\n" "$id"
+                  done | sort | head -n1
+                '
+            )"
 
-          export INSTALL_DISK_DEVICE="$disk_device"
+            if [[ -n "$disk_id" ]]; then
+              disk_device="$disk_id"
+            else
+              printf '\nWARNING: no /dev/disk/by-id link found; using %s.\n' "$selected_device" >&2
+              disk_device="$selected_device"
+            fi
 
-          nixos_anywhere_args=(
-            --option pure-eval false
-            --option eval-cache false
-            --flake "${self.outPath}#mochou@remote"
-            --target-host "$target_host"
-            --ssh-port "$ssh_port"
-            --post-kexec-ssh-port "$post_kexec_ssh_port"
-          )
+            printf '\nSelected disk:\n'
+            printf '  Device: %s\n  Size:   %s\n  Model:  %s\n' \
+              "$disk_device" "$selected_size" "$selected_model"
+            printf '\nALL DATA ON THIS DISK WILL BE DESTROYED.\n'
+            read -r -p "Type the disk path exactly to continue: " disk_confirmation
+            if [[ "$disk_confirmation" != "$disk_device" ]]; then
+              printf 'Disk confirmation did not match; installation cancelled.\n' >&2
+              exit 1
+            fi
 
-          exec nixos-anywhere "''${nixos_anywhere_args[@]}" "$@"
-        '';
-      };
-    in
-    lib.optionalAttrs
-      (builtins.elem system [
-        "x86_64-linux"
-        "aarch64-linux"
-        "x86_64-darwin"
-        "aarch64-darwin"
-      ])
-      {
-        remote_install = {
-          type = "app";
-          program = "${remoteInstall}/bin/remote_install";
-          meta.description = "Install the remote NixOS host using nixos-anywhere";
+            export INSTALL_DISK_DEVICE="$disk_device"
+
+            nixos_anywhere_args=(
+              --option pure-eval false
+              --option eval-cache false
+              --flake "${self.outPath}#$configuration"
+              --target-host "$target_host"
+              --ssh-port "$ssh_port"
+              --post-kexec-ssh-port "$post_kexec_ssh_port"
+            )
+
+            exec nixos-anywhere "''${nixos_anywhere_args[@]}" "$@"
+          '';
         };
-      };
+      in
+      lib.optionalAttrs
+        (builtins.elem system [
+          "x86_64-linux"
+          "aarch64-linux"
+          "x86_64-darwin"
+          "aarch64-darwin"
+        ])
+        {
+          remote_install = {
+            type = "app";
+            program = "${remoteInstall}/bin/remote_install";
+            meta.description = "Install a registered NixOS host using nixos-anywhere";
+          };
+        }
+    );
 
   den.schema.flake-system.includes = [ den.aspects.remote-install ];
 }

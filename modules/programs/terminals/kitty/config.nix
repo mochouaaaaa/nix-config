@@ -1,5 +1,5 @@
 {
-  den.aspects.programs.terminals.provides.kitty = {
+  den.aspects.programs.terminals.kitty = {
     persistHome.directories = [ ".config/kitty" ];
 
     homeManager =

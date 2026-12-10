@@ -1,6 +1,6 @@
 {
 
-  den.aspects.languages.python = {
+  den.aspects.development.languages.python = {
     persistHome.directories = [ ".local/share/uv" ];
 
     homeManager = { pkgs, lib, ... }: {
@@ -100,6 +100,7 @@
         ]))
       ];
 
+    jetbrains-casks = [ "pycharm" ];
     jetbrains-pkgs = { pkgs, ... }: [ pkgs.pycharm ];
 
   };

@@ -1,5 +1,5 @@
 {
-  den.aspects.services.provides.prometheus.node-exporter.nixos = {
+  den.aspects.services.prometheus.node-exporter.nixos = {
     services.prometheus.exporters.node = {
       enable = true;
       listenAddress = "0.0.0.0";

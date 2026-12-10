@@ -1,12 +1,14 @@
-{ den, ... }:
+{ den, inputs, ... }:
 {
   den.aspects = {
     desktop.sessions.umbriel = {
       includes = [
-        den.aspects.desktop-shell.provides.noctalia
+        den.aspects.desktop.shell.noctalia
+        den.aspects.desktop.shell.noctalia.umbriel
+        den.aspects.programs.input-methods.xremap.umbriel
       ];
 
-      homeManager = { inputs, ... }: {
+      homeManager = {
         imports = [
           inputs.luciole.homeModules.default
         ];

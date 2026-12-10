@@ -1,5 +1,5 @@
 {
-  den.aspects.editors.vscode.vscode-settings =
+  den.aspects.development.editors.vscode.vscode-settings =
     {
       config,
       ...
@@ -30,7 +30,6 @@
         };
         "explorer.excludeGitIgnore" = false;
 
-        "workbench.sideBar.location" = "right";
         "workbench.iconTheme" = "vscode-icons";
         "workbench.colorTheme" = "One Dark Pro";
         "workbench.tree.indent" = 22;
@@ -53,11 +52,17 @@
       }
     ];
 
-  den.aspects.darwin.vscode-settings = [
+  den.aspects.development.editors.vscode.includes = [
     {
-      "window.autoDetectColorScheme" = true;
-      "workbench.preferredLightColorTheme" = "Default Light+";
-      "workbench.preferredDarkColorTheme" = "One Dark Pro";
+      vscode-settings =
+        { pkgs, ... }:
+        pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+          {
+            "window.autoDetectColorScheme" = true;
+            "workbench.preferredLightColorTheme" = "Default Light+";
+            "workbench.preferredDarkColorTheme" = "One Dark Pro";
+          }
+        ];
     }
   ];
 }

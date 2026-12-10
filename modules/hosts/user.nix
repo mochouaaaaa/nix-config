@@ -1,21 +1,15 @@
-{ den, ... }: {
-  den.aspects.host.users = { user }: {
-    provides.to-users.user = {
-      description = "${user.userName}. up up up!";
-    };
-
-    nixos = { myvars, ... }: {
-      users.mutableUsers = false;
-      users.users.${user.userName} = {
+{ den, config, ... }:
+{
+  den.schema.host.includes = [
+    ({ user, ... }: {
+      nixos.users.users.${user.userName} = {
         group = "users";
-        inherit (myvars) initialHashedPassword;
+        initialHashedPassword = config.myvars.initialHashedPassword;
       };
-    };
+    })
+    den.aspects.host.users
+  ];
+  den.aspects.host.users = {
+    nixos.users.mutableUsers = false;
   };
-
-  den.default.user = {
-
-  };
-
-  den.schema.host.includes = [ den.aspects.host.users ];
 }

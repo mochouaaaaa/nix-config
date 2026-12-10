@@ -1,16 +1,22 @@
 {
-  den.aspects.programs.desktop.networking.provides.wireshark = { user, ... }: {
+  den.aspects.programs.desktop.networking.wireshark = {
+    includes = [
+      ({ user, ... }: {
+        nixos.users.users.${user.userName} = {
+          extraGroups = [ "wireshark" ];
+        };
+      })
+    ];
     nixos =
       { pkgs, ... }:
       {
         programs.wireshark.enable = true;
         environment.systemPackages = [ pkgs.wireshark-cli ];
         users.groups.wireshark = { };
-        users.users.${user.userName}.extraGroups = [ "wireshark" ];
       };
 
     # Wireshark's GUI package is temporarily disabled on macOS.
-    darwin = {
+    darwinApplications = {
       homebrew.casks = [ "wireshark-app" ];
     };
   };

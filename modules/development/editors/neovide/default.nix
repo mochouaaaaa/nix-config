@@ -1,5 +1,5 @@
 {
-  den.aspects.editors.provides.neovide.homeManager =
+  den.aspects.development.editors.neovide.homeManager =
     {
       lib,
       config,

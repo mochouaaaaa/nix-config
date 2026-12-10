@@ -1,5 +1,5 @@
 {
-  den.aspects.services.dns.provides.mosdns.nixos = _: {
+  den.aspects.services.dns.mosdns.nixos = _: {
     profiles.services.dns.mosdns = {
       settings.sequences = [
         {

@@ -1,6 +1,6 @@
 {
   den.aspects = {
-    editors.provides.neovim = {
+    development.editors.neovim = {
 
       homeManager = { pkgs, ... }: {
         programs.neovim.plugins = with pkgs.vimPlugins; [
