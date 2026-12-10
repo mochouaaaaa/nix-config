@@ -1,7 +1,16 @@
-{
+{ inputs, ... }: {
   den.aspects.services.proxy.dae-mihomo = {
 
     persist.directories = [ "/var/lib/private/mihomo" ];
+    persistHome.directories = [ ".local/state/sub-store" ];
+
+    homeManager = {
+      imports = [ inputs.mochou_nur.homeModules.sub-store ];
+      services.sub-store = {
+        enable = true;
+      };
+
+    };
 
     nixos =
       {

@@ -170,11 +170,11 @@
     },
     "den": {
       "locked": {
-        "lastModified": 1796775162,
-        "narHash": "sha256-otiN0+z3xsGJUXBlHgWttGhGe/elr17PmsUA0MR9kiw=",
+        "lastModified": 1796863620,
+        "narHash": "sha256-vht4rYaZglXIQoZeKWKlbLVju+ZpKL0vhCk1D0ZXZWA=",
         "owner": "denful",
         "repo": "den",
-        "rev": "d168e91af227b7976d8ce6d773d98cb728865f79",
+        "rev": "69269f94b2c9fabb1bb5ffefe9bbd3443a2a86b3",
         "type": "github"
       },
       "original": {
@@ -1817,20 +1817,23 @@
     },
     "mochou_nur": {
       "inputs": {
-        "nixpkgs": "nixpkgs_9"
+        "nixpkgs": [
+          "nixpkgs"
+        ]
       },
       "locked": {
-        "lastModified": 1794880135,
-        "narHash": "sha256-nU6lX3/VtOYNhybRkki4R6KEGIoWG0xEU3VvFkXbSUw=",
-        "owner": "mochouaaaaa",
-        "repo": "nur-packages",
-        "rev": "7e2d58633a90ae6e39a422f674b64ea92cc6660a",
-        "type": "github"
+        "lastModified": 1796912907,
+        "narHash": "sha256-itqw0i4Pp3BGJQOSfTAE8McUrCsGKNFLD83Xz3wLu7M=",
+        "ref": "refs/heads/main",
+        "rev": "f21d9720be3062925f6cdeb88d4c1b854cd4f4eb",
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/mochouaaaaa/nur-packages"
       },
       "original": {
-        "owner": "mochouaaaaa",
-        "repo": "nur-packages",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/mochouaaaaa/nur-packages"
       }
     },
     "mysecrets": {
@@ -2223,23 +2226,6 @@
     },
     "nixpkgs_10": {
       "locked": {
-        "lastModified": 1796122893,
-        "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
-        "ref": "nixpkgs-unstable",
-        "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
-        "shallow": true,
-        "type": "git",
-        "url": "https://gh-proxy.com/https://github.com/nixos/nixpkgs.git"
-      },
-      "original": {
-        "ref": "nixpkgs-unstable",
-        "shallow": true,
-        "type": "git",
-        "url": "https://gh-proxy.com/https://github.com/nixos/nixpkgs.git"
-      }
-    },
-    "nixpkgs_11": {
-      "locked": {
         "lastModified": 1790149054,
         "narHash": "sha256-FfjXg6mAzKQBCY+7V9keGWOXG4DV2Eym/qA987lFl8A=",
         "owner": "nixos",
@@ -2254,7 +2240,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_12": {
+    "nixpkgs_11": {
       "locked": {
         "lastModified": 1785747939,
         "narHash": "sha256-D740uKsMbgsfK2oaDenJLLPIZfq7W0/g4KN/Fls8eKs=",
@@ -2381,18 +2367,19 @@
     },
     "nixpkgs_9": {
       "locked": {
-        "lastModified": 1769433173,
-        "narHash": "sha256-Gf1dFYgD344WZ3q0LPlRoWaNdNQq8kSBDLEWulRQSEs=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "13b0f9e6ac78abbbb736c635d87845c4f4bee51b",
-        "type": "github"
+        "lastModified": 1796122893,
+        "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
+        "ref": "nixpkgs-unstable",
+        "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/nixos/nixpkgs.git"
       },
       "original": {
-        "owner": "NixOS",
         "ref": "nixpkgs-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://gh-proxy.com/https://github.com/nixos/nixpkgs.git"
       }
     },
     "nur": {
@@ -2566,7 +2553,7 @@
         "nixos-generators": "nixos-generators",
         "nixos-wsl": "nixos-wsl",
         "nixpak": "nixpak",
-        "nixpkgs": "nixpkgs_10",
+        "nixpkgs": "nixpkgs_9",
         "nixpkgs-darwin": "nixpkgs-darwin",
         "nixpkgs-master": "nixpkgs-master",
         "nixpkgs-stable": "nixpkgs-stable",
@@ -2748,7 +2735,7 @@
     },
     "treefmt-nix_5": {
       "inputs": {
-        "nixpkgs": "nixpkgs_11"
+        "nixpkgs": "nixpkgs_10"
       },
       "locked": {
         "lastModified": 1796276933,
@@ -2925,7 +2912,7 @@
       "inputs": {
         "crane": "crane_2",
         "flake-parts": "flake-parts_7",
-        "nixpkgs": "nixpkgs_12",
+        "nixpkgs": "nixpkgs_11",
         "xremap": "xremap"
       },
       "locked": {

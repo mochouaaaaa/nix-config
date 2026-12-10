@@ -79,7 +79,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mochou_nur = {
-      url = "github:mochouaaaaa/nur-packages";
+      url = "git+https://gh-proxy.com/https://github.com/mochouaaaaa/nur-packages?shallow=1";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Apple Silicon uses the current nixpkgs and nix-darwin inputs.
