@@ -9,12 +9,6 @@
     let
       cfg = config.profiles.services.proxy;
       hasMosdns = config.profiles.services.dns.mosdns.enable;
-      subscriptionFile = cfg.mihomo.subscriptionEnvironmentFile;
-      subscriptionCondition =
-        if subscriptionFile != null && subscriptionFile != "" then
-          subscriptionFile
-        else
-          "/run/agenix/subscription";
 
       mosdnsDNS = config.profiles.services.dns.listen;
       mihomoDNS = "${cfg.mihomo.address}:${toString cfg.mihomo.dns.listen}";
@@ -145,7 +139,6 @@
           description = "Select Dae DNS upstream based on MosDNS startup status";
           wants = lib.optional hasMosdns "mosdns.service";
           after = [ "mihomo.service" ] ++ lib.optional hasMosdns "mosdns.service";
-          unitConfig.ConditionPathExists = subscriptionCondition;
           serviceConfig = {
             Type = "oneshot";
             RuntimeDirectory = "dae";
@@ -163,7 +156,6 @@
           "mihomo.service"
         ];
         partOf = [ "mihomo.service" ];
-        unitConfig.ConditionPathExists = subscriptionCondition;
         serviceConfig.LoadCredential = lib.mkForce "config.dae:/run/dae/config.dae";
       };
 

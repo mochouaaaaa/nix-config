@@ -17,29 +17,19 @@
         pkgs,
         lib,
         config,
+        host,
         ...
       }:
       let
         cfg = config.profiles.services.proxy.mihomo;
-
-        hasSubscription = lib.hasAttrByPath [
-          "age"
-          "secrets"
-          "subscription"
-        ] config;
-
-        subscriptionFile = cfg.subscriptionEnvironmentFile;
-        hasSubscriptionFile = subscriptionFile != null && subscriptionFile != "";
-        subscriptionCondition =
-          if hasSubscriptionFile then subscriptionFile else "/run/agenix/subscription";
+        subStore = config.home-manager.users.${host.primaryUser}.services.sub-store or { };
+        subStoreHost = subStore.host or "127.0.0.1";
+        subStoreAddress = if lib.hasInfix ":" subStoreHost then "[${subStoreHost}]" else subStoreHost;
+        subStorePort = toString (subStore.port or 3000);
+        defaultSubscription = "http://${subStoreAddress}:${subStorePort}/download/collection/all?target=ClashMeta&prettyYaml=true";
       in
       {
         config = lib.mkMerge [
-          (lib.mkIf hasSubscription {
-            profiles.services.proxy.mihomo.subscriptionEnvironmentFile =
-              lib.mkDefault config.age.secrets.subscription.path;
-          })
-
           {
             profiles.services.dns = {
               mihomoSocksAddress = "${cfg.address}:${toString cfg.socks.port}";
@@ -76,14 +66,11 @@
 
               systemd.services.mihomo-config = {
                 description = "Generate Mihomo configuration";
-                unitConfig = {
-                  ConditionPathExists = subscriptionCondition;
-                };
+                partOf = [ "mihomo.service" ];
                 restartTriggers = [
                   config.services.mihomo.configFile
                   (builtins.toJSON {
                     inherit (cfg) address;
-                    subscription = cfg.subscriptionEnvironmentFile;
                     httpPort = cfg.http.port;
                     socksPort = cfg.socks.port;
                     dnsPort = cfg.dns.listen;
@@ -93,7 +80,6 @@
                 serviceConfig = {
                   Type = "oneshot";
                   RemainAfterExit = true;
-                  EnvironmentFile = lib.optional hasSubscriptionFile subscriptionFile;
 
                   Environment = [
                     "MIHOMO_HTTP_PORT=${toString cfg.http.port}"
@@ -117,7 +103,12 @@
                     template = Path("${config.services.mihomo.configFile}")
                     output = Path("/run/mihomo-config/config.yaml")
 
-                    envs = os.environ
+                    envs = dict(os.environ)
+                    default_subscription = ${builtins.toJSON defaultSubscription}
+                    envs["SUBSCRIPTION"] = os.getenv("SUBSCRIPTION", default_subscription)
+                    if not envs["SUBSCRIPTION"]:
+                        raise SystemExit("Empty Mihomo SUBSCRIPTION")
+
                     content = template.read_text()
                     content = Template(content).substitute(**envs)
 
@@ -151,11 +142,9 @@
               systemd.services.mihomo = {
                 requires = [ "mihomo-config.service" ];
                 after = [ "mihomo-config.service" ];
-                unitConfig = {
-                  ConditionPathExists = subscriptionCondition;
-                };
                 restartTriggers = [
                   config.services.mihomo.configFile
+                  defaultSubscription
                 ];
 
                 serviceConfig = {
