@@ -8,10 +8,7 @@
     let
       cfg = config.profiles.services.dns;
       hasEnvironmentFile = cfg.mosdns.environmentFile != null && cfg.mosdns.environmentFile != "";
-      hasMihomoSubscription =
-        config.profiles.services.proxy.mihomo.subscriptionEnvironmentFile != null
-        && config.profiles.services.proxy.mihomo.subscriptionEnvironmentFile != "";
-      mihomoAvailable = config.services.mihomo.enable && cfg.mihomoEnable && hasMihomoSubscription;
+      mihomoAvailable = config.services.mihomo.enable && cfg.mihomoEnable;
       dnsUsable = mihomoAvailable && cfg.mihomoDNSListen != null;
       socksUsable = mihomoAvailable && cfg.mihomoSocksAddress != null;
       proxyArgs =

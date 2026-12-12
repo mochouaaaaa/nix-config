@@ -11,9 +11,7 @@ _: {
           };
         };
 
-      provides.to-users = {
-        persistHome.directories = [ ".ollama" ];
-      };
+      persistHome.directories = [ ".ollama" ];
     };
   };
 }

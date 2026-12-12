@@ -1,10 +1,7 @@
 _: {
   den.aspects = {
     services.samba = {
-
-      provides.to-users = {
-        persistHome.directories = [ "Share/" ];
-      };
+      persistHome.directories = [ "Share/" ];
 
       nixos =
         {

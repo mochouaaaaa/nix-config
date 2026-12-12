@@ -96,16 +96,7 @@ _: {
           formatYaml = pkgs.formats.yaml { };
 
           cfg = config.profiles.services.dns.mosdns;
-          usesMihomo =
-            config.profiles.services.dns.mihomoEnable
-            && config.services.mihomo.enable
-            && config.profiles.services.proxy.mihomo.subscriptionEnvironmentFile != null;
-          subscriptionFile = config.profiles.services.proxy.mihomo.subscriptionEnvironmentFile;
-          subscriptionCondition =
-            if subscriptionFile != null && subscriptionFile != "" then
-              subscriptionFile
-            else
-              "/run/agenix/subscription";
+          usesMihomo = config.profiles.services.dns.mihomoEnable && config.services.mihomo.enable;
           hasEnvironmentFile = cfg.environmentFile != null && cfg.environmentFile != "";
         in
         {
@@ -147,9 +138,7 @@ _: {
                   unitConfig = {
                     StartLimitIntervalSec = 5;
                     StartLimitBurst = 10;
-                    ConditionPathExists =
-                      lib.optional hasEnvironmentFile cfg.environmentFile
-                      ++ lib.optional usesMihomo subscriptionCondition;
+                    ConditionPathExists = lib.optional hasEnvironmentFile cfg.environmentFile;
                   };
 
                   preStart = "${pkgs.writeScript "config-generator" ''
