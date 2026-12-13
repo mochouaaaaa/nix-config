@@ -23,6 +23,10 @@
           "icons/hicolor/scalable/status/fcitx_rime_latin_upper.svg".source = ./fcitx_rime_latin_upper.svg;
         };
 
+        programs.kitty.extraConfig = ''
+          watcher ~/.config/kitty/scripts/fcitx_tab_state.py
+        '';
+
         i18n.inputMethod = {
           enable = true;
           type = "fcitx5";
@@ -87,6 +91,7 @@
             };
           };
         };
+
         profiles.rime.fcitx5CustomYaml =
           let
             ascii = {

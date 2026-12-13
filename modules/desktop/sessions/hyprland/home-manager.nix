@@ -14,6 +14,7 @@
           lib,
           pkgs,
           config,
+          host,
           osConfig ? null,
           ...
         }:
@@ -21,6 +22,7 @@
           systemHyprland = if osConfig == null then { } else osConfig.programs.hyprland or { };
           managedByNixos = systemHyprland.enable or false;
           withUWSM = managedByNixos && systemHyprland.withUWSM;
+          displays = host.desktop.displays or [ ];
         in
         lib.mkMerge [
           {
@@ -49,6 +51,25 @@
             wayland.windowManager.hyprland = {
               enable = true;
               xwayland.enable = true;
+              settings = lib.optionalAttrs (displays != [ ]) {
+                monitor =
+                  map (display: {
+                    output = display.name;
+                    inherit (display) mode scale;
+                    position = "auto";
+                    bitdepth = 10;
+                    cm = "auto";
+                  }) displays
+                  ++ [
+                    {
+                      output = "";
+                      mode = "preferred";
+                      position = "auto";
+                      scale = 1;
+                    }
+                  ];
+                config.xwayland.force_zero_scaling = true;
+              };
               systemd = {
                 enable = true;
                 variables = [ "--all" ];
@@ -56,6 +77,10 @@
               };
               configType = "lua";
               extraConfig = lib.mkBefore ''
+                ${lib.optionalString (displays != [ ]) ''
+                  -- Home Manager has already registered the monitor settings above.
+                  package.loaded["modules.monitors"] = true
+                ''}
                 require("init")
 
                 hl.config({

@@ -1,10 +1,10 @@
 { inputs, den, ... }: {
 
-  den.default.homeManager = { lib, ... }: {
+  den.default.homeManager = { lib, pkgs, ... }: {
     options.profiles.fonts = {
       default = lib.mkOption {
         type = lib.types.str;
-        default = "Monaco Nerd Font";
+        default = if pkgs.stdenv.hostPlatform.isDarwin then "Fira Code" else "Monaco Nerd Font";
       };
       serif = lib.mkOption {
         type = lib.types.str;
@@ -56,7 +56,6 @@
           config = {
             home.packages =
               (with pkgs; [
-                inputs.mochou_nur.packages.${pkgs.stdenv.hostPlatform.system}.fonts.monaco
                 maple-mono.opentype
                 inter
 
@@ -73,6 +72,7 @@
                 source-han-serif
               ])
               ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+                inputs.mochou_nur.packages.${pkgs.stdenv.hostPlatform.system}.fonts.monaco
                 inputs.apple-emoji-font.packages.${pkgs.stdenv.hostPlatform.system}.apple-emoji-linux
               ];
 
@@ -121,7 +121,6 @@
 
       darwin = { pkgs, ... }: {
         fonts.packages = with pkgs; [
-          inputs.mochou_nur.packages.${pkgs.stdenv.hostPlatform.system}.fonts.monaco
           maple-mono.CN
 
           # UI
