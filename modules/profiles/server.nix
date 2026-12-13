@@ -1,10 +1,13 @@
-{ den, ... }:
+{ den, lib, ... }:
 {
   den.aspects.profiles.server = {
     base.includes = [
       den.aspects.profiles.base
       den.aspects.profiles.cli.system
     ];
+    base.nixos = { pkgs, ... }: {
+      boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_6_18;
+    };
 
     development =
       {

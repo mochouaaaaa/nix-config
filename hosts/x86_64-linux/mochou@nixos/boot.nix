@@ -8,12 +8,8 @@
       boot = {
 
         initrd = {
-          kernelModules = [ "amdgpu" ];
           systemd.emergencyAccess = true;
         };
-
-        # kernelPackages = pkgs.linuxPackages_latest;
-        kernelPackages = pkgs.linuxPackages_zen;
 
         kernelModules = [
           "vfio-pci"
@@ -42,24 +38,6 @@
             canTouchEfiVariables = true;
             efiSysMountPoint = "/boot";
           };
-        };
-      };
-
-      services.xserver = {
-        videoDrivers = [ "amdgpu" ];
-      };
-
-      hardware = {
-        amdgpu = {
-          opencl.enable = true;
-          initrd.enable = true;
-          overdrive.enable = true;
-        };
-        graphics = {
-          enable = true;
-          extraPackages = with pkgs; [
-            rocmPackages.clr.icd
-          ];
         };
       };
 

@@ -1,4 +1,19 @@
-{ den, ... }: {
+{ den, lib, ... }: {
+  den.schema.host.includes = [ den.aspects.hardware.amdgpu ];
+
+  den.aspects.hardware.amdgpu =
+    { host, ... }:
+    lib.optionalAttrs (host.cpuVendor == "amd") {
+      nixos = {
+        hardware.amdgpu = {
+          opencl.enable = lib.mkDefault true;
+          initrd.enable = lib.mkDefault true;
+          overdrive.enable = lib.mkDefault true;
+        };
+        services.xserver.videoDrivers = lib.mkDefault [ "amdgpu" ];
+      };
+    };
+
   # Keep the default collection explicit when new hardware aspects are added.
   den.aspects.hardware.all.includes = [
     den.aspects.hardware.desktop
