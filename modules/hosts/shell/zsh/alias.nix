@@ -17,7 +17,7 @@
 
               text = ''
                 if [[ $# -eq 0 ]]; then
-                  echo "Usage: bak <file...> [--suffix SUFFIX]" >&2
+                  echo "Usage: bak <file-or-directory...> [--suffix SUFFIX]" >&2
                   exit 1
                 fi
 
@@ -39,12 +39,13 @@
                 done
 
                 if [[ ''${#files[@]} -eq 0 ]]; then
-                  echo "Error: no files specified" >&2
+                  echo "Error: no files or directories specified" >&2
                   exit 1
                 fi
 
                 for file in "''${files[@]}"; do
-                  cp -iv -- "$file" "$file.$suffix"
+                  backup="''${file%/}.$suffix"
+                  cp -HRivT -- "$file" "$backup"
                 done
               '';
             })
