@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects = {
-    agents = {
+    development.codeing = {
       codex = {
         persistHome.directories = [ ".config/codex" ];
 

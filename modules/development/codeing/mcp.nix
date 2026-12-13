@@ -1,5 +1,5 @@
 { inputs, ... }: {
-  den.aspects.agents.mcp = {
+  den.aspects.development.codeing.mcp = {
 
     persistHome.directories = [ ".cc-switch" ];
 
