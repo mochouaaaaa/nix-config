@@ -1,11 +1,42 @@
-{ den, inputs, ... }:
+{
+  den,
+  inputs,
+  ...
+}:
 {
   # Guest defaults are shared by independent hosts; host stateVersion stays explicit.
   den.aspects.profiles.microvm.base = {
     includes = [
       den.aspects.profiles.server.base
-      den.aspects.openssh
     ];
+    microvm =
+      { lib, ... }:
+      {
+        microvm = {
+          hypervisor = lib.mkDefault "qemu";
+          vcpu = lib.mkDefault 2;
+          mem = lib.mkDefault 4048;
+          storeOnDisk = lib.mkDefault false;
+          writableStoreOverlay = lib.mkDefault "/nix/.rw-store";
+          interfaces = lib.mkDefault [
+            {
+              type = "user";
+              id = "usernet";
+              mac = "02:00:00:00:00:01";
+            }
+          ];
+          shares = lib.mkDefault [
+            {
+              source = "/nix/store";
+              mountPoint = "/nix/.ro-store";
+              tag = "ro-store";
+              proto = "9p";
+              readOnly = true;
+            }
+          ];
+        };
+      };
+
     nixos =
       {
         config,
@@ -31,32 +62,9 @@
           ];
           neededForBoot = true;
         };
-        microvm = {
-          hypervisor = lib.mkDefault "qemu";
-          vcpu = lib.mkDefault 2;
-          mem = lib.mkDefault 4048;
-          storeOnDisk = lib.mkDefault false;
-          # Upstream registration uses postBootCommands, which nixos-init cannot run.
-          registerClosure = lib.mkDefault (!config.system.nixos-init.enable);
-          kernelParams = lib.mkIf registerViaSystemd [ "regInfo=${registration}/registration" ];
-          writableStoreOverlay = lib.mkDefault "/nix/.rw-store";
-          interfaces = lib.mkDefault [
-            {
-              type = "user";
-              id = "usernet";
-              mac = "02:00:00:00:00:01";
-            }
-          ];
-          shares = lib.mkDefault [
-            {
-              source = "/nix/store";
-              mountPoint = "/nix/.ro-store";
-              tag = "ro-store";
-              proto = "9p";
-              readOnly = true;
-            }
-          ];
-        };
+        # Upstream registration uses postBootCommands, which nixos-init cannot run.
+        microvm.registerClosure = lib.mkDefault (!config.system.nixos-init.enable);
+        microvm.kernelParams = lib.mkIf registerViaSystemd [ "regInfo=${registration}/registration" ];
         systemd.services.microvm-register-closure = lib.mkIf registerViaSystemd {
           description = "Register the MicroVM system closure in the guest Nix database";
           wantedBy = [ "multi-user.target" ];
@@ -100,17 +108,22 @@
       den.aspects.profiles.microvm.base
       # den.aspects.preservation
     ];
-    nixos = { host, lib, ... }: {
-      # The writable store, Nix database and preservation root live on one guest disk.
-      microvm.volumes = lib.mkDefault [
-        {
-          image = "${host.hostName}-nix.img";
-          mountPoint = "/nix";
-          label = "microvm-nix";
-          size = 4096;
-        }
-      ];
-      fileSystems."/nix".neededForBoot = true;
-    };
+    microvm =
+      {
+        host,
+        lib,
+        ...
+      }:
+      {
+        microvm.volumes = lib.mkDefault [
+          {
+            image = "${host.hostName}-nix.img";
+            mountPoint = "/nix";
+            label = "microvm-nix";
+            size = 4096;
+          }
+        ];
+      };
+    nixos.fileSystems."/nix".neededForBoot = true;
   };
 }
