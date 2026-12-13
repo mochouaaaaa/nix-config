@@ -1,6 +1,1 @@
-{
-  host.settings.security.agenix = {
-    darwinHostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEJkVeApTi4ZfRumqsDxKkWd/mPgppuK0dKaapV5OHRI";
-    homeManagerHostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJyTnhFwOTyrb2gMvEyV6I83L7Xrek8bnzcg2FW6UahY";
-  };
-}
+{ }
