@@ -1,5 +1,5 @@
 { den, ... }: {
-  # Hosts explicitly assign this role; identity and credentials are separate choices.
+  # The user schema attaches this common profile to every user.
   den.aspects.profiles.personal.includes = [
     den.aspects.shell.zsh
     den.aspects.home.git

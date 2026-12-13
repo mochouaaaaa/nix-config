@@ -45,7 +45,7 @@ let
   ];
 in
 {
-  # Shared with standalone homes (modules/den/homes.nix).
+  # Shared with standalone homes (modules/den/default.nix).
   den.lib.nixpkgs = { inherit config common; };
   den.schema.host.includes = [ den.aspects.nixpkgs ];
 
@@ -68,7 +68,7 @@ in
 
     homeManager =
       { lib, osConfig, ... }:
-      lib.optionalAttrs (osConfig == null || !osConfig.home-manager.useGlobalPkgs) {
+      lib.optionalAttrs (!(osConfig.home-manager.useGlobalPkgs or false)) {
         nixpkgs = {
           inherit config;
           overlays = [ common ];

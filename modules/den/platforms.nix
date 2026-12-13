@@ -17,6 +17,7 @@ in
   den.classes = {
     hmDarwin.description = "Darwin Home Manager configuration";
     hmLinux.description = "Linux Home Manager configuration";
+    microvm.description = "MicroVM guest configuration";
     darwinApplications.description = "Applications requested by a user and installed by their Darwin host";
   };
 
@@ -32,6 +33,18 @@ in
         path = [ ];
       }
     );
+
+  den.policies.microvm-to-nixos =
+    { host, ... }:
+    lib.optional (host.class == "nixos") (
+      den.lib.policy.route {
+        fromClass = "microvm";
+        intoClass = "nixos";
+        path = [ ];
+      }
+    );
+
+  den.schema.host.includes = [ den.policies.microvm-to-nixos ];
 
   den.policies.darwin-applications =
     { host, user, ... }@ctx:
@@ -52,16 +65,20 @@ in
     ];
 
     imports = [
-      ({ host, ... }: {
-        classes = lib.mkDefault (
-          [
-            "user"
-            "homeManager"
-            (platformClass (host.system or null))
-          ]
-          ++ lib.optional ((host.class or null) == "darwin") "darwinApplications"
-        );
-      })
+      (
+        { host, ... }:
+        let
+          integrated = (host.homeManagerMode or "integrated") == "integrated";
+        in
+        {
+          classes = lib.mkDefault (
+            [ "user" ]
+            ++ lib.optional integrated "homeManager"
+            ++ [ (platformClass (host.system or null)) ]
+            ++ lib.optional ((host.class or null) == "darwin") "darwinApplications"
+          );
+        }
+      )
     ];
   };
 }

@@ -138,11 +138,21 @@ in
 
   den.aspects.development.languages.nix.includes = [
     (
-      { host, ... }:
+      {
+        host,
+        home ? null,
+        ...
+      }:
+      let
+        context = {
+          inherit host;
+        }
+        // lib.optionalAttrs (home != null) { homeName = home.name; };
+      in
       {
         homeManager.imports = [
-          (mkVSCodeNixdConfig { inherit host; })
-          (mkNeovimNixdConfig { inherit host; })
+          (mkVSCodeNixdConfig context)
+          (mkNeovimNixdConfig context)
         ];
       }
     )

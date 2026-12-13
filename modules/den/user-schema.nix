@@ -20,16 +20,6 @@ in
           default = [ ];
           description = "Extra role aspects; profiles.personal is always included.";
         };
-        options.ageRecipient = lib.mkOption {
-          type = lib.types.nullOr lib.types.str;
-          default = null;
-          description = "This user's agenix-rekey recipient; the primary user may inherit the host setting.";
-        };
-        options.secrets = lib.mkOption {
-          type = lib.types.attrsOf lib.types.attrs;
-          default = { };
-          description = "Home Manager secrets belonging to this user.";
-        };
         options.identity = lib.mkOption {
           default = { };
           type = lib.types.submodule {

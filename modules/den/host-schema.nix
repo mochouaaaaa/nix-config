@@ -25,18 +25,16 @@
         default = null;
         description = "Primary administrator; other users do not inherit administrator privileges.";
       };
-      options.desktop.session = lib.mkOption {
-        type = lib.types.nullOr (
-          lib.types.enum [
-            "hyprland"
-            "niri"
-            "umbriel"
-            "kde"
-            "cosmic"
-          ]
-        );
-        default = null;
-        description = "Linux desktop session; required by NixOS workstation profiles.";
+      options.homeManagerMode = lib.mkOption {
+        type = lib.types.enum [
+          "integrated"
+          "standalone"
+        ];
+        default = "integrated";
+        description = ''
+          Whether Home Manager is managed with the host system or through the
+          standalone homeConfigurations output.
+        '';
       };
       config = {
         # den key is the bare host name; flake outputs keep <user>@<host>.
