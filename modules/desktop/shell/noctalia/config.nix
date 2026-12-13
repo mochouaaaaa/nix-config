@@ -39,6 +39,18 @@ _: {
             sunrise = "";
             sunset = "";
           };
+          calendar = {
+            dedupe_events = true;
+            enabled = true;
+            account.calendar_icloud = {
+              type = "vdir";
+            };
+          };
+          control_center = {
+            hide_past_events = true;
+            show_events_location = true;
+            show_week_numbers = true;
+          };
         };
       };
     };

@@ -35,8 +35,9 @@
     gaming.includes = [ programs.desktop.gaming ];
     remote.includes = [ programs.desktop.remote ];
     email.includes = [
-      (programs.desktop.email.selected { enabled = [ "evolution" ]; })
+      (programs.desktop.email.selected { enabled = [ "aerion" ]; })
     ];
+    calendar.includes = [ programs.desktop.calendar ];
     api-clients.includes = [ programs.desktop.api-clients ];
     security.includes = [
       (programs.desktop.security.selected {
@@ -77,6 +78,7 @@
       gaming
       remote
       email
+      calendar
       api-clients
       security
       database

@@ -1,18 +1,10 @@
-{ den, ... }:
 {
-  den.aspects = {
-    programs.desktop.email.evolution = {
-      includes = [ den.aspects.programs.desktop.email.evolution-system ];
-      homeManager.xdg.mimeApps.defaultApplications."x-scheme-handler/mailto" =
-        "org.gnome.Evolution.desktop";
-      persistHome.directories = [
-        ".config/evolution"
-        ".local/share/evolution"
-        ".cache/evolution"
-      ];
-    };
+  den.aspects.programs.desktop.email.evolution = {
 
-    programs.desktop.email.evolution-system.nixos =
+    homeManager.xdg.mimeApps.defaultApplications."x-scheme-handler/mailto" =
+      "org.gnome.Evolution.desktop";
+
+    nixos =
       {
         pkgs,
         ...
@@ -23,6 +15,12 @@
           plugins = [ pkgs.evolution-ews ];
         };
       };
+
+    persistHome.directories = [
+      ".config/evolution"
+      ".local/share/evolution"
+      ".cache/evolution"
+    ];
 
   };
 }
