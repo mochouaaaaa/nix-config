@@ -46,7 +46,7 @@
             type = lib.types.nullOr lib.types.str;
             default = null;
             internal = true;
-            description = "Agenix environment file required by MosDNS.";
+            description = "Environment file required by MosDNS.";
           };
         };
 
