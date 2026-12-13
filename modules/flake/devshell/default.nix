@@ -18,6 +18,8 @@
           name = "nix flake";
           packages = [
             pkgs.just
+            pkgs.sops
+            pkgs.age
             pkgs.statix
             pkgs.deadnix
           ]

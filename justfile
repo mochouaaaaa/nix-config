@@ -368,8 +368,8 @@ store-optimize:
 dev:
     nix develop "{{FLAKE}}"
 
-# Enter the dedicated Agenix environment with age and agenix-rekey available.
+# Enter the dedicated SOPS environment with SOPS and age available.
 [group('devShell')]
-agenix:
-    nix develop "{{FLAKE}}#agenix"
+sops:
+    nix develop "{{FLAKE}}#sops"
 
