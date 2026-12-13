@@ -1,20 +1,29 @@
 { den, ... }:
 {
   host.cpuVendor = "amd";
+  host.desktop = {
+    session = "hyprland";
+    displays = [
+      {
+        name = "DP-1";
+        mode = "3840x2160@60";
+        scale = 1.5;
+      }
+    ];
+  };
 
   host.settings.deploy.enable = true;
 
   includes = with den.aspects; [
     host.networking.iwd-networkd
-    core.compat.wine
-    core.boot.limine
     profiles.workstation.full
 
-    security.agenix
+    security.sops
     preservation
     core.compat.fhs
 
-    agents.all
+    development.codeing.all
+    services.ollama
     (services.dns.selected { enabled = [ "mosdns" ]; })
     (services.proxy.selected { enabled = [ "dae-mihomo" ]; })
     (services.virtualisation.microvm {
@@ -29,12 +38,12 @@
     profiles.server.monitoring
     (profiles.server.workloads {
       services = [
-        "avahi"
-        "ftp"
-        "nginx"
-        "ollama"
+        # "avahi"
+        # "ftp"
+        # "nginx"
+        # "ollama"
         "samba"
-        "uptermd"
+        # "uptermd"
       ];
     })
     hardware.all

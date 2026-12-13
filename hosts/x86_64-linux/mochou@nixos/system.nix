@@ -1,6 +1,5 @@
 { userName, ... }:
 {
-  host.desktop.session = "hyprland";
   ${userName}.homeManager = { pkgs, ... }: {
     services.ollama = {
       package = pkgs.ollama-rocm;

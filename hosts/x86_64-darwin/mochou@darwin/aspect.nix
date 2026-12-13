@@ -3,8 +3,8 @@
   host.settings.deploy.enable = true;
 
   includes = with den.aspects; [
-    # security.agenix
-    agents.all
+    security.sops
+    development.codeing.all
     (profiles.workstation.development {
       applications = with den.aspects.profiles.desktop.apps; [
         darwin.inputs

@@ -9,11 +9,13 @@
 
       "https://cache.nixos.org?priority=20"
       "https://nix-community.cachix.org?priority=21"
+      "https://cache.lantian.pub/lantian"
     ];
 
     extra-trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
     ];
   };
 
@@ -57,8 +59,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    agenix.url = "github:ryantm/agenix";
-    agenix-rekey.url = "github:oddlama/agenix-rekey";
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # home-manager, used for managing user configuration
     home-manager = {
@@ -175,6 +179,7 @@
       inputs.home-manager.follows = "home-manager";
     };
 
+    nix-cachyos-kernel.url = "git+https://gh-proxy.com/https://github.com/xddxdd/nix-cachyos-kernel.git?ref=release&shallow=1";
     # desktop components
     cosmic-manager = {
       url = "github:HeitorAugustoLN/cosmic-manager";
@@ -193,10 +198,6 @@
       };
     };
 
-    mysecrets = {
-      url = "git+ssh://git@github.com/mochouaaaaa/secrets.git?shallow=1";
-      flake = false;
-    };
   };
 
   outputs =
