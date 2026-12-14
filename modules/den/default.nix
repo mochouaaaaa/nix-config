@@ -2,11 +2,13 @@
   den,
   lib,
   inputs,
+  platform,
+  projectRoot,
   config,
   ...
 }:
 let
-  hostsDir = ../../hosts;
+  hostsDir = projectRoot + "/hosts";
 
   directories = path: lib.filterAttrs (_: type: type == "directory") (builtins.readDir path);
 
@@ -74,10 +76,14 @@ let
       );
     };
 
+  hostSystems = lib.filterAttrs (system: _: lib.hasSuffix "-${platform}" system) (
+    directories hostsDir
+  );
+
   hosts = lib.concatLists (
     lib.mapAttrsToList (
       system: _: lib.mapAttrsToList (name: _: mkHost system name) (directories (hostsDir + "/${system}"))
-    ) (directories hostsDir)
+    ) hostSystems
   );
 
   names = map (host: host.hostName) hosts;

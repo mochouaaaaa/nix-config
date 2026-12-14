@@ -12,11 +12,7 @@
     withSystem system (
       { pkgs, ... }:
       let
-        nixosAnywhere =
-          if system == "x86_64-darwin" then
-            pkgs.nixos-anywhere
-          else
-            inputs.nixos-anywhere.packages.${system}.nixos-anywhere;
+        nixosAnywhere = inputs.nixos-anywhere.packages.${system}.nixos-anywhere;
 
         remoteInstall = pkgs.writeShellApplication {
           name = "remote_install";
@@ -140,8 +136,6 @@
         (builtins.elem system [
           "x86_64-linux"
           "aarch64-linux"
-          "x86_64-darwin"
-          "aarch64-darwin"
         ])
         {
           remote_install = {

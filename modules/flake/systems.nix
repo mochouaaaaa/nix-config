@@ -1,4 +1,9 @@
-{ inputs, lib, ... }:
+{
+  inputs,
+  platform,
+  lib,
+  ...
+}:
 {
   options.flake.lib = lib.mkOption {
     type = lib.types.lazyAttrsOf (lib.types.uniq lib.types.raw);
@@ -7,7 +12,17 @@
   };
 
   config = {
-    systems = import inputs.systems;
+    systems =
+      if platform == "darwin" then
+        [
+          "x86_64-darwin"
+          "aarch64-darwin"
+        ]
+      else
+        [
+          "x86_64-linux"
+          "aarch64-linux"
+        ];
 
     # Keep flake-parts' third-party modules on the matching package set.
     # Project packages, apps, checks and devShells are emitted by Den directly.

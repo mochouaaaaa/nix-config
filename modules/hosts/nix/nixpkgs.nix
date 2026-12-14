@@ -35,6 +35,15 @@ let
           unstable = pinnedDarwin;
           master = pinnedDarwin;
         }
+      else if lib.hasSuffix "-darwin" system then
+        let
+          current = channel inputs.nixpkgs;
+        in
+        {
+          stable = current;
+          unstable = current;
+          master = current;
+        }
       else
         {
           stable = channel inputs.nixpkgs-stable;

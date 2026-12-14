@@ -1,6 +1,13 @@
-{ den, lib, ... }:
+{
+  den,
+  lib,
+  projectRoot,
+  platform,
+  ...
+}:
 let
-  flakeExpr = "(builtins.getFlake (toString ./.))";
+  flakePath = projectRoot + "/flakes/${platform}";
+  flakeExpr = "(builtins.getFlake ${builtins.toJSON (toString flakePath)})";
 
   nixdExpressions =
     {
