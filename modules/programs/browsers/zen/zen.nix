@@ -64,13 +64,16 @@
         lib,
         ...
       }:
+      let
+        profile = config.programs.zen-browser.profiles.${user.userName};
+      in
       {
         imports = [ inputs.zen-browser.homeModules.beta ];
 
         programs.zen-browser = {
           enable = true;
 
-          profiles.${user.userName} = rec {
+          profiles.${user.userName} = {
             settings = {
               "browser.startup.page" = 3;
               "ui.theme" = "system";
@@ -95,7 +98,6 @@
             spacesForce = true;
             spaces = {
               "Rendezvous" = {
-                id = "572910e1-4468-4832-a869-0b3a93e2f165";
                 icon = "🎭";
                 position = 1000;
                 theme = lib.mkForce {
@@ -109,8 +111,7 @@
             pinsForce = true;
             pins = {
               "GitHub" = {
-                id = "48e8a119-5a14-4826-9545-91c8e8dd3bf6";
-                workspace = spaces."Rendezvous".id;
+                workspace = profile.spaces."Rendezvous".id;
                 url = "https://github.com";
                 position = 101;
                 isEssential = false;
@@ -139,8 +140,7 @@
           };
 
           # Zen ships its translations. Apply the locale to browser-created profiles too.
-          policies.RequestedLocales =
-            config.programs.zen-browser.profiles.${config.home.username}.settings."intl.locale.requested";
+          policies.RequestedLocales = profile.settings."intl.locale.requested";
         };
       };
   };
