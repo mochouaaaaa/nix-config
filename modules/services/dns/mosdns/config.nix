@@ -117,12 +117,6 @@ _: {
               profiles.services.dns.mosdns.enable = true;
               networking.firewall.allowedTCPPorts = [ 8335 ];
 
-              services.resolved.settings.Resolve = lib.mkIf config.services.resolved.enable {
-                DNS = [ config.profiles.services.dns.listen ];
-                # Prefer MosDNS over DNS servers from ordinary default-route links.
-                Domains = [ "~." ];
-              };
-
               systemd.services.mosdns =
                 let
                   modsndYaml = formatYaml.generate "mosdns.yaml" mosdnsSettings;
