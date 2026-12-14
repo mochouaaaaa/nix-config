@@ -6,7 +6,6 @@
   den.quirks.emacs-settings.description = "Emacs settings attrsets";
 
   den.quirks.neovim-plugins.description = "Neovim plugins packages";
-  den.quirks.jetbrains-casks.description = "JetBrains applications on macOS";
   den.quirks.jetbrains-pkgs.description = "JetBrains packages";
 
   den.aspects.development.languages =

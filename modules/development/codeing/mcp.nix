@@ -3,6 +3,13 @@
 
     persistHome.directories = [ ".cc-switch" ];
 
+    hmDarwin = { lib, ... }: {
+      mcp-servers.programs = {
+        serena.enable = lib.mkForce false;
+        git.enable = lib.mkForce false;
+      };
+    };
+
     homeManager = { pkgs, lib, ... }: {
       imports = [ inputs.mcp-servers-nix.homeManagerModules.default ];
 

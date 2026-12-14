@@ -10,11 +10,6 @@
 
     includes = [
       (den.lib.policy.when ({ hasAspect, ... }: hasAspect den.aspects.profiles.desktop.session) {
-        darwinApplications =
-          { lib, jetbrains-casks, ... }:
-          {
-            homebrew.casks = lib.unique (lib.flatten jetbrains-casks);
-          };
 
         homeManager =
           {

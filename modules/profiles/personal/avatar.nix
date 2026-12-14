@@ -6,7 +6,7 @@
 
   den.aspects.profiles.personal.includes = [
     (den.lib.policy.when ({ hasAspect, ... }: hasAspect den.aspects.profiles.desktop.session) {
-      homeManager =
+      hmLinux =
         {
           pkgs,
           user,

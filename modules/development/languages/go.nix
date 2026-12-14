@@ -30,7 +30,6 @@
 
     };
 
-    jetbrains-casks = [ "goland" ];
     jetbrains-pkgs = { pkgs, ... }: [ pkgs.goland ];
     vscode-settings = [
       {

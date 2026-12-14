@@ -153,7 +153,7 @@ build:
 [group('system')]
 [macos]
 build:
-    {{NIX_ALLOW}} nh darwin build "{{FLAKE}}" -H "{{HOST}}" -- --impure
+    {{NIX_ALLOW}} nh darwin build "{{FLAKE}}" -H "{{HOST}}" -o "{{ROOT}}/result" -- --impure
 
 # Build and activate the selected NixOS configuration immediately.
 [group('system')]

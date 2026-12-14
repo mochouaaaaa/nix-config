@@ -100,7 +100,6 @@
         ]))
       ];
 
-    jetbrains-casks = [ "pycharm" ];
     jetbrains-pkgs = { pkgs, ... }: [ pkgs.pycharm ];
 
   };
