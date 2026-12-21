@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
   den.aspects.desktop.launcher.vicinae = {
-    sopsHmLinux =
+    sopsHmLinux.module =
       { config, ... }:
       let
         extensions = config.profiles.vicinae.extensions;

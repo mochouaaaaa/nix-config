@@ -4,7 +4,7 @@
     persist.directories = [ "/var/lib/private/mihomo" ];
     persistHome.directories = [ ".local/state/sub-store" ];
 
-    sopsNixos.sops.secrets.subscription = { };
+    sopsNixos.module.sops.secrets.subscription = { };
 
     homeManager = {
       imports = [ inputs.mochou_nur.homeModules.sub-store ];

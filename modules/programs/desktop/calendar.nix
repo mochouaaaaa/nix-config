@@ -5,7 +5,7 @@
       ".local/share/vdirsyncer"
     ];
 
-    sopsHmLinux = { config, pkgs, ... }: {
+    sopsHmLinux.module = { config, pkgs, ... }: {
       sops.secrets.caldav_icloud.key = "home/caldav_icloud";
       accounts.calendar.accounts.icloud.remote.passwordCommand = [
         "${pkgs.coreutils}/bin/cat"

@@ -8,7 +8,7 @@ _: {
         ".local/nvim/catppuccin"
       ];
 
-      sopsHome = { config, ... }: {
+      sopsHome.module = { config, ... }: {
         sops.secrets.fittencode = {
           key = "home/fittencode";
           path = "${config.xdg.dataHome}/nvim/fittencode/api_key.json";

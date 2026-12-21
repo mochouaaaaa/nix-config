@@ -1,34 +1,21 @@
-{ den, lib, ... }:
 let
-  route =
-    fromClass: intoClass:
-    den.lib.policy.route {
-      inherit fromClass intoClass;
-      path = [ ];
-    };
+  # Keep config-dependent modules opaque to Den until the target module system evaluates them.
+  collect = entries: {
+    imports = map (entry: entry.module) entries;
+  };
 in
 {
-  den.classes = {
+  den.quirks = {
     sopsNixos.description = "NixOS modules requiring SOPS.";
     sopsDarwin.description = "nix-darwin modules requiring SOPS.";
-    sopsHome.description = "Home Manager configuration requiring SOPS.";
-    sopsHmLinux.description = "Linux-only Home Manager configuration requiring SOPS.";
+    sopsHome.description = "Home Manager modules requiring SOPS.";
+    sopsHmLinux.description = "Linux-only Home Manager modules requiring SOPS.";
   };
 
-  den.policies.sops-system =
-    { host, ... }:
-    lib.optional (host.class == "nixos") (route "sopsNixos" "nixos")
-    ++ lib.optional (host.class == "darwin") (route "sopsDarwin" "darwin");
-
-  den.policies.sops-home =
-    # Den matches the user context by the policy argument names.
-    # deadnix: skip
-    { host, user, ... }:
-    [ (route "sopsHome" "homeManager") ]
-    ++ lib.optional (host.class == "nixos") (route "sopsHmLinux" "homeManager");
-
-  den.aspects.security.sops.collect.includes = [
-    den.policies.sops-system
-    den.policies.sops-home
-  ];
+  den.aspects.security.sops.collect = {
+    nixos = { sopsNixos, ... }: collect sopsNixos;
+    darwin = { sopsDarwin, ... }: collect sopsDarwin;
+    homeManager = { sopsHome, ... }: collect sopsHome;
+    hmLinux = { sopsHmLinux, ... }: collect sopsHmLinux;
+  };
 }

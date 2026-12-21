@@ -10,7 +10,7 @@ in
 
     persistHome.directories = [ historyPath ];
 
-    sopsHome =
+    sopsHome.module =
       { config, lib, ... }:
       let
         inherit (config.sops) secrets;
