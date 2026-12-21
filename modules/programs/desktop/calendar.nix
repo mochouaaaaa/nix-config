@@ -5,6 +5,14 @@
       ".local/share/vdirsyncer"
     ];
 
+    sopsHmLinux = { config, pkgs, ... }: {
+      sops.secrets.caldav_icloud.key = "home/caldav_icloud";
+      accounts.calendar.accounts.icloud.remote.passwordCommand = [
+        "${pkgs.coreutils}/bin/cat"
+        config.sops.secrets.caldav_icloud.path
+      ];
+    };
+
     hmLinux = {
       accounts.calendar = {
         basePath = ".local/share/calendars";
@@ -16,8 +24,6 @@
             type = "caldav";
             url = "https://caldav.icloud.com/";
             userName = "nn.mochou+apple@gmail.com";
-            # remote.passwordCommand is injected by security.sops.homeManager
-            # from the home/caldav_icloud secret.
           };
 
           vdirsyncer = {

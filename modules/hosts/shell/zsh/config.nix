@@ -10,6 +10,28 @@ in
 
     persistHome.directories = [ historyPath ];
 
+    sopsHome =
+      { config, lib, ... }:
+      let
+        inherit (config.sops) secrets;
+      in
+      {
+        sops.secrets = {
+          github_token.key = "home/github_token";
+          codestral.key = "home/codestral";
+          gemini.key = "home/gemini";
+        };
+
+        programs.zsh.envExtra = lib.mkBefore ''
+          export GITHUB_TOKEN="$(<"${secrets.github_token.path}")"
+          if [[ -n "$GITHUB_TOKEN" ]]; then
+            export NIX_CONFIG="$(printf '%s\nextra-access-tokens = github.com=%s' "''${NIX_CONFIG:-}" "$GITHUB_TOKEN")"
+          fi
+          export CODESTRAL_API_KEY="$(<"${secrets.codestral.path}")"
+          export GEMINI_API_KEY="$(<"${secrets.gemini.path}")"
+        '';
+      };
+
     homeManager =
       {
         pkgs,

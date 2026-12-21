@@ -85,6 +85,12 @@ _: {
 
   den.aspects = {
     services.dns.mosdns = {
+
+      sopsNixos = { config, ... }: {
+        sops.secrets.next_dns_server.key = "next_dns_server";
+        profiles.services.dns.mosdns.environmentFile = config.sops.secrets.next_dns_server.path;
+      };
+
       nixos =
         {
           lib,

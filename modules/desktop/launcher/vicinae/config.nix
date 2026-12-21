@@ -1,6 +1,23 @@
 { inputs, ... }:
 {
   den.aspects.desktop.launcher.vicinae = {
+    sopsHmLinux =
+      { config, ... }:
+      let
+        extensions = config.profiles.vicinae.extensions;
+        githubToken = config.sops.placeholder.github_token;
+      in
+      {
+        sops.secrets.github_token.key = "home/github_token";
+        sops.templates."vicinae-secrets.json".content = builtins.toJSON {
+          providers = {
+            "@knoopx/${extensions.github.name}".preferences.personalAccessToken = githubToken;
+            "@knoopx/${extensions.nix.name}".preferences.githubToken = githubToken;
+          };
+        };
+        programs.vicinae.settings.imports = [ config.sops.templates."vicinae-secrets.json".path ];
+      };
+
     homeManager =
       {
         lib,
