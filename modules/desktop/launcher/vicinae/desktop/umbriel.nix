@@ -1,5 +1,7 @@
 _: {
-  den.aspects.desktop.launcher.vicinae.umbriel.homeManager = _: {
+  den.aspects.desktop.launcher.vicinae.umbriel.hjem = {
+    programs.umbriel.settings.keybinds."Mod+Space" = "spawn vicinae toggle";
+
     programs.umbriel.settings.layer_rule = [
       {
         match.namespace = "vicinae";

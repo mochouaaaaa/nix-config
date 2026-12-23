@@ -1,6 +1,18 @@
 { inputs, ... }:
 {
   den.aspects.desktop.launcher.vicinae = {
+    noctalia-templates = {
+      community_ids = [ "vicinae" ];
+      homeManager = { lib, ... }: {
+        programs.vicinae.settings = {
+          theme = {
+            light.name = lib.mkForce "noctalia";
+            dark.name = lib.mkForce "noctalia";
+          };
+          launcher_window.opacity = lib.mkForce 0.68;
+        };
+      };
+    };
     sopsHmLinux.module =
       { config, ... }:
       let
@@ -80,16 +92,6 @@
                 family = defaultFont;
               };
             };
-            theme = {
-              light = {
-                name = "noctalia";
-                icon_theme = "Adwaita";
-              };
-              dark = {
-                name = "noctalia";
-                icon_theme = "Adwaita";
-              };
-            };
             providers = {
               applications = {
                 preferences = {
@@ -135,6 +137,18 @@
               };
               layer_shell.enabled = true;
               floating_status_bar = true;
+            };
+          }
+          // lib.optionalAttrs (config.programs.noctalia.enable or false) {
+            theme = {
+              light = {
+                name = "noctalia";
+                icon_theme = "Adwaita";
+              };
+              dark = {
+                name = "noctalia";
+                icon_theme = "Adwaita";
+              };
             };
           };
         };
