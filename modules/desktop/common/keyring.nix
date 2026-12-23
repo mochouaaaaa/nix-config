@@ -11,8 +11,9 @@
 
       nixos = _: {
         services = {
+          oo7.enable = true;
           gnome = {
-            gnome-keyring.enable = true;
+            gnome-keyring.enable = false;
             gcr-ssh-agent.enable = false;
           };
         };
@@ -21,5 +22,7 @@
 
     desktop.sessions.hyprland.includes = [ den.aspects.desktop.keyring ];
     desktop.sessions.niri.includes = [ den.aspects.desktop.keyring ];
+    desktop.sessions.umbriel.includes = [ den.aspects.desktop.keyring ];
+    desktop.sessions.kde.includes = [ den.aspects.desktop.keyring ];
   };
 }
