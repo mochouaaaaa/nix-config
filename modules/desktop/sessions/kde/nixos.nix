@@ -6,9 +6,14 @@
         {
           lib,
           pkgs,
+          inputs,
           ...
         }:
         {
+          imports = [ inputs.nextkde.nixosModules.kos ];
+          services.kos.enable = true;
+          systemd.user.services.plasma-plasmashell.enable = false;
+
           services = {
             desktopManager.plasma6.enable = true;
           };
@@ -28,8 +33,11 @@
           environment.plasma6.excludePackages = with pkgs.kdePackages; [
             plasma-browser-integration
             konsole
-            # oxygen is normally not installed by default.
-            # Keep krunner (Plasma's launcher) and kwallet (password wallet).
+            krunner
+            discover
+            kate
+            kwrited
+            kwallet
           ];
         };
     };
