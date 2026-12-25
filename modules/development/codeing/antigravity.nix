@@ -3,6 +3,9 @@
   # to Home Manager's native program module.
   den.aspects = {
     development.codeing.antigravity = {
+      noctalia-templates = {
+        community_ids = [ "antigravity" ];
+      };
       persistHome.directories = [ ".antigravity-ide" ];
 
       hmLinux = _: {

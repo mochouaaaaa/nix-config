@@ -1,10 +1,21 @@
-{ den, ... }: {
-  den.aspects.development.codeing.all.includes = [
-    den.aspects.development.codeing.codex
-    den.aspects.development.codeing.antigravity
-    den.aspects.development.codeing.mcp
+{ den, lib, ... }:
+let
+  clients = [
+    "codex"
+    "antigravity"
   ];
-  den.aspects.development.codeing.selected = { enabled, ... }: {
-    includes = map (name: den.aspects.development.codeing.${name}) enabled;
+  selected = den.lib.mkSelector {
+    path = "development.codeing";
+    choices = clients;
   };
+in
+{
+  den.aspects.development.codeing =
+    lib.genAttrs clients (_: {
+      includes = [ den.aspects.development.codeing.mcp ];
+    })
+    // {
+      inherit selected;
+      all = selected { enabled = clients; };
+    };
 }

@@ -1,5 +1,9 @@
 { inputs, ... }: {
   den.aspects.development.codeing.mcp = {
+    desktop-window-settings = {
+      id = "cc-switch";
+      floating = true;
+    };
 
     persistHome.directories = [ ".cc-switch" ];
 
@@ -17,7 +21,6 @@
 
       programs = {
         mcp.enable = true;
-        codex.enableMcpIntegration = true;
         opencode.enableMcpIntegration = true;
         zed-editor.enableMcpIntegration = true;
         claude-code.enableMcpIntegration = true;
@@ -32,8 +35,6 @@
         github.enable = true;
         serena.enable = true;
         context7.enable = true;
-
-        codex.enable = true;
       };
 
     };
