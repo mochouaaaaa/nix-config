@@ -1,5 +1,14 @@
 {
   den.aspects.development.editors.emacs = {
+    noctalia-templates = {
+      homeManager = _: {
+        programs.emacs.extraConfig = ''
+          (add-to-list 'custom-theme-load-path "~/.emacs.d/themes/")
+          (load-theme 'noctalia t)
+        '';
+      };
+    };
+
     homeManager = { pkgs, config, ... }: {
 
       programs.emacs = {

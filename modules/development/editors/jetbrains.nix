@@ -1,6 +1,18 @@
 { den, ... }:
 {
   den.aspects.development.editors.jetbrains = {
+    desktop-window-settings = [
+      {
+        hyprland.window_rule = {
+          match = {
+            class = ".*jetbrains.*";
+            title = "^win[0-9]+$";
+          };
+          no_initial_focus = true;
+        };
+      }
+    ];
+
     persistHome.directories = [
       ".config/JetBrains"
       ".cache/JetBrains"

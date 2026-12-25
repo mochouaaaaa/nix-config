@@ -1,6 +1,16 @@
 {
   # Shared VS Code application settings and baseline extensions.
   den.aspects.development.editors.vscode = {
+    noctalia-templates = {
+      community_ids = [ "vscode" ];
+      homeManager = { lib, ... }: {
+        programs.vscode.profiles.default.userSettings = {
+          "workbench.colorTheme" = lib.mkForce "NoctaliaTheme";
+          "workbench.preferredLightColorTheme" = lib.mkForce "NoctaliaTheme";
+          "workbench.preferredDarkColorTheme" = lib.mkForce "NoctaliaTheme";
+        };
+      };
+    };
 
     persistHome.directories = [
       ".vscode"

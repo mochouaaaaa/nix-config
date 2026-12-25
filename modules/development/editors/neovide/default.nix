@@ -17,7 +17,7 @@
           frame = "none";
           idle = true;
           maximized = false;
-          neovim-bin = "${config.programs.neovim.package}/bin/nvim";
+          neovim-bin = "${config.programs.nvf.finalPackage}/bin/nvim";
           no-multigrid = false;
           srgb = true;
           tabs = true;
