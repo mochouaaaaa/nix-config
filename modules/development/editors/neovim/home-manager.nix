@@ -1,7 +1,7 @@
-_: {
+{ inputs, ... }:
+{
   den.aspects = {
     development.editors.neovim = {
-
       persistHome.directories = [
         ".local/share/nvim"
         ".local/state/nvim"
@@ -20,73 +20,92 @@ _: {
           lib,
           pkgs,
           config,
-          neovim-plugins,
+          neovim-settings,
           ...
         }:
         let
-          toLus = lib.generators.toLua { };
-          isNixDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-          isLinux = pkgs.stdenv.hostPlatform.isLinux;
+          inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
+          nvimConfig = "${config.profiles.dotfiles}/nvim";
         in
         {
-          programs.neovim = {
+          imports = [ inputs.nvf.homeModules.default ];
+
+          programs.nvf = {
             enable = true;
-            package = pkgs.neovim-unwrapped;
-            defaultEditor = true;
-            plugins = lib.flatten neovim-plugins;
+            settings = {
+              vim = lib.mkMerge (
+                [
+                  {
+                    viAlias = false;
+                    vimAlias = true;
+                    appname = "nvim";
+                    package = pkgs.neovim-unwrapped;
+                    additionalRuntimePaths = [
+                      {
+                        path = nvimConfig;
+                        position = "prepend";
+                      }
+                    ];
+                    globals = {
+                      IS_NIX = true;
+                      nvim_config_dir = nvimConfig;
+                      lazyvim_json = "${nvimConfig}/lazyvim.json";
+                      is_linux = isLinux;
+                      is_darwin = isDarwin;
+                    };
+                    clipboard = {
+                      enable = true;
+                      registers = "unnamedplus";
+                      providers.wl-copy.enable = isLinux;
+                    };
+                    withRuby = false;
+                    extraPackages = with pkgs; [
+                      viu
+                      ast-grep
+                      fd
+                      chafa
+                      ffmpeg
+                      ripgrep
+                      imagemagick
+                      sqlite
+                      libgit2
+                      mermaid-cli
+                      diff-so-fancy
+                      ghostscript
+                      multimarkdown
+                      icu
+                      python313Packages.pylatexenc
+                      lua51Packages.lua
+                      lua51Packages.luarocks
+                      prettier
+                    ];
+                  }
+                ]
+                ++ neovim-settings
+              );
 
-            initLua = ''
-              vim.g.IS_NIX      = true
-              vim.g.is_linux    = ${toLus isLinux}
-              vim.g.is_darwin   = ${toLus isNixDarwin}
-
-              -- bootstrap lazy.nvim, LazyVim and your plugins
-              require("config.lazy")
-            '';
-            extraWrapperArgs = with pkgs; [
-              "--prefix"
-              "LD_LIBRARY_PATH"
-              ":"
-              (lib.makeLibraryPath [
-                stdenv.cc.cc
-                zlib
-                sqlite
-                openssl
-              ])
-            ];
-            extraLuaPackages = ps: [
-              ps.magick
-              ps.luarocks
-              ps.luacheck
-              ps.jsregexp
-              ps.nvim-web-devicons
-            ];
-            extraPackages = with pkgs; [
-              fzf
-              viu
-              ast-grep
-              fd
-              chafa
-              ffmpeg
-              ripgrep
-              imagemagick
-              sqlite
-              libgit2
-              mermaid-cli
-              diff-so-fancy
-              ghostscript
-              multimarkdown
-              icu
-              python313Packages.pylatexenc
-              lua51Packages.lua
-              lua51Packages.luarocks
-              prettier
-              tree-sitter
-            ];
-            withRuby = false;
+              mnw = {
+                wrapperArgs = with pkgs; [
+                  "--prefix"
+                  "LD_LIBRARY_PATH"
+                  ":"
+                  (lib.makeLibraryPath [
+                    stdenv.cc.cc
+                    zlib
+                    sqlite
+                    openssl
+                  ])
+                ];
+                extraLuaPackages = ps: [
+                  ps.magick
+                  ps.luarocks
+                  ps.luacheck
+                  ps.jsregexp
+                  ps.nvim-web-devicons
+                ];
+              };
+            };
           };
-
-          xdg.configFile = config.profiles.dotfileLink "nvim";
         };
     };
   };
