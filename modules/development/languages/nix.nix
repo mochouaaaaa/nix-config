@@ -1,179 +1,63 @@
-{
-  den,
-  lib,
-  projectRoot,
-  platform,
-  ...
-}:
+{ projectRoot, lib, ... }:
 let
-  flakePath = projectRoot + "/flakes/${platform}";
-  flakeExpr = "(builtins.getFlake ${builtins.toJSON (toString flakePath)})";
+  flakeExpr = "(builtins.getFlake ${builtins.toJSON (toString projectRoot)})";
 
-  nixdExpressions =
-    {
-      host ? null,
-      homeName ? null,
-    }:
-    {
-      lib,
-      osConfig ? null,
-      pkgs,
-    }:
+  nixdSettings =
+    host: pkgs:
     let
-      hasHost = osConfig != null && host != null && host.intoAttr != [ ];
       hostPath = lib.concatMapStrings (part: ".${builtins.toJSON part}") host.intoAttr;
-      hostOptions = if hasHost then "${flakeExpr}${hostPath}.options" else null;
-      homeOptions =
-        if homeName != null then
-          "${flakeExpr}.homeConfigurations.${builtins.toJSON homeName}.options"
-        else if hasHost then
-          "${hostOptions}.home-manager.users.type.getSubOptions []"
-        else
-          null;
+      hostExpr = "${flakeExpr}${hostPath}";
+      hasHost =
+        host.intoAttr != [ ]
+        && lib.elem host.class [
+          "nixos"
+          "darwin"
+        ];
     in
     {
-      inherit hostOptions homeOptions;
-      hostClass = if hasHost then host.class else null;
-      nixpkgsExpr = if hasHost then "${flakeExpr}${hostPath}.pkgs" else "import ${pkgs.path} {}";
-    };
-
-  mkVSCodeNixdConfig =
-    context:
-    {
-      lib,
-      osConfig ? null,
-      pkgs,
-      ...
-    }:
-    let
-      inherit (nixdExpressions context { inherit lib osConfig pkgs; })
-        hostClass
-        hostOptions
-        homeOptions
-        nixpkgsExpr
-        ;
-      nixdSettings = {
-        nixpkgs.expr = nixpkgsExpr;
-        formatting.command = [ (lib.getExe pkgs.nixfmt) ];
-      }
-      // lib.optionalAttrs (homeOptions != null) {
-        options = {
-          "home-manager".expr = homeOptions;
-        }
-        // lib.optionalAttrs (hostOptions != null) {
-          ${hostClass}.expr = hostOptions;
-        };
+      nixpkgs.expr = if hasHost then "${hostExpr}.pkgs" else "import ${pkgs.path} {}";
+      formatting.command = [ (lib.getExe pkgs.nixfmt) ];
+    }
+    // lib.optionalAttrs hasHost {
+      options = {
+        ${host.class}.expr = "${hostExpr}.options";
+        home-manager.expr = "${hostExpr}.options.home-manager.users.type.getSubOptions []";
+        flake-parts.expr = ''
+          let flake = ${flakeExpr};
+          in (flake.debug.options or {}) // (flake.currentSystem.options or {})
+        '';
       };
-    in
-    {
-      programs.vscode.profiles.default.userSettings."nix.serverSettings".nixd = nixdSettings;
     };
 
-  mkNeovimNixdConfig =
-    context:
-    {
-      lib,
-      osConfig ? null,
-      pkgs,
-      ...
-    }:
-    let
-      inherit (nixdExpressions context { inherit lib osConfig pkgs; })
-        hostClass
-        hostOptions
-        homeOptions
-        nixpkgsExpr
-        ;
-      hostSettings = lib.optionalString (hostOptions != null) ''
-        [${builtins.toJSON hostClass}] = {
-          expr = ${builtins.toJSON hostOptions},
-        },
-      '';
-    in
-    lib.mkIf (homeOptions != null) {
-      programs.neovim.initLua = ''
-        vim.lsp.config("nixd", {
-          cmd = { "nixd" },
-          filetypes = { "nix" },
-          root_markers = { "flake.nix", "flake.lock", ".git" },
-          settings = {
-            nixd = {
-              nixpkgs = {
-                expr = ${builtins.toJSON nixpkgsExpr},
-              },
-              formatting = {
-                command = { "nixfmt" },
-              },
-              options = {
-                ${hostSettings}
-                home_manager = {
-                  expr = ${builtins.toJSON homeOptions},
-                },
-                flake_parts = {
-                  expr = string.format('let flake = %s; in flake.debug.options // flake.currentSystem.options', '${flakeExpr}')
-                },
-              },
-            },
-          },
-        })
-
-        vim.lsp.enable("nixd")
-      '';
-    };
 in
 {
   den.aspects.development.languages.nix = {
+    neovim-settings.languages.nix = {
+      enable = true;
+      format.type = [ "nixfmt" ];
+      lsp.servers = [ "nixd" ];
+    };
+
     homeManager = { pkgs, ... }: {
-      home.packages = with pkgs; [
-        nil
-        nixd
-        nixfmt
-      ];
-    };
-  };
-
-  den.aspects.development.editors.vscode = {
-    includes = [ den.aspects.development.editors.vscode.standalone ];
-  };
-
-  den.aspects.development.editors.vscode.standalone =
-    { home, ... }:
-    # Homes bound to a declared host get the host variant from languages.nix.includes.
-    lib.optionalAttrs (!(home.host ? class)) {
-      homeManager = mkVSCodeNixdConfig { homeName = home.name; };
+      home.packages = [ pkgs.nixfmt ];
     };
 
-  den.aspects.development.languages.nix.includes = [
-    (
-      {
-        host,
-        home ? null,
-        ...
-      }:
-      let
-        context = {
-          inherit host;
-        }
-        // lib.optionalAttrs (home != null) { homeName = home.name; };
-      in
-      {
-        homeManager.imports = [
-          (mkVSCodeNixdConfig context)
-          (mkNeovimNixdConfig context)
-        ];
-      }
-    )
-  ];
-
-  den.aspects.development.editors.neovim = {
-    includes = [ den.aspects.development.editors.neovim.standalone ];
+    includes = [
+      ({ host, ... }: {
+        homeManager = { pkgs, ... }: {
+          programs.vscode.profiles.default.userSettings."nix.serverSettings".nixd = nixdSettings host pkgs;
+        };
+        neovim-settings = { pkgs, ... }: {
+          lsp.servers.nixd = {
+            root_markers = lib.mkForce [
+              "flake.nix"
+              "flake.lock"
+              ".git"
+            ];
+            settings.nixd = nixdSettings host pkgs;
+          };
+        };
+      })
+    ];
   };
-
-  den.aspects.development.editors.neovim.standalone =
-    { home, ... }:
-    # Homes bound to a declared host get the host variant from languages.nix.includes.
-    lib.optionalAttrs (!(home.host ? class)) {
-      homeManager = mkNeovimNixdConfig { homeName = home.name; };
-    };
-
 }

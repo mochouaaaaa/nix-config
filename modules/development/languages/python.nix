@@ -1,74 +1,94 @@
 {
-
   den.aspects.development.languages.python = {
     persistHome.directories = [ ".local/share/uv" ];
 
-    homeManager = { pkgs, lib, ... }: {
-      programs.neovim = {
-        withPython3 = true;
-        extraPython3Packages = ps: [
-          ps.pynvim
-        ];
-      };
-
-      home.packages = [
-        pkgs.playwright-driver.browsers
+    hjem = { pkgs, ... }: {
+      packages = with pkgs; [
+        uv
+        ruff
       ];
 
-      programs.zsh.envExtra = lib.mkAfter ''
-        export PLAYWRIGHT_BROWSERS_PATH="${pkgs.playwright-driver.browsers}";
-        export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD="1";
-      '';
+      xdg.config.files =
+        let
+          generateToml = (pkgs.formats.toml { }).generate;
+        in
+        {
+          "uv/uv.toml" = {
+            generator = generateToml "uv";
+            value = {
+              pip.index-url = "https://mirrors.ustc.edu.cn/pypi/web/simple";
+            };
+          };
+          "ruff/ruff.toml" = {
+            generator = generateToml "ruff";
+            value = {
+              line-length = 120;
+              per-file-ignores = {
+                "__init__.py" = [ "F401" ];
+              };
+              indent-width = 4;
+              lint = {
+                select = [
+                  "E4"
+                  "E7"
+                  "E9"
+                  "F"
+                  "C90"
+                ];
+                ignore = [
+                  "E402"
+                  "F403"
+                  "F405"
+                ];
+                fixable = [ "ALL" ];
+                unfixable = [ ];
+                dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$";
+              };
+              format = {
+                exclude = [ "*.pyi" ];
+                quote-style = "double";
+                indent-style = "space";
+                skip-magic-trailing-comma = false;
+                line-ending = "auto";
+                docstring-code-format = false;
+                docstring-code-line-length = "dynamic";
+              };
+            };
+          };
+        };
+    };
 
-      programs = {
-        ty = {
-          enable = true;
-        };
-        ruff = {
-          enable = true;
-          settings = {
-            line-length = 120;
-            per-file-ignores = {
-              "__init__.py" = [ "F401" ];
-            };
-            indent-width = 4;
-            lint = {
-              select = [
-                "E4"
-                "E7"
-                "E9"
-                "F"
-                "C90"
-              ];
-              ignore = [
-                "E402"
-                "F403"
-                "F405"
-              ];
-              fixable = [ "ALL" ];
-              unfixable = [ ];
-              dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$";
-            };
-            format = {
-              exclude = [ "*.pyi" ];
-              quote-style = "double";
-              indent-style = "space";
-              skip-magic-trailing-comma = false;
-              line-ending = "auto";
-              docstring-code-format = false;
-              docstring-code-line-length = "dynamic";
-            };
-          };
-        };
-        uv = {
-          enable = true;
-          settings = {
-            pip.index-url = "https://mirrors.ustc.edu.cn/pypi/web/simple";
-          };
+    neovim-settings = {
+      withPython3 = true;
+      python3Packages = [ "pynvim" ];
+      globals.lazyvim_python_lsp = "ty";
+      languages.python = {
+        enable = true;
+        lsp.servers = [ "ty" ];
+      };
+      lsp.servers.ty.settings.ty = {
+        diagnosticMode = "workspace";
+        inlayHints = {
+          variableTypes = true;
+          callArgumentNames = true;
         };
       };
-
     };
+
+    homeManager =
+      {
+        pkgs,
+        lib,
+        ...
+      }:
+      {
+        home.packages = [ pkgs.playwright-driver.browsers ];
+
+        programs.zsh.envExtra = lib.mkAfter ''
+          export PLAYWRIGHT_BROWSERS_PATH="${pkgs.playwright-driver.browsers}";
+          export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD="1";
+        '';
+      };
 
     vscode-extensions =
       { pkgs, ... }:
@@ -91,17 +111,13 @@
         })
       ];
 
-    neovim-plugins = { pkgs, ... }: with pkgs.vimPlugins;
-      [
-        (nvim-treesitter.withPlugins (p: [
-          # p.python
-          p.ninja
-          p.rst
-        ]))
-      ];
+    desktop-window-settings = [
+      {
+        id = "jetbrains-pycharm";
+        niri.workspace = 1;
+      }
+    ];
 
     jetbrains-pkgs = { pkgs, ... }: [ pkgs.pycharm ];
-
   };
-
 }
