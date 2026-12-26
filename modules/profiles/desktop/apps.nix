@@ -1,7 +1,6 @@
 { den, ... }:
 {
-  # Selectable application groups. Callers pass aspect references directly,
-  # e.g. `applications = with den.aspects.profiles.desktop.apps; [ inputs browsers ];`
+  # Workstation application groups are independent of the host's desktop components.
   den.aspects.profiles.desktop.apps = with den.aspects; {
     browsers.includes = [
       (programs.browsers.selected {
@@ -35,7 +34,7 @@
     gaming.includes = [ programs.desktop.gaming ];
     remote.includes = [ programs.desktop.remote ];
     email.includes = [
-      (programs.desktop.email.selected { enabled = [ "aerion" ]; })
+      (programs.desktop.email.selected { enabled = [ "stamp" ]; })
     ];
     calendar.includes = [ programs.desktop.calendar ];
     api-clients.includes = [ programs.desktop.api-clients ];
@@ -77,7 +76,6 @@
       audio
       gaming
       remote
-      email
       calendar
       api-clients
       security

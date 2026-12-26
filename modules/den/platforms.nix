@@ -1,17 +1,13 @@
 { den, lib, ... }:
 let
-  # Platform from `system`: works for NixOS/Darwin hosts and standalone homes
-  # (whose synthetic host is classless, or null for plain `user` homes).
-  systemOf =
-    {
-      host ? null,
-      home ? null,
-      ...
-    }:
-    if home != null then home.system else host.system or null;
-  isDarwin = system: system != null && lib.hasSuffix "darwin" system;
-  platformClass = system: if isDarwin system then "hmDarwin" else "hmLinux";
-  isDarwinHost = ctx: (ctx.home or null) == null && (ctx.host.class or null) == "darwin";
+  platformClass =
+    host:
+    if host.class == "darwin" then
+      "hmDarwin"
+    else if host.class == "nixos" then
+      "hmLinux"
+    else
+      throw "Unsupported host class '${host.class}' for Home Manager platform routing.";
 in
 {
   den.classes = {
@@ -21,18 +17,13 @@ in
     darwinApplications.description = "Applications requested by a user and installed by their Darwin host";
   };
 
-  den.policies.hm-platforms =
-    ctx:
-    let
-      system = systemOf ctx;
-    in
-    lib.optional (system != null) (
-      den.lib.policy.route {
-        fromClass = platformClass system;
-        intoClass = "homeManager";
-        path = [ ];
-      }
-    );
+  den.policies.hm-platforms = { host, ... }: [
+    (den.lib.policy.route {
+      fromClass = platformClass host;
+      intoClass = "homeManager";
+      path = [ ];
+    })
+  ];
 
   den.policies.microvm-to-nixos =
     { host, ... }:
@@ -47,8 +38,8 @@ in
   den.schema.host.includes = [ den.policies.microvm-to-nixos ];
 
   den.policies.darwin-applications =
-    { host, user, ... }@ctx:
-    lib.optional (isDarwinHost ctx) (
+    { host, user, ... }:
+    lib.optional (host.class == "darwin") (
       den.lib.policy.route {
         fromClass = "darwinApplications";
         intoClass = "darwin";
@@ -65,20 +56,17 @@ in
     ];
 
     imports = [
-      (
-        { host, ... }:
-        let
-          integrated = (host.homeManagerMode or "integrated") == "integrated";
-        in
-        {
-          classes = lib.mkDefault (
-            [ "user" ]
-            ++ lib.optional integrated "homeManager"
-            ++ [ (platformClass (host.system or null)) ]
-            ++ lib.optional ((host.class or null) == "darwin") "darwinApplications"
-          );
-        }
-      )
+      ({ host, ... }: {
+        classes = lib.mkDefault (
+          [
+            "user"
+            "homeManager"
+            "hjem"
+            (platformClass host)
+          ]
+          ++ lib.optional (host.class == "darwin") "darwinApplications"
+        );
+      })
     ];
   };
 }

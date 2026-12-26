@@ -7,7 +7,6 @@ let
   # class's or quirk's data, never child aspects. This doesn't apply at the
   # root: the keys of den.aspects are always aspect names.
   reserved = k: (den.classes or { }) ? ${k} || (den.quirks or { }) ? ${k};
-  skipKey = isRoot: k: isStructuralKey k || (!isRoot && reserved k);
 
   # A reserved key whose `settings` holds real option declarations is an aspect
   # named like a class or quirk: its settings would otherwise vanish, with only a
@@ -15,62 +14,69 @@ let
   hasOptions =
     v:
     builtins.isAttrs v && (v._type or null == "option" || lib.any hasOptions (builtins.attrValues v));
-  collides =
-    isRoot: k: v:
-    !isRoot && reserved k && builtins.isAttrs v && hasOptions (v.settings or { });
+
+  # Check static declarations, not arbitrary config values or imported functions.
+  declaresOptions =
+    module:
+    builtins.isAttrs module
+    && (
+      hasOptions (module.options or { })
+      || (builtins.isList (module.imports or null) && lib.any declaresOptions module.imports)
+    );
 
   # `settings` is either a bare attrset of options, or a module with
   # options / config / imports.
   reshape = raw: if raw ? options || raw ? config || raw ? imports then raw else { options = raw; };
 
-  hasSettingsDeep =
-    isRoot: node:
-    builtins.isAttrs node
-    && (
-      node ? settings
-      || lib.any (
-        k:
-        let
-          v = node.${k} or null;
-        in
-        (!(skipKey isRoot k) && hasSettingsDeep false v) || collides isRoot k v
-      ) (builtins.attrNames node)
-    );
-
-  # One submodule per aspect-tree node. A node can carry its own settings
-  # and also be the parent of aspects that do.
+  # Return null for empty branches so discovery and option generation share one traversal.
   nodeModule =
     path: node:
     let
       isRoot = path == [ ];
-      own = reshape (node.settings or { });
-      children = lib.filterAttrs (
-        k: v: (!(skipKey isRoot k) && builtins.isAttrs v && hasSettingsDeep false v) || collides isRoot k v
-      ) node;
-    in
-    {
-      imports = own.imports or [ ];
-      config = own.config or { };
-      options =
-        (own.options or { })
-        // lib.mapAttrs (
-          name: child:
-          if collides isRoot name child then
-            throw "den settings: aspect `${
-              lib.concatStringsSep "." (path ++ [ name ])
-            }` declares settings, but `${name}` is a registered ${
-              if (den.quirks or { }) ? ${name} then "quirk" else "class"
-            }, so den reads it as that data and its settings would be dropped. Rename the aspect or the ${
-              if (den.quirks or { }) ? ${name} then "quirk" else "class"
-            }."
+      raw = node.settings or { };
+      own =
+        assert lib.assertMsg (builtins.isAttrs raw)
+          "den settings: `${lib.concatStringsSep "." path}.settings` must be an attribute set.";
+        reshape raw;
+      childOption =
+        name: value:
+        let
+          childPath = path ++ [ name ];
+          child = nodeModule childPath value;
+          kind = if (den.quirks or { }) ? ${name} then "quirk" else "class";
+        in
+        if !isRoot && reserved name then
+          if
+            builtins.isAttrs value
+            && builtins.isAttrs (value.settings or null)
+            && declaresOptions (reshape value.settings)
+          then
+            throw "den settings: aspect `${lib.concatStringsSep "." childPath}` conflicts with registered ${kind} `${name}`. Rename the aspect or the ${kind} to keep its settings."
           else
-            mkOption {
-              type = types.submodule (nodeModule (path ++ [ name ]) child);
-              default = { };
-              description = "Settings under ${name}";
-            }
-        ) children;
-    };
+            null
+        else if isStructuralKey name || !builtins.isAttrs value || child == null then
+          null
+        else
+          mkOption {
+            type = types.submodule child;
+            default = { };
+            description = "Settings under ${name}";
+          };
+      childOptions = lib.filterAttrs (_: option: option != null) (lib.mapAttrs childOption node);
+      ownOptions = own.options or { };
+      conflicts = builtins.attrNames (builtins.intersectAttrs ownOptions childOptions);
+    in
+    if !isRoot && !(node ? settings) && childOptions == { } then
+      null
+    else
+      {
+        imports = own.imports or [ ];
+        config = own.config or { };
+        options =
+          assert lib.assertMsg (conflicts == [ ])
+            "Conflicting settings and nested aspects at '${lib.concatStringsSep "." path}': ${lib.concatStringsSep ", " conflicts}.";
+          ownOptions // childOptions;
+      };
 
   settingsType = types.submodule (nodeModule [ ] (den.aspects or { }));
   settingsModule = {

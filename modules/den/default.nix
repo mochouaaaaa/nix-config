@@ -2,7 +2,6 @@
   den,
   lib,
   inputs,
-  platform,
   projectRoot,
   config,
   ...
@@ -20,28 +19,73 @@ let
     in
     lib.hasSuffix ".nix" base && !lib.hasPrefix "_" base;
 
-  # 这些是 aspect 自己的字段，用户名不能和它们重名。
-  reservedKeys = [
-    "name"
-    "includes"
-    "host"
-  ];
+  # 主机发现早于 Den 的 class 注册，不能在这里求值 den.classes。
+  isReserved =
+    name:
+    builtins.elem name [
+      "name"
+      "includes"
+      "host"
+      "settings"
+      "classes"
+      "quirks"
+      "structural"
+      "options"
+      "config"
+      "imports"
+      "_module"
+      "_type"
+      "os"
+      "nix"
+      "nixos"
+      "darwin"
+      "homeManager"
+      "hjem"
+      "hmLinux"
+      "hmDarwin"
+      "microvm"
+      "darwinApplications"
+    ];
 
   loadFragment =
     fragmentArgs: path:
-    let
-      fragment = import path;
-      value =
-        if builtins.isFunction fragment then
-          fragment (builtins.intersectAttrs (builtins.functionArgs fragment) fragmentArgs)
-        else
-          fragment;
-    in
-    assert lib.assertMsg (builtins.isAttrs value)
-      "Host fragment ${toString path} must evaluate to an attribute set.";
-    {
-      inherit path value;
-    };
+    builtins.addErrorContext "while loading host fragment ${toString path}" (
+      let
+        inherit (fragmentArgs) userName;
+        fragment = import path;
+        requiredArgs =
+          if builtins.isFunction fragment then
+            lib.filterAttrs (name: optional: !optional && !(fragmentArgs ? ${name})) (
+              builtins.functionArgs fragment
+            )
+          else
+            { };
+        missingArgs = builtins.attrNames requiredArgs;
+        value =
+          if builtins.isFunction fragment then
+            assert lib.assertMsg (missingArgs == [ ])
+              "Host fragment ${toString path} requires unavailable arguments: ${lib.concatStringsSep ", " missingArgs}.";
+            fragment (lib.intersectAttrs (builtins.functionArgs fragment) fragmentArgs)
+          else
+            fragment;
+      in
+      assert lib.assertMsg (builtins.isAttrs value)
+        "Host fragment ${toString path} must evaluate to an attribute set.";
+      {
+        # Split once. Only `host` is schema data; keep each aspect intact and lazy.
+        metadata = lib.optional (value ? host) (
+          lib.mkDefinition {
+            file = toString path;
+            value.${fragmentArgs.hostName} = value.host;
+          }
+        );
+        userAspects = lib.optional (value ? ${userName}) value.${userName};
+        hostAspect = removeAttrs value [
+          "host"
+          userName
+        ];
+      }
+    );
 
   mkHost =
     system: name:
@@ -62,7 +106,7 @@ let
       };
     in
     assert lib.assertMsg (
-      !builtins.elem userName reservedKeys
+      !isReserved userName
     ) "User name '${userName}' in hosts/${system}/${name} conflicts with a reserved aspect key.";
     {
       inherit
@@ -76,48 +120,21 @@ let
       );
     };
 
-  hostSystems = lib.filterAttrs (system: _: lib.hasSuffix "-${platform}" system) (
-    directories hostsDir
-  );
-
   hosts = lib.concatLists (
     lib.mapAttrsToList (
       system: _: lib.mapAttrsToList (name: _: mkHost system name) (directories (hostsDir + "/${system}"))
-    ) hostSystems
+    ) (directories hostsDir)
   );
 
-  names = map (host: host.hostName) hosts;
-  duplicates = lib.attrNames (
-    lib.filterAttrs (_: count: count > 1) (
-      lib.foldl' (acc: n: acc // { ${n} = (acc.${n} or 0) + 1; }) { } names
-    )
-  );
-
-  # 去掉 host 和用户的部分，剩下的是主机级 aspect。
-  hostPart =
-    host: fragment:
-    removeAttrs fragment.value [
-      "host"
-      host.userName
-    ];
-
-  standaloneHome =
-    { system, ... }:
+  uniqueHosts =
+    candidates:
     let
-      intelDarwin = system == "x86_64-darwin";
+      groups = lib.groupBy (host: host.hostName) candidates;
+      duplicates = builtins.attrNames (lib.filterAttrs (_: group: builtins.length group > 1) groups);
     in
-    {
-      # The flat declaration also works for systems outside flakeExposed.
-      inherit system;
-      pkgs = import (if intelDarwin then inputs.nixpkgs-darwin else inputs.nixpkgs) {
-        inherit system;
-        inherit (den.lib.nixpkgs) config;
-        overlays = [ den.lib.nixpkgs.common ];
-      };
-    }
-    // lib.optionalAttrs intelDarwin {
-      instantiate = inputs.home-manager-darwin.lib.homeManagerConfiguration;
-    };
+    assert lib.assertMsg (duplicates == [ ])
+      "Host directory identities must be unique across systems. Duplicates: ${lib.concatStringsSep ", " duplicates}";
+    candidates;
 
   hostDefinitions =
     host:
@@ -129,22 +146,14 @@ let
           users.${host.userName} = { };
           aspect = {
             inherit (host) name;
-            includes = lib.filter (aspect: aspect != { }) (map (hostPart host) host.fragments);
+            includes = lib.filter (aspect: aspect != { }) (map (fragment: fragment.hostAspect) host.fragments);
             # den reads `<user>` only at the host aspect top level (entities/host.nix).
-            ${host.userName}.includes = lib.concatMap (
-              fragment: lib.optional (fragment.value ? ${host.userName}) fragment.value.${host.userName}
-            ) host.fragments;
+            ${host.userName}.includes = lib.concatMap (fragment: fragment.userAspects) host.fragments;
           };
         };
       }
     ]
-    ++ map (
-      fragment:
-      lib.mkDefinition {
-        file = toString fragment.path;
-        value.${host.hostName} = fragment.value.host or { };
-      }
-    ) (lib.filter (fragment: fragment.value ? host) host.fragments);
+    ++ lib.concatMap (fragment: fragment.metadata) host.fragments;
 in
 {
   imports = [ inputs.den.flakeModule ];
@@ -152,24 +161,14 @@ in
   den.default = {
     os._module.args = { inherit (config) myvars; };
     homeManager._module.args = { inherit (config) myvars; };
+    hjem._module.args = { inherit (config) myvars; };
   };
 
-  flake.den = den;
+  # Den #694: disable the transitional user-aspects and mutual-provider defaults.
+  # Only mutual-provider is opted back in (modules/hosts/default.nix). User roles
+  # do not implicitly install host modules; see platforms.nix for Darwin apps.
   den.migrations.user-host-content.acknowledged = true;
 
-  den.homes = lib.listToAttrs (
-    lib.concatMap (
-      host:
-      lib.optional (den.hosts.${host.system}.${host.hostName}.homeManagerMode == "standalone") {
-        inherit (host) name;
-        value = standaloneHome host;
-      }
-    ) hosts
-  );
-
   # Merge host fragments through Den's option type; do not pre-evaluate or overwrite metadata.
-  den.hosts =
-    assert lib.assertMsg (duplicates == [ ])
-      "Host directory identities must be unique across systems. Duplicates: ${lib.concatStringsSep ", " duplicates}";
-    lib.mkMerge (lib.concatMap hostDefinitions hosts);
+  den.hosts = lib.mkMerge (lib.concatMap hostDefinitions (uniqueHosts hosts));
 }

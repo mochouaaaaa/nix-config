@@ -14,9 +14,6 @@
     ];
   };
 
-  # Standalone homes resolve at home scope; define-user's hmContext needs `{ home }`.
-  den.schema.home.includes = [ den.batteries.define-user ];
-
   den.default = {
     includes = [
       den.batteries.hostname

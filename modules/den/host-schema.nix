@@ -1,5 +1,6 @@
 {
   inputs,
+  inputsFor,
   lib,
   ...
 }:
@@ -19,22 +20,14 @@
 
   den.schema.host =
     { config, ... }:
+    let
+      selected = inputsFor config.system;
+    in
     {
       options.primaryUser = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
         default = null;
         description = "Primary administrator; other users do not inherit administrator privileges.";
-      };
-      options.homeManagerMode = lib.mkOption {
-        type = lib.types.enum [
-          "integrated"
-          "standalone"
-        ];
-        default = "integrated";
-        description = ''
-          Whether Home Manager is managed with the host system or through the
-          standalone homeConfigurations output.
-        '';
       };
       config = {
         # den key is the bare host name; flake outputs keep <user>@<host>.
@@ -54,20 +47,17 @@
           args:
           (
             if config.class == "darwin" then
-              (if config.system == "x86_64-darwin" then inputs.nix-darwin else inputs.darwin).lib.darwinSystem
+              selected.darwin.lib.darwinSystem
             else
-              inputs.nixpkgs.lib.nixosSystem
+              selected.nixpkgs.lib.nixosSystem
           )
             {
               inherit (args) modules;
               specialArgs = { inherit inputs; };
             };
-        home-manager.module = lib.mkIf (config.class == "darwin") (
-          if config.system == "x86_64-darwin" then
-            inputs.home-manager-darwin.darwinModules.home-manager
-          else
-            inputs.home-manager.darwinModules.home-manager
-        );
+        home-manager.module = lib.mkIf (
+          config.class == "darwin"
+        ) selected.home-manager.darwinModules.home-manager;
       };
     };
 
