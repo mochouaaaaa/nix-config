@@ -75,7 +75,7 @@ Each host enables a subset of the following features.
 | Area | Components |
 | --- | --- |
 | System and user configuration | [NixOS](https://nixos.org/), [nix-darwin](https://github.com/nix-darwin/nix-darwin), [Home Manager](https://github.com/nix-community/home-manager), NixOS-WSL |
-| Desktop environments and compositors | [Hyprland](https://hypr.land/), [niri](https://github.com/YaLTeR/niri), [KDE Plasma](https://kde.org/), [COSMIC](https://system76.com/cosmic), [Umbriel](https://docs.noctalia.dev/umbriel/) |
+| Desktop environments and compositors | [Hyprland](https://hypr.land/), [niri](https://github.com/YaLTeR/niri), [KDE Plasma](https://kde.org/), [Umbriel](https://docs.noctalia.dev/umbriel/) |
 | Desktop shell and launcher | [Noctalia](https://github.com/noctalia-dev/noctalia), [Vicinae](https://github.com/vicinaehq/vicinae) |
 | Terminal and input | [kitty](https://github.com/kovidgoyal/kitty), Rime |
 | Development | Go, Node.js, Python, Rust, [Visual Studio Code](https://code.visualstudio.com/), Neovim |
