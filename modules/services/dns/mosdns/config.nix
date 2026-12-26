@@ -184,6 +184,7 @@ _: {
                     StandardOutput = "append:/var/log/mosdns.log";
                     StandardError = "inherit";
                   };
+                  restartTriggers = [ mosdnsYaml ];
                   after = [ "network.target" ] ++ lib.optional usesMihomo "mihomo.service";
                   before = [ "nss-lookup.target" ];
                   wants = [ "nss-lookup.target" ];
