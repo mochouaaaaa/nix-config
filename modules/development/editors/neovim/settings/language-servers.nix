@@ -27,7 +27,7 @@
     formatter.conform-nvim.setupOpts.format_on_save = null;
     lsp = {
       enable = true;
-      formatOnSave = false;
+      formatOnSave = true;
       mappings.toggleFormatOnSave = null;
 
       servers.lua-language-server.settings.Lua = {
@@ -71,6 +71,7 @@
       bash.enable = true;
       docker.enable = true;
       json.enable = true;
+      json5.enable = true;
       lua.enable = true;
       markdown.enable = true;
       toml.enable = true;

@@ -5,7 +5,6 @@
     hjem = { pkgs, ... }: {
       packages = with pkgs; [
         uv
-        ruff
       ];
 
       xdg.config.files =
@@ -65,12 +64,16 @@
       languages.python = {
         enable = true;
         lsp.servers = [ "ty" ];
+        format.type = [ "ruff" ];
       };
-      lsp.servers.ty.settings.ty = {
-        diagnosticMode = "workspace";
-        inlayHints = {
-          variableTypes = true;
-          callArgumentNames = true;
+      lsp = {
+        presets.ruff.enable = true;
+        servers.ty.settings.ty = {
+          diagnosticMode = "workspace";
+          inlayHints = {
+            variableTypes = true;
+            callArgumentNames = true;
+          };
         };
       };
     };

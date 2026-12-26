@@ -32,6 +32,7 @@
 
           programs.nvf = {
             enable = true;
+            defaultEditor = true;
             settings = {
               vim = lib.mkMerge (
                 [
@@ -66,7 +67,6 @@
                       chafa
                       ffmpeg
                       ripgrep
-                      imagemagick
                       sqlite
                       libgit2
                       mermaid-cli
@@ -97,7 +97,6 @@
                   ])
                 ];
                 extraLuaPackages = ps: [
-                  ps.magick
                   ps.luarocks
                   ps.luacheck
                   ps.jsregexp

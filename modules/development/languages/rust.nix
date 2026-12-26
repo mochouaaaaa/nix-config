@@ -7,19 +7,17 @@
 
     neovim-settings = {
       globals.lazyvim_rust_diagnostics = "rust-analyzer";
-      languages.rust.enable = true;
+      languages.rust = {
+        enable = true;
+        format.enable = true;
+      };
     };
 
-    homeManager = { config, pkgs, ... }: {
+    homeManager = { config, ... }: {
       home.sessionVariables = {
         CARGO_HOME = "${config.xdg.dataHome}/cargo";
         RUSTUP_HOME = "${config.xdg.dataHome}/rustup";
       };
-
-      home.packages = with pkgs; [
-        rustup
-        bacon
-      ];
     };
 
   };
