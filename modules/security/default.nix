@@ -3,7 +3,7 @@
     den.aspects.security.sudo
     den.aspects.security.local-auth
   ];
-  den.aspects.security.selected = { enabled, ... }: {
-    includes = map (name: den.aspects.security.${name}) enabled;
+  den.aspects.security.selected = den.lib.mkSelector {
+    path = "security";
   };
 }

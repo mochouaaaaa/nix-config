@@ -1,5 +1,6 @@
 { lib, ... }:
 let
+  # Both system and home entries end up in NixOS preserveAt, never HM.
   collectPaths = key: entries: lib.unique (lib.concatMap (e: e.${key} or [ ]) entries);
 in
 {
