@@ -27,6 +27,18 @@
         pkgs.pkg-config
       ];
 
+      programs.appimage = {
+        enable = true;
+        binfmt = true;
+        package = pkgs.appimage-run.override {
+          extraPkgs = pkgs: [
+            pkgs.ffmpeg.lib
+            pkgs.libepoxy
+            pkgs.imagemagick
+          ];
+        };
+      };
+
       programs.nix-ld = {
         enable = true;
         libraries =
