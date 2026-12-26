@@ -256,7 +256,7 @@ rule-providers:
     path-in-bundle: "geo/geoip/google.mrs"
   google_search:
     <<: *rule_providers_yaml
-    url: https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/GoogleSearch/GoogleSearch.yaml
+    url: "https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/GoogleSearch/GoogleSearch.yaml"
     path: "./ruleset/goole_search.yaml"
   duckduckgo:
     <<: *rule_providers_yaml
@@ -269,7 +269,7 @@ rule-providers:
     path-in-bundle: "geo/geosite/category-ai-!cn.mrs"
   gemini:
     <<: *rule_providers_yaml
-    url: https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Gemini/Gemini.yaml
+    url: "https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Gemini/Gemini.yaml"
     path: "./ruleset/gemini.yaml"
   github:
     <<: *rule_providers_domain
@@ -300,23 +300,23 @@ rule-providers:
     path-in-bundle: "geo/geoip/apple.mrs"
   system_ota:
     <<: *rule_providers_yaml
-    url: https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/SystemOTA/SystemOTA.yaml
+    url: "https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/SystemOTA/SystemOTA.yaml"
     path: "./ruleset/apple_systemota"
   iCloud:
     <<: *rule_providers_yaml
-    url: https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/iCloud/iCloud.yaml
+    url: "https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/iCloud/iCloud.yaml"
     path: "./ruleset/apple_icloud"
   apple_mail:
     <<: *rule_providers_yaml
-    url: https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/AppleMail/AppleMail.yaml
+    url: "https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/AppleMail/AppleMail.yaml"
     path: "./ruleset/apple_mail"
   apple_id:
     <<: *rule_providers_yaml
-    url: https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/AppleID/AppleID.yaml
+    url: "https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/AppleID/AppleID.yaml"
     path: "./ruleset/apple_id"
   apple_domain:
     <<: *rule_providers_yaml
-    url: https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Apple/Apple_Classical.yaml
+    url: "https://cdn.jsdmirror.com/gh/blackmatrix7/ios_rule_script@master/rule/Clash/Apple/Apple_Classical.yaml"
     path: "./ruleset/apple_chlassical"
 
   # telegram:
@@ -825,6 +825,7 @@ rules:
   - DOMAIN,cdn.jsdmirror.com,直连
   - DOMAIN,www.jsdelivr.com,直连
   - DOMAIN,token.stellaisle.com,直连
+  - DOMAIN,cdn2.stellaisle.com,直连
 
   # Private networks first
   - RULE-SET,Lan,直连,no-resolve
@@ -893,6 +894,9 @@ rules:
   - RULE-SET,patreon,Patreon
   - RULE-SET,ehentai,EHentai
   - RULE-SET,duckduckgo,Google
+  # - DOMAIN,imap.gmail.com,香港
+  # - DOMAIN,smtp.gmail.com,香港
+  # - DOMAIN,mail.google.com,香港
   - RULE-SET,google_search,Google
   - RULE-SET,google,Google
   - RULE-SET,googlefcm,FCM

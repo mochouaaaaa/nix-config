@@ -1,15 +1,13 @@
 { den, ... }:
 {
-  den.aspects = {
-
-    services.virtualisation.selected =
-      {
-        enabled ? [ ],
-        ...
-      }:
-      {
-        includes = map (vm: den.aspects.services.virtualisation.${vm}) enabled;
-      };
-
+  den.aspects.services.virtualisation.selected = den.lib.mkSelector {
+    path = "services.virtualisation";
+    choices = [
+      "orbstack"
+      "podman"
+      "qemu"
+      "virtualbox"
+      "vmware"
+    ];
   };
 }

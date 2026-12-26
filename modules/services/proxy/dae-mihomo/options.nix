@@ -24,9 +24,9 @@
 
           dns = {
             listen = lib.mkOption {
-              type = lib.types.nullOr lib.types.int;
+              type = lib.types.port;
               default = 1053;
-              description = "Mihomo DNS listen address.";
+              description = "Mihomo DNS listen port.";
             };
 
             ipv6 = lib.mkOption {

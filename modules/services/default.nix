@@ -1,14 +1,22 @@
-{ den, ... }: {
-  den.aspects.services.all.includes = [
-    den.aspects.services.avahi
-    den.aspects.services.ftp
-    den.aspects.services.nginx
-    den.aspects.services.ollama
-    den.aspects.services.prometheus.node-exporter
-    den.aspects.services.samba
-    den.aspects.services.uptermd
+{ den, ... }:
+let
+  choices = [
+    "avahi"
+    "ftp"
+    "nginx"
+    "ollama"
+    "prometheus.node-exporter"
+    "samba"
+    "uptermd"
   ];
-  den.aspects.services.selected = { enabled, ... }: {
-    includes = map (name: den.aspects.services.${name}) enabled;
+  selected = den.lib.mkSelector {
+    path = "services";
+    inherit choices;
+  };
+in
+{
+  den.aspects.services = {
+    inherit selected;
+    all = selected { enabled = choices; };
   };
 }

@@ -1,15 +1,6 @@
 { den, ... }:
 {
-  den.aspects = {
-
-    services.dns.selected =
-      {
-        enabled ? [ ],
-        ...
-      }:
-      {
-        includes = map (dns: den.aspects.services.dns.${dns}) enabled;
-      };
-
+  den.aspects.services.dns.selected = den.lib.mkSelector {
+    path = "services.dns";
   };
 }

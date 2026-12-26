@@ -28,7 +28,7 @@
         subStoreHost = subStore.host or "127.0.0.1";
         subStoreAddress = if lib.hasInfix ":" subStoreHost then "[${subStoreHost}]" else subStoreHost;
         subStorePort = toString (subStore.port or 3000);
-        defaultSubscription = "http://${subStoreAddress}:${subStorePort}/download/collection/all?target=ClashMeta&prettyYaml=true";
+        defaultSubscription = "http://${subStoreAddress}:${subStorePort}/download/collection/all?target=ClashMeta&prettyYaml=true&noFlow=true";
       in
       {
         config = lib.mkMerge [

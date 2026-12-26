@@ -2,6 +2,13 @@
 {
   den.aspects.services.virtualisation.qemu = {
 
+    desktop-window-settings = [
+      {
+        id = ".virt-manager-wrapped";
+        floating = true;
+      }
+    ];
+
     includes = [
       ({ user, ... }: {
         nixos.users.users.${user.userName} = {

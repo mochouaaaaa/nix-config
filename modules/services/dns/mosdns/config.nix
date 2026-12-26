@@ -13,11 +13,6 @@ _: {
     in
     {
       options.profiles.services.dns.mosdns = {
-        webapi = lib.mkOption {
-          type = lib.types.str;
-          default = "127.0.0.1:8338";
-        };
-
         settings = lib.mkOption {
           default = { };
           description = "Structured plugin lists for mosdns.";
@@ -109,9 +104,6 @@ _: {
           config =
             let
               mosdnsSettings = {
-                # api = {
-                #   http = "${cfg.webapi}";
-                # };
                 log = {
                   level = "warn";
                   production = false;
@@ -121,11 +113,10 @@ _: {
             in
             {
               profiles.services.dns.mosdns.enable = true;
-              networking.firewall.allowedTCPPorts = [ 8335 ];
 
               systemd.services.mosdns =
                 let
-                  modsndYaml = formatYaml.generate "mosdns.yaml" mosdnsSettings;
+                  mosdnsYaml = formatYaml.generate "mosdns.yaml" mosdnsSettings;
 
                   args = lib.concatStringsSep " " [
                     "-d /var/lib/mosdns/"
@@ -159,7 +150,7 @@ _: {
                     if not state_dir:
                         raise SystemExit("STATE_DIRECTORY is not set")
 
-                    template = Path("${modsndYaml}")
+                    template = Path("${mosdnsYaml}")
                     output = Path(state_dir) / "config.yaml"
 
                     content = template.read_text()
