@@ -1,50 +1,72 @@
 { den, inputs, ... }:
 {
   den.aspects.programs.browsers.zen = {
+    desktop-window-settings =
+      let
+        id = [
+          "zen"
+          "zen-beta"
+        ];
+      in
+      [
+        {
+          inherit id;
+          niri.workspace = 2;
+          niri.effects.opacity = 0.85;
+        }
+        {
+          inherit id;
+          title = [
+            "设置"
+            "Settings"
+          ];
+          floating = true;
+        }
+      ];
+
     includes = [
       (den.aspects.programs.browsers.gecko { browser = "zen-browser"; })
-      (den.lib.policy.when ({ hasAspect, ... }: hasAspect den.aspects.desktop.shell.noctalia) {
-        hmLinux =
-          {
-            config,
-            pkgs,
-            ...
-          }:
-          let
-            profile = config.programs.zen-browser.profiles.${config.home.username};
-            chromeDir = "${config.xdg.configHome}/zen/${profile.path}/chrome";
-            templateUrl = "https://raw.githubusercontent.com/noctalia-dev/community-templates/bb0a4563e736d5bdce33b102be5f9117666e93c4/zen-browser";
-            chromeTemplate = pkgs.fetchurl {
-              url = "${templateUrl}/zen-userChrome.css";
-              hash = "sha256-ruDrwSsVCU0yDDRtNJ5A8dsTIKuLbVeKyZSabm8CbUA=";
-            };
-            contentTemplate = pkgs.fetchurl {
-              url = "${templateUrl}/zen-userContent.css";
-              hash = "sha256-dMlYPj9WgFZw64Bh0r7sE3n/StfMy8FCNhyQmZSG9BI=";
-            };
-          in
-          {
-            # Zen resolves CSS imports against the real file location. Render the
-            # complete stylesheets into the profile to keep the palette writable.
-            programs.noctalia.settings.theme.templates.user = {
-              zen-browser-chrome = {
-                input_path = "${chromeTemplate}";
-                output_path = "${chromeDir}/userChrome.css";
-              };
-              zen-browser-content = {
-                input_path = "${pkgs.concatText "zen-userContent.css" [
-                  contentTemplate
-                  ./zen-browser-content.css
-                ]}";
-                output_path = "${chromeDir}/userContent.css";
-              };
-            };
-
-            programs.zen-browser.profiles.${config.home.username}.settings."toolkit.legacyUserProfileCustomizations.stylesheets" =
-              true;
-          };
-      })
     ];
+
+    noctalia-templates.homeManager =
+      {
+        config,
+        pkgs,
+        ...
+      }:
+      let
+        profile = config.programs.zen-browser.profiles.${config.home.username};
+        chromeDir = "${config.xdg.configHome}/zen/${profile.path}/chrome";
+        templateUrl = "https://raw.githubusercontent.com/noctalia-dev/community-templates/bb0a4563e736d5bdce33b102be5f9117666e93c4/zen-browser";
+        chromeTemplate = pkgs.fetchurl {
+          url = "${templateUrl}/zen-userChrome.css";
+          hash = "sha256-ruDrwSsVCU0yDDRtNJ5A8dsTIKuLbVeKyZSabm8CbUA=";
+        };
+        contentTemplate = pkgs.fetchurl {
+          url = "${templateUrl}/zen-userContent.css";
+          hash = "sha256-dMlYPj9WgFZw64Bh0r7sE3n/StfMy8FCNhyQmZSG9BI=";
+        };
+      in
+      {
+        # Zen resolves CSS imports against the real file location. Render the
+        # complete stylesheets into the profile to keep the palette writable.
+        programs.noctalia.settings.theme.templates.user = {
+          zen-browser-chrome = {
+            input_path = "${chromeTemplate}";
+            output_path = "${chromeDir}/userChrome.css";
+          };
+          zen-browser-content = {
+            input_path = "${pkgs.concatText "zen-userContent.css" [
+              contentTemplate
+              ./zen-browser-content.css
+            ]}";
+            output_path = "${chromeDir}/userContent.css";
+          };
+        };
+
+        programs.zen-browser.profiles.${config.home.username}.settings."toolkit.legacyUserProfileCustomizations.stylesheets" =
+          true;
+      };
 
     persistHome.directories = [
       {
@@ -118,9 +140,9 @@
               };
             };
 
-            sine = {
-              enable = true;
-              mods = [
+            sine = rec {
+              enable = false;
+              mods = lib.optionals enable [
                 "253a3a74-0cc4-47b7-8b82-996a64f030d5" # Floating History
                 "4ab93b88-151c-451b-a1b7-a1e0e28fa7f8" # No Sidebar Scrollbar
                 "7190e4e9-bead-4b40-8f57-95d852ddc941" # Tab title fixes

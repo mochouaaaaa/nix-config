@@ -1,5 +1,32 @@
 {
   den.aspects.programs.browsers.firefox = { user }: {
+    desktop-window-settings = [
+      {
+        hyprland.launch = {
+          workspace = 2;
+          command = "firefox";
+        };
+      }
+      {
+        id = "firefox";
+        workspace = 2;
+        niri.effects.opacity = 0.85;
+      }
+      {
+        id = "firefox";
+        title = "我的足迹";
+        floating = true;
+        size = {
+          width = 1180;
+          height = 730;
+        };
+      }
+      {
+        id = "firefox";
+        title = "画中画";
+        floating = true;
+      }
+    ];
 
     persistHome.directories = [
       ".mozilla"

@@ -1,6 +1,26 @@
 {
   den.aspects = {
     programs.browsers.chromium = {
+      desktop-window-settings = [
+        {
+          id = "chromium";
+          niri.workspace = 2;
+        }
+        {
+          id = "chromium-browser";
+          niri.workspace = 2;
+          niri.effects.opacity = 0.85;
+        }
+        {
+          id = "chromium-browser";
+          title = "雀魂麻将 - Chromium";
+          floating = true;
+        }
+      ];
+
+      noctalia-templates = {
+        community_ids = [ "chromium" ];
+      };
 
       persistHome.directories = [
         ".config/chromium"
@@ -45,7 +65,8 @@
         ];
         commandLineArgs = [
           "--password-store=kde"
-          "--wayland-text-input-version=1"
+          "--enable-wayland-ime"
+          "--wayland-text-input-version=3"
         ];
       };
     };
