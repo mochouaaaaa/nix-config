@@ -1,18 +1,38 @@
-{
-  den.aspects.desktop.sessions.niri.homeManager = {
+{ lib, ... }:
+let
+  windowRules = import ../../../windows/_rules.nix {
+    inherit lib;
+    session = "niri";
+  };
+  dimension = value: if builtins.isFloat value then { proportion = value; } else { fixed = value; };
+  mkRule = rule: {
+    window-rule._children = [
+      { match._props = rule.match; }
+      (
+        (rule.effects or { })
+        // lib.optionalAttrs (rule ? floating) { open-floating = rule.floating; }
+        // lib.optionalAttrs (rule ? workspace) { open-on-workspace = toString rule.workspace; }
+        // lib.optionalAttrs (rule ? size) {
+          default-column-width = dimension rule.size.width;
+          default-window-height = dimension rule.size.height;
+        }
+      )
+    ];
+  };
 
-    wayland.windowManager.niri.settings = {
-      _children = [
+in
+{
+  den.aspects.desktop.sessions.niri.homeManager =
+    { desktop-window-settings, ... }:
+    let
+      inherit (windowRules desktop-window-settings) rules native;
+    in
+    {
+      wayland.windowManager.niri.settings._children = [
         {
           window-rule._children = [
-            {
-              match._props = {
-                is-floating = true;
-              };
-            }
-            {
-              shadow.on = { };
-            }
+            { match._props.is-floating = true; }
+            { shadow.on = { }; }
           ];
         }
         {
@@ -23,201 +43,14 @@
             }
           ];
         }
-
         {
           window-rule._children = [
-            {
-              match._props = {
-                app-id = "^(mpv|imv|org.gnome.Nautilus|org.remmina.Remmina|wemeetapp|.virt-manager-wrapped|org.gnome.Loupe|org.gnome.FileRoller|nm-connection-editor)$";
-              };
-            }
-            {
-              match._props = {
-                app-id = "pot";
-                title = "Translate";
-              };
-            }
-            {
-              match._props = {
-                app-id = "firefox";
-                title = "Picture-in-Picture";
-              };
-            }
-            {
-              match._props = {
-                app-id = "zen";
-                title = "Picture-in-Picture";
-              };
-            }
-            {
-              match._props = {
-                app-id = "io.github.kukuruzka165.materialgram";
-                title = "媒体查看器";
-              };
-            }
-            {
-              open-floating = true;
-            }
+            { match._props.title = "^Picture(-| )in(-| )[Pp]icture$"; }
+            { open-floating = true; }
           ];
         }
-
-        {
-          window-rule._children = [
-            {
-              match._props = {
-                app-id = "firefox";
-                title = "我的足迹";
-              };
-            }
-            {
-              open-floating = true;
-              default-column-width = {
-                fixed = 1180;
-              };
-              default-window-height = {
-                fixed = 730;
-              };
-            }
-          ];
-        }
-
-        {
-          window-rule._children = [
-            {
-              match._props = {
-                app-id = "^mpv$";
-              };
-            }
-            {
-              variable-refresh-rate = true;
-            }
-          ];
-        }
-
-        {
-          window-rule._children = [
-            {
-              match._props = {
-                app-id = "^(chromium-browser|firefox|zen|zen-beta)$";
-              };
-            }
-            {
-              match._props = {
-                app-id = "io.github.kukuruzka165.materialgram";
-              };
-            }
-            {
-              match._props = {
-                app-id = "org.telegram.desktop";
-              };
-            }
-            {
-              opacity = 0.85;
-            }
-          ];
-        }
-
-        {
-          window-rule._children = [
-            {
-              match._props = {
-                app-id = "^(org.wezfurlong.wezterm)$";
-              };
-            }
-            {
-              default-column-width = { };
-            }
-          ];
-        }
-
-        {
-          window-rule._children = [
-            {
-              match._props = {
-                app-id = "^org.gnome.Nautilus$";
-              };
-            }
-            {
-              min-width = 1145;
-              min-height = 672;
-            }
-          ];
-        }
-
-        {
-          window-rule._children = [
-            {
-              match._props = {
-                app-id = "steam";
-                title = ''^notificationtoasts_\d+_desktop$'';
-              };
-            }
-            {
-              default-floating-position._props = {
-                x = 10;
-                y = 10;
-                relative-to = "bottom-right";
-              };
-            }
-          ];
-        }
-
-        {
-          window-rule._children = [
-            {
-              match._props = {
-                app-id = "^org.keepassxc.KeePassXC$";
-              };
-            }
-            {
-              match._props = {
-                app-id = "^org.gnome.World.Secrets$";
-              };
-            }
-            {
-              match._props = {
-                app-id = "Bitwarden";
-              };
-            }
-            {
-              block-out-from = "screencast";
-            }
-          ];
-        }
-
-        {
-          window-rule._children = [
-            {
-              match._props = {
-                app-id = "^org.keepassxc.KeePassXC$";
-              };
-            }
-            {
-              match._props = {
-                app-id = "^org.gnome.World.Secrets$";
-              };
-            }
-            {
-              match._props = {
-                app-id = "Bitwarden";
-              };
-            }
-            {
-              block-out-from = "screen-capture";
-            }
-          ];
-        }
-      ];
-
-      # layer-rules = [
-      #   {
-      #     matches = [
-      #       { namespace = ""; }
-      #     ];
-      #     place-within-backdrop = true;
-      #   }
-      # ];
+      ]
+      ++ map mkRule rules
+      ++ native;
     };
-
-  };
 }

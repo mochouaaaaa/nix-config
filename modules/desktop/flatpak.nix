@@ -19,6 +19,17 @@
         ...
       }:
       let
+        # Providers declare apps, never services.flatpak. Keep distinct overrides
+        # for the same package and let Home Manager merge their definitions.
+        apps = lib.unique (
+          map (
+            app:
+            assert lib.assertMsg (
+              builtins.isAttrs app && builtins.isString (app.appId or null) && app.appId != ""
+            ) "flatpak-apps: expected an application with a non-empty appId.";
+            app
+          ) (lib.flatten flatpak-apps)
+        );
         flathub = {
           name = "flathub";
           location = "https://flathub.org/repo/flathub.flatpakrepo";
@@ -34,23 +45,26 @@
           if [[ -z "$current" ]]; then
             "$flatpak" --user remote-add --if-not-exists flathub ${flathub.location}
           fi
-          if ${lib.getExe pkgs.curl} -fsSI --connect-timeout 3 --max-time 5 "$mirror/summary.idx" >/dev/null; then
+          # A reachable index doesn't guarantee the transaction can fetch all objects.
+          # On a systemd retry, skip the mirror even if the probe would still succeed.
+          restarts=$(${config.systemd.user.systemctlPath} --user show "$1" --property=NRestarts --value) || restarts=unknown
+          if [[ "$restarts" == 0 ]] && ${lib.getExe pkgs.curl} -fsSL --connect-timeout 3 --max-time 5 "$mirror/summary.idx" -o /dev/null; then
             url=$mirror
           fi
           if [[ "''${current%/}" != "$url" ]]; then
+            echo "Switching Flathub to $url (restarts: $restarts)"
             "$flatpak" --user remote-modify flathub --url="$url"
           fi
         '';
+        selectRemote.Service.ExecStartPre = "${selectFlathub} %n";
       in
       {
         imports = [ inputs.nix-flatpak.homeManagerModules.nix-flatpak ];
         home.packages = [ pkgs.flatpak ];
         xdg.systemDirs.data = [ "${config.xdg.dataHome}/flatpak/exports/share" ];
         systemd.user.services = {
-          flatpak-managed-install.Service.ExecStartPre = "${selectFlathub}";
-          flatpak-managed-install-timer = lib.mkIf config.services.flatpak.update.auto.enable {
-            Service.ExecStartPre = "${selectFlathub}";
-          };
+          flatpak-managed-install = selectRemote;
+          flatpak-managed-install-timer = lib.mkIf config.services.flatpak.update.auto.enable selectRemote;
         };
         services.flatpak = {
           enable = true;
@@ -74,11 +88,18 @@
                 };
               }
             ]
-            ++ map (app: lib.optionalAttrs (app ? overrides) { ${app.appId} = app.overrides; }) (
-              lib.flatten flatpak-apps
-            )
+            ++ map (app: { ${app.appId} = app.overrides; }) (builtins.filter (app: app ? overrides) apps)
           );
           remotes = lib.mkOptionDefault [ flathub ];
+          restartOnFailure = {
+            enable = true;
+            restartDelay = "5s";
+            exponentialBackoff = {
+              enable = true;
+              steps = 5;
+              maxDelay = "1h";
+            };
+          };
           uninstallUnmanaged = false;
           update = {
             onActivation = false;
@@ -87,7 +108,7 @@
               onCalendar = "weekly"; # Default value
             };
           };
-          packages = lib.unique (map (app: removeAttrs app [ "overrides" ]) (lib.flatten flatpak-apps));
+          packages = lib.unique (map (app: removeAttrs app [ "overrides" ]) apps);
         };
       };
 

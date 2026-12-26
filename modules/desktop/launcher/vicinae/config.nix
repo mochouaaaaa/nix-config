@@ -1,6 +1,14 @@
 { inputs, ... }:
 {
   den.aspects.desktop.launcher.vicinae = {
+    desktop-window-settings = [
+      {
+        id = "vicinae";
+        floating = true;
+        hyprland.effects.rounding = 8;
+      }
+    ];
+
     noctalia-templates = {
       community_ids = [ "vicinae" ];
       homeManager = { lib, ... }: {

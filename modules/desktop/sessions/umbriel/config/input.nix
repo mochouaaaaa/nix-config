@@ -1,22 +1,27 @@
 {
-  den.aspects.desktop.sessions.umbriel.homeManager = { config, ... }: {
+  den.aspects.desktop.sessions.umbriel.hjem =
+    { config, osConfig, ... }:
+    let
+      cursor = osConfig.home-manager.users.${config.user}.home.pointerCursor;
+    in
+    {
 
-    programs.umbriel.settings.input = {
-      cursor = {
-        size = config.home.pointerCursor.size;
-        theme = config.home.pointerCursor.name;
-      };
-      keyboard = {
-        numlock_toggle = true;
-        repeat_rate = 50;
-        repeat_delay = 200;
-      };
-      touchpad = {
-        natural_scroll = true;
-        disable_while_typing = true;
-        scroll_factor = 1.15;
+      programs.umbriel.settings.input = {
+        cursor = {
+          inherit (cursor) size;
+          theme = cursor.name;
+        };
+        keyboard = {
+          numlock_toggle = true;
+          repeat_rate = 50;
+          repeat_delay = 200;
+        };
+        touchpad = {
+          natural_scroll = true;
+          disable_while_typing = true;
+          scroll_factor = 1.15;
+        };
       };
     };
-  };
 
 }

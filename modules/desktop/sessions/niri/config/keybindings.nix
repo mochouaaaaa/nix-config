@@ -22,7 +22,7 @@
         };
 
         "Mod+Ctrl+e" = default-params // {
-          spawn = [ "nautilus" ];
+          spawn = [ "luciole" ];
         };
 
         "Mod+q" = default-params // {

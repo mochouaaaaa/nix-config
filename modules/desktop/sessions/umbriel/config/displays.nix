@@ -1,8 +1,13 @@
 {
-  den.aspects.desktop.sessions.umbriel.homeManager =
-    { host, lib, ... }:
+  den.aspects.desktop.sessions.umbriel.hjem =
+    {
+      config,
+      lib,
+      osConfig,
+      ...
+    }:
     let
-      displays = host.desktop.displays;
+      displays = osConfig.home-manager.users.${config.user}.profiles.desktop.displays;
     in
     {
       programs.umbriel.settings.output = builtins.listToAttrs (

@@ -1,5 +1,16 @@
 _: {
   den.aspects.desktop.shell.noctalia = {
+    desktop-window-settings = [
+      {
+        id = "dev.noctalia.Noctalia";
+        floating = true;
+        size = {
+          width = 1080;
+          height = 920;
+        };
+      }
+    ];
+
     homeManager = { config, lib, ... }: {
       # UWSM keeps XDG_SESSION_ID out of the systemd user manager's environment.
       systemd.user.services.noctalia.Service = lib.mkIf config.programs.noctalia.systemd.enable {
@@ -20,6 +31,9 @@ _: {
           control_center = {
             sidebar = "full";
             sidebar_section = "full";
+            hide_past_events = true;
+            show_events_location = true;
+            show_week_numbers = true;
           };
           accessibility = {
             high_contrast = false;
@@ -45,11 +59,6 @@ _: {
             account.calendar_icloud = {
               type = "vdir";
             };
-          };
-          control_center = {
-            hide_past_events = true;
-            show_events_location = true;
-            show_week_numbers = true;
           };
         };
       };

@@ -18,6 +18,12 @@
     in
     {
       home.packages = [ picker ];
+      wayland.windowManager.hyprland.settings.window_rule = [
+        {
+          match.class = "^hyprland-share-picker$";
+          float = true;
+        }
+      ];
 
       xdg.configFile = {
         "hypr/xdph.conf".text = ''

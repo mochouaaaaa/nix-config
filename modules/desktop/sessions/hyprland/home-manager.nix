@@ -3,10 +3,10 @@
   den.aspects = {
     desktop.sessions.hyprland = {
       includes = [
-        den.aspects.desktop.shell.noctalia
-        den.aspects.desktop.shell.noctalia.hyprland
-        den.aspects.desktop.launcher.vicinae.hyprland
+        den.aspects.desktop.portal.gtk
         den.aspects.desktop.default-apps
+        den.aspects.desktop.luciole
+        den.aspects.desktop.mission-center
       ];
 
       homeManager =
@@ -14,7 +14,6 @@
           lib,
           pkgs,
           config,
-          host,
           osConfig ? null,
           ...
         }:
@@ -22,7 +21,7 @@
           systemHyprland = if osConfig == null then { } else osConfig.programs.hyprland or { };
           managedByNixos = systemHyprland.enable or false;
           withUWSM = managedByNixos && systemHyprland.withUWSM;
-          displays = host.desktop.displays or [ ];
+          displays = config.profiles.desktop.displays;
         in
         lib.mkMerge [
           {
@@ -51,7 +50,37 @@
             wayland.windowManager.hyprland = {
               enable = true;
               xwayland.enable = true;
-              settings = lib.optionalAttrs (displays != [ ]) {
+              settings = {
+                config = {
+                  render.cm_auto_hdr = 1;
+                  cursor = {
+                    no_hardware_cursors = false;
+                    enable_hyprcursor = true;
+                  };
+                  xwayland = lib.optionalAttrs (displays != [ ]) { force_zero_scaling = true; };
+                };
+                bind = [
+                  {
+                    _args = [
+                      "SUPER+CTRL+3"
+                      (lib.generators.mkLuaInline ''hl.dsp.workspace.toggle_special("wechat")'')
+                    ];
+                  }
+                  {
+                    _args = [
+                      "SUPER+CTRL+4"
+                      (lib.generators.mkLuaInline ''hl.dsp.workspace.toggle_special("matrix")'')
+                    ];
+                  }
+                  {
+                    _args = [
+                      "SUPER+CTRL+1"
+                      (lib.generators.mkLuaInline ''hl.dsp.workspace.toggle_special("music")'')
+                    ];
+                  }
+                ];
+              }
+              // lib.optionalAttrs (displays != [ ]) {
                 monitor =
                   map (display: {
                     output = display.name;
@@ -68,7 +97,6 @@
                       scale = 1;
                     }
                   ];
-                config.xwayland.force_zero_scaling = true;
               };
               systemd = {
                 enable = true;
@@ -82,18 +110,6 @@
                   package.loaded["modules.monitors"] = true
                 ''}
                 require("init")
-
-                hl.config({
-                    render = {
-                        cm_auto_hdr = 1,
-                    },
-                    cursor = {
-                        no_hardware_cursors = false;
-                        enable_hyprcursor = true;
-                        -- warp_on_change_workspace = true;
-                        -- no_warps = true;
-                    };
-                })
               '';
             };
           }

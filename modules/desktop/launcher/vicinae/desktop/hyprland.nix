@@ -21,16 +21,12 @@ _: {
           }
         ];
 
-        extraConfig = ''
-          hl.layer_rule {
-            name = "vicinae",
-            match = {
-              namespace = "vicinae",
-            },
-            blur = true,
-            ignore_alpha = 0,
-          }
-        '';
+        settings.layer_rule = {
+          name = "vicinae";
+          match.namespace = "vicinae";
+          blur = true;
+          ignore_alpha = 0;
+        };
       };
     };
 }

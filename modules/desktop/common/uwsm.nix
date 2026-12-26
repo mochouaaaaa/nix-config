@@ -1,7 +1,3 @@
 {
-  den.aspects.desktop.base.nixos = {
-    programs.uwsm = {
-      enable = true;
-    };
-  };
+  den.aspects.desktop.uwsm.nixos.programs.uwsm.enable = true;
 }

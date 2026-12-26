@@ -1,10 +1,10 @@
 {
-  den.aspects.desktop.sessions.umbriel.homeManager = { mylib, ... }: {
+  den.aspects.desktop.sessions.umbriel.hjem = { mylib, ... }: {
 
     programs.umbriel.settings.appearance = {
       prefer_no_csd = true;
       border_width = 1;
-      corner_radius = 8;
+      corner_radius = 0;
       opaque_fullscreen = true;
       drag_opacity = 0.78;
       blur = mylib.mkForceRecursive {

@@ -1,6 +1,6 @@
 {
   den.aspects.desktop.sessions.niri.homeManager =
-    { host, ... }:
+    { config, ... }:
     {
       wayland.windowManager.niri.settings._children = map (display: {
         output = {
@@ -9,6 +9,6 @@
           inherit (display) scale;
           variable-refresh-rate._args = [ ];
         };
-      }) host.desktop.displays;
+      }) config.profiles.desktop.displays;
     };
 }

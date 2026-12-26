@@ -1,14 +1,29 @@
-{ den, ... }:
-let
-  whenAspect = aspect: den.lib.policy.when ({ hasAspect, ... }: hasAspect aspect);
-in
-{
+_: {
   den.aspects = {
     desktop.default-apps = {
-      includes = [
-        (whenAspect den.aspects.desktop.nautilus {
-          homeManager.xdg.mimeApps.defaultApplications."inode/directory" = "org.gnome.Nautilus.desktop";
-        })
+      desktop-window-settings = [
+        {
+          id = [
+            "file-roller"
+            "org.gnome.FileRoller"
+          ];
+          floating = true;
+          size = {
+            width = 0.6;
+            height = 0.7;
+          };
+        }
+        {
+          id = [
+            "evince"
+            "org.gnome.Evince"
+          ];
+          floating = true;
+          size = {
+            width = 0.7;
+            height = 0.7;
+          };
+        }
       ];
 
       homeManager =

@@ -2,10 +2,11 @@
 {
   den.aspects.desktop.sessions.niri = {
     includes = [
-      den.aspects.desktop.shell.noctalia
-      den.aspects.desktop.shell.noctalia.niri
-      den.aspects.desktop.launcher.vicinae.niri
+      den.aspects.desktop.portal.gtk
+      den.aspects.desktop.uwsm
       den.aspects.desktop.default-apps
+      den.aspects.desktop.luciole
+      den.aspects.desktop.mission-center
     ];
 
     homeManager =
