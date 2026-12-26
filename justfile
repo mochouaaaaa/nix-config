@@ -13,10 +13,6 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Root directory of the Flake is always the directory containing this justfile.
 ROOT := justfile_directory()
-PLATFORM := if os() == "macos" { "darwin" } else { "linux" }
-FLAKE := ROOT + "/flakes/" + PLATFORM
-DARWIN_FLAKE := ROOT + "/flakes/darwin"
-LINUX_FLAKE := ROOT + "/flakes/linux"
 
 # Default to the current username@hostname; NH_HOST can select another hosts/ entry.
 HOST := env_var_or_default("NH_HOST", `id -un` + "@" + `hostname`)
@@ -37,38 +33,38 @@ default:
 # Display the Flake outputs and their evaluated descriptions.
 [group('flake')]
 show:
-    NIX_CONFIG_CHECK=1 {{NIX_ALLOW}} nix flake show "{{LINUX_FLAKE}}" --impure --all-systems
-    NIX_CONFIG_CHECK=1 {{NIX_ALLOW}} nix flake show "{{DARWIN_FLAKE}}" --impure --all-systems
+    NIX_CONFIG_CHECK=1 {{NIX_ALLOW}} nix flake show "{{ROOT}}" --impure --all-systems
 
-# Update flake.lock inputs to the versions selected by the current lock configuration.
+# Re-scan platform Flake inputs without upgrading their existing locked revisions.
+# Nix's lock command reuses the previous input graph for nested Flakes, so target
+# each platform's followed nixpkgs input to make Nix re-read that child Flake.
 [group('flake')]
-lock:
-    nix flake lock "{{LINUX_FLAKE}}"
-    nix flake lock "{{DARWIN_FLAKE}}"
+lock platform="all":
+    case "{{platform}}" in linux) nix flake update --flake "{{ROOT}}" linux/nixpkgs ;; darwin) nix flake update --flake "{{ROOT}}" darwin/nixpkgs ;; all) nix flake update --flake "{{ROOT}}" linux/nixpkgs darwin/nixpkgs ;; *) echo "usage: just lock [all|linux|darwin]" >&2; exit 2 ;; esac
 
 # Update every Flake input to its latest version allowed by the input declarations.
 [group('flake')]
 update:
-    nix flake update --flake "{{LINUX_FLAKE}}"
-    nix flake update --flake "{{DARWIN_FLAKE}}"
+    nix flake update --flake "{{ROOT}}"
 
-# Update the inputs used by the NixOS/Linux configurations.
+# Update one or more root or nested inputs, e.g. just update-input den linux/umbriel.
+[group('flake')]
+[positional-arguments]
+update-input +inputs:
+    nix flake update --flake "{{ROOT}}" "$@"
+
+# Refresh the current platform's input tree, including added or removed inputs.
+[group('flake')]
+update-platform: (update-input (if os() == "macos" { "darwin" } else { "linux" }))
+
+# Update the shared nixpkgs, Home Manager, and Den inputs.
+[group('flake')]
+update-common: (update-input "nixpkgs" "home-manager" "den")
+
+# Update the Linux KDE input.
 [group('flake')]
 [linux]
-update-platform:
-    nix flake update --flake "{{FLAKE}}" nixpkgs nixpkgs-stable home-manager nixos-wsl disko preservation
-
-# Update the inputs used by the nix-darwin/macOS configurations.
-[group('flake')]
-[macos]
-update-platform:
-    nix flake update --flake "{{FLAKE}}" nixpkgs-darwin nix-darwin home-manager-darwin
-
-# Update the Plasma desktop manager input.
-[group('flake')]
-[linux]
-update-desktop:
-    nix flake update --flake "{{FLAKE}}" plasma-manager
+update-desktop: (update-input "linux/nextxkde")
 
 # List host directories.
 [group('flake')]
@@ -97,7 +93,7 @@ fmt:
 [group('quality')]
 fmt-check:
     system=$(nix eval --impure --raw --expr builtins.currentSystem); \
-    nix build "{{FLAKE}}#checks.$system.treefmt" --no-link
+    nix build "{{ROOT}}#checks.$system.treefmt" --no-update-lock-file --no-link
 
 # Run statix and deadnix to detect common Nix issues and unused code.
 [group('quality')]
@@ -108,14 +104,12 @@ lint:
 # Evaluate Flake checks across all systems without building their derivations.
 [group('quality')]
 check:
-    {{NIX_ALLOW}} nix flake check "{{LINUX_FLAKE}}" --no-build --impure --show-trace --all-systems
-    {{NIX_ALLOW}} nix flake check "{{DARWIN_FLAKE}}" --no-build --impure --show-trace --all-systems
+    {{NIX_ALLOW}} nix flake check "{{ROOT}}" --no-update-lock-file --no-build --impure --show-trace --all-systems
 
 # Run Flake checks and build the derivations required by those checks.
 [group('quality')]
 check-build:
-    {{NIX_ALLOW}} nix flake check "{{LINUX_FLAKE}}" --impure --show-trace --all-systems
-    {{NIX_ALLOW}} nix flake check "{{DARWIN_FLAKE}}" --impure --show-trace --all-systems
+    {{NIX_ALLOW}} nix flake check "{{ROOT}}" --no-update-lock-file --no-build --impure --show-trace --all-systems
 
 # Run formatting, lint, and no-build Flake checks in sequence.
 [group('quality')]
@@ -135,77 +129,80 @@ validate-hosts: eval
 [group('system')]
 [linux]
 eval:
-    {{NIX_ALLOW}} nix eval "{{FLAKE}}#nixosConfigurations.\"{{HOST}}\".config.system.build.toplevel.drvPath" --impure --show-trace
+    {{NIX_ALLOW}} nix eval "{{ROOT}}#nixosConfigurations.\"{{HOST}}\".config.system.build.toplevel.drvPath" --impure --show-trace
 
 # Evaluate the selected nix-darwin toplevel and print its derivation path; do not build it.
 [group('system')]
 [macos]
 eval:
-    {{NIX_ALLOW}} nix eval "{{FLAKE}}#darwinConfigurations.\"{{HOST}}\".config.system.build.toplevel.drvPath" --impure --show-trace
+    {{NIX_ALLOW}} nix eval "{{ROOT}}#darwinConfigurations.\"{{HOST}}\".config.system.build.toplevel.drvPath" --impure --show-trace
 
 # Build the selected NixOS system generation without activating it.
 [group('system')]
 [linux]
 build:
-    {{NIX_ALLOW}} nh os build "{{FLAKE}}" -H "{{HOST}}" -- --impure
+    {{NIX_ALLOW}} nh os build "{{ROOT}}" -H "{{HOST}}" -- --impure
 
 # Build the selected nix-darwin system generation without activating it.
 [group('system')]
 [macos]
 build:
-    {{NIX_ALLOW}} nh darwin build "{{FLAKE}}" -H "{{HOST}}" -o "{{ROOT}}/result" -- --impure
+    {{NIX_ALLOW}} nh darwin build "{{ROOT}}" -H "{{HOST}}" -o "{{ROOT}}/result" -- --impure
 
 # Build and activate the selected NixOS configuration immediately.
 [group('system')]
 [linux]
 switch:
-    {{NIX_ALLOW}} nh os switch "{{FLAKE}}" -H "{{HOST}}" -- --impure
+    {{NIX_ALLOW}} nh os switch "{{ROOT}}" -H "{{HOST}}" -- --impure
 
 # Build and activate the selected nix-darwin configuration immediately.
 [group('system')]
 [macos]
 switch:
-    {{NIX_ALLOW}} nh darwin switch "{{FLAKE}}" -H "{{HOST}}" -- --impure
+    {{NIX_ALLOW}} nh darwin switch "{{ROOT}}" -H "{{HOST}}" -- --impure
 
 # Build the selected NixOS generation and make it the default for the next boot.
 [group('system')]
 [linux]
 boot:
-    {{NIX_ALLOW}} nh os boot "{{FLAKE}}" -H "{{HOST}}" -- --impure
+    {{NIX_ALLOW}} nh os boot "{{ROOT}}" -H "{{HOST}}" -- --impure
 
 # Activate the selected NixOS configuration temporarily for testing; it is not made the boot default.
 [group('system')]
 [linux]
 test:
-    {{NIX_ALLOW}} nh os test "{{FLAKE}}" -H "{{HOST}}" -- --impure
+    {{NIX_ALLOW}} nh os test "{{ROOT}}" -H "{{HOST}}" -- --impure
 
 # Run the selected host's MicroVM runner. Set NH_VM_HOST to select an independent guest.
 [group('system')]
 [linux]
 vm:
-    {{NIX_ALLOW}} nix run --impure "{{FLAKE}}#nixosConfigurations.\"{{VM_HOST}}\".config.system.build.microvmRunner"
+    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#nixosConfigurations.\"{{VM_HOST}}\".config.system.build.microvmRunner"
 
-# Open an interactive Nix REPL with either platform Flake loaded.
+# Open an interactive NixOS REPL for the selected host.
 [group('system')]
-repl target="current":
-    @case "{{target}}" in \
-        current) platform="{{PLATFORM}}" ;; \
-        darwin) platform=darwin ;; \
-        linux|nixos) platform=linux ;; \
-        *) echo "Usage: just repl [current|darwin|nixos]" >&2; exit 2 ;; \
-    esac; \
-    {{NIX_ALLOW}} nix repl "{{ROOT}}/flakes/$platform" --impure
+[linux]
+repl:
+    {{NIX_ALLOW}} nixos-rebuild repl --flake "{{ROOT}}#{{HOST}}" --impure
+
+# Open an interactive Nix REPL with the root flake loaded.
+[group('system')]
+[macos]
+repl:
+    {{NIX_ALLOW}} nix repl "{{ROOT}}" --impure
 
 # ---------------------------------------------------------------------------
 # Remote deployment
 # ---------------------------------------------------------------------------
 
+# The root flake checks deployment node names across both platforms.
+_deployment-targets:
+    @{{NIX_ALLOW}} nix eval --json "{{ROOT}}#lib.deploymentTargets" --impure
+
 # List deployment nodes defined by the Flake.
 [group('remote')]
 deploy-nodes:
-    @for flake in "{{LINUX_FLAKE}}" "{{DARWIN_FLAKE}}"; do \
-        env {{NIX_ALLOW}} nix eval --json "$flake#deploy.nodes" --impure --apply builtins.attrNames; \
-    done | jq -sr 'add | unique[]'
+    @just --justfile "{{ROOT}}/justfile" _deployment-targets | jq -r 'keys[]'
 
 # Deploy a selected node. Use mode dry to run dry-activate.
 [group('remote')]
@@ -222,10 +219,11 @@ deploy $node="" $ip="" $port="" $mode="switch":
             ;;
     esac
 
+    targets=$(just --justfile "{{ROOT}}/justfile" _deployment-targets)
     interactive=false
     if [[ -z "$node" ]]; then
         interactive=true
-        entries=$(just --justfile "{{ROOT}}/justfile" deploy-nodes)
+        entries=$(jq -r 'keys[]' <<< "$targets")
         if [[ -z "$entries" ]]; then
             echo "No deployable hosts found." >&2
             exit 1
@@ -250,15 +248,14 @@ deploy $node="" $ip="" $port="" $mode="switch":
         printf 'Invalid deployment node: %s\n' "$node" >&2
         exit 1
     fi
-    target_flake="{{LINUX_FLAKE}}"
-    target_json=$({{NIX_ALLOW}} nix eval --json "$target_flake#lib.deploymentTargets" --impure | jq -ce --arg node "$node" '.[$node] // empty') || target_json=""
-    if [[ -z "$target_json" ]]; then
-        target_flake="{{DARWIN_FLAKE}}"
-        target_json=$({{NIX_ALLOW}} nix eval --json "$target_flake#lib.deploymentTargets" --impure | jq -ce --arg node "$node" '.[$node] // error("Unknown deployment node: " + $node)')
-    fi
+    target_json=$(jq -ce --arg node "$node" '.[$node] // error("Unknown deployment node: " + $node)' <<< "$targets")
+    target_class=$(jq -r '.class' <<< "$target_json")
+    case "$target_class" in
+        nixos|darwin) ;;
+        *) printf 'Unsupported deployment class: %s\n' "$target_class" >&2; exit 1 ;;
+    esac
     default_ip=$(jq -r '.hostname' <<< "$target_json")
     default_port=$(jq -r '.port' <<< "$target_json")
-    target_class=$(jq -r '.class' <<< "$target_json")
 
     if [[ "$interactive" == true ]]; then
         read -r -p "Target IP/hostname [$default_ip]: " ip
@@ -278,7 +275,7 @@ deploy $node="" $ip="" $port="" $mode="switch":
         toplevel_attr=$(jq -r '.toplevel' <<< "$target_json")
         target="$build_user@$ip"
         toplevel=$(NIX_SSHOPTS="-p $port" {{NIX_ALLOW}} nix build \
-            "$target_flake#$toplevel_attr" \
+            "{{ROOT}}#$toplevel_attr" \
             --eval-store auto --store "ssh-ng://$target" --impure --no-link --print-out-paths)
         printf 'Build completed: %s\n' "$toplevel"
         if [[ "$mode" == dry ]]; then
@@ -292,11 +289,11 @@ deploy $node="" $ip="" $port="" $mode="switch":
         if [[ "$mode" == dry ]]; then
             deploy_args+=(--dry-activate)
         fi
-        cd "$target_flake"
+        cd "{{ROOT}}"
         if command -v deploy >/dev/null; then
             {{NIX_ALLOW}} deploy "${deploy_args[@]}" ".#$node.system" -- --impure
         else
-            {{NIX_ALLOW}} nix develop "$target_flake#deploy" --command deploy "${deploy_args[@]}" ".#$node.system" -- --impure
+            {{NIX_ALLOW}} nix develop "{{ROOT}}#deploy" --command deploy "${deploy_args[@]}" ".#$node.system" -- --impure
         fi
     fi
 
@@ -304,17 +301,17 @@ deploy $node="" $ip="" $port="" $mode="switch":
 [group('remote')]
 [linux]
 [macos]
-remote_install configuration ip port:
-    INSTALL_CONFIGURATION="{{configuration}}" \
-    INSTALL_HOST="root@{{ip}}" \
-    INSTALL_SSH_PORT="{{port}}" \
-    nix run "{{LINUX_FLAKE}}#remote_install" --
+remote_install $configuration $ip $port:
+    INSTALL_CONFIGURATION="$configuration" \
+    INSTALL_HOST="root@$ip" \
+    INSTALL_SSH_PORT="$port" \
+    nix run "{{ROOT}}#remote_install" --
 
 # List Den desktop profiles and mark those enabled for the selected NixOS host.
 [group('nixos')]
 [linux]
 desktop:
-    @nix eval --json --impure "{{FLAKE}}#lib.desktopProfiles" | jq -r --arg host "{{HOST}}" '(.enabled[$host] // error("Unknown NixOS host: " + $host)) as $enabled | .available[] as $name | $name + (if ($enabled | index($name)) != null then "  (current)" else "" end)'
+    @nix eval --json --impure "{{ROOT}}#lib.desktopProfiles" | jq -r --arg host "{{HOST}}" '(.enabled[$host] // error("Unknown NixOS host: " + $host)) as $enabled | .available[] as $name | $name + (if ($enabled | index($name)) != null then "  (current)" else "" end)'
 
 # ---------------------------------------------------------------------------
 # Home Manager
@@ -381,10 +378,10 @@ store-optimize:
 # Enter the general development shell defined by this Flake.
 [group('devShell')]
 dev:
-    nix develop "{{FLAKE}}"
+    nix develop "{{ROOT}}"
 
 # Enter the dedicated SOPS environment with SOPS and age available.
 [group('devShell')]
 sops:
-    nix develop "{{FLAKE}}#sops"
+    nix develop "{{ROOT}}#sops"
 

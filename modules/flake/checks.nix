@@ -1,10 +1,15 @@
 {
+  den,
   config,
   withSystem,
   lib,
   ...
 }:
 {
+  perSystem = { pkgs, ... }: {
+    checks.den-interfaces = import ../../tests/den { inherit den lib pkgs; };
+  };
+
   # Host checks are emitted from Den's host scope, so host identity and system
   # come from the registered host instead of a parallel metadata output.
   den.default.checks =

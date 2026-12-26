@@ -1,10 +1,24 @@
 {
-  description = "Shared source for Mochou's platform-specific Nix flakes";
+  description = "Mochou's NixOS and Darwin configurations";
+
+  nixConfig = {
+    extra-substituters = [
+      "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store?priority=10"
+      "https://mirrors.ustc.edu.cn/nix-channels/store?priority=11"
+      "https://cache.nixos.org?priority=20"
+      "https://nix-community.cachix.org?priority=21"
+      "https://cache.lantian.pub/lantian"
+    ];
+    extra-trusted-public-keys = [
+      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
+    ];
+  };
 
   inputs = {
     # Official NixOS package source, using nixos's unstable branch by default
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    nixpkgs-unstable.follows = "nixpkgs";
     systems.url = "github:nix-systems/default";
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:vic/import-tree";
@@ -12,14 +26,8 @@
     git-hooks-nix.url = "github:cachix/git-hooks.nix";
     iets.url = "github:numtide/iets";
 
-    gen = {
-      url = "github:sini/gen";
-      inputs.import-tree.follows = "import-tree";
-    };
+    # Let Den use the matching gen libraries it pins.
     den.url = "github:denful/den";
-    gen-scope.follows = "gen/gen-scope";
-    gen-merge.follows = "gen/gen-merge";
-    gen-aspects.follows = "gen/gen-aspects";
 
     nix-effects = {
       url = "github:denful/nix-effects/c3c68a45deb892d028711eeff8b80937e30a90dd";
@@ -31,6 +39,14 @@
     };
     home-manager = {
       url = "github:nix-community/home-manager/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nvf = {
+      url = "github:notashelf/nvf";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    hjem = {
+      url = "github:feel-co/hjem";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dotfiles = {
@@ -50,27 +66,43 @@
       url = "github:serokell/deploy-rs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    linux = {
+      url = "path:./flakes/linux";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+    darwin = {
+      url = "path:./flakes/darwin";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    inputs@{ self, ... }:
-    {
-      lib.mkPlatformFlake =
-        { platformInputs, platform }:
-        let
-          allInputs = (removeAttrs inputs [ "self" ]) // platformInputs;
-        in
-        allInputs.flake-parts.lib.mkFlake { inputs = allInputs; } {
-          imports = [
-            {
-              _module.args = {
-                inherit platform;
-                projectRoot = self.outPath;
-              };
-            }
-            allInputs.home-manager.flakeModules.home-manager
-            (inputs.import-tree (self.outPath + "/modules"))
-          ];
+    inputs@{
+      self,
+      linux,
+      darwin,
+      ...
+    }:
+    let
+      # Keep the existing module input names, including darwin for nix-darwin.
+      moduleInputs =
+        linux.inputs
+        // darwin.inputs
+        // (removeAttrs inputs [
+          "linux"
+          "darwin"
+        ])
+        // {
+          inherit self;
         };
+    in
+    inputs.flake-parts.lib.mkFlake { inputs = moduleInputs; } {
+      systems = linux.systems ++ darwin.systems;
+      _module.args.projectRoot = ./.;
+      imports = [
+        (inputs.import-tree ./modules)
+      ];
     };
 }

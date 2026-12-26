@@ -7,11 +7,25 @@
   ...
 }:
 {
+  den.aspects.remote-install.settings.enable =
+    lib.mkEnableOption "destructive installation with nixos-anywhere";
+
   den.aspects.remote-install.apps =
     { system, ... }:
     withSystem system (
       { pkgs, ... }:
       let
+        # Do not offer ordinary desktops, WSL or guests as disk installation targets.
+        hosts = lib.concatMap builtins.attrValues (builtins.attrValues den.hosts);
+        installable = builtins.filter (
+          host:
+          host.class == "nixos"
+          && host.settings.remote-install.enable
+          && !(host.wsl.enable or false)
+          && builtins.length host.intoAttr == 2
+          && builtins.head host.intoAttr == "nixosConfigurations"
+        ) hosts;
+        configurations = map (host: builtins.elemAt host.intoAttr 1) installable;
         nixosAnywhere = inputs.nixos-anywhere.packages.${system}.nixos-anywhere;
 
         remoteInstall = pkgs.writeShellApplication {
@@ -27,8 +41,13 @@
             configuration="''${INSTALL_CONFIGURATION:?Set INSTALL_CONFIGURATION to a registered NixOS host}"
             target_host="''${INSTALL_HOST:?Set INSTALL_HOST to the target SSH address}"
             if ! jq -e --arg configuration "$configuration" 'index($configuration) != null' \
-              ${pkgs.writeText "install-configurations.json" (builtins.toJSON (builtins.attrNames self.nixosConfigurations))} >/dev/null; then
-              printf 'Unknown NixOS configuration: %s\n' "$configuration" >&2
+              ${pkgs.writeText "install-configurations.json" (builtins.toJSON configurations)} >/dev/null; then
+              printf 'Remote installation is not enabled for configuration: %s\n' "$configuration" >&2
+              exit 1
+            fi
+
+            if [[ "$target_host" == -* || "$target_host" =~ [[:space:]] ]]; then
+              printf 'Invalid target SSH address.\n' >&2
               exit 1
             fi
 
@@ -38,7 +57,7 @@
             post_kexec_ssh_port="''${INSTALL_POST_KEXEC_SSH_PORT:-$ssh_port}"
 
             for port in "$ssh_port" "$post_kexec_ssh_port"; do
-              if [[ ! "$port" =~ ^[0-9]+$ ]] || (( 10#$port < 1 || 10#$port > 65535 )); then
+              if [[ ! "$port" =~ ^[0-9]{1,5}$ ]] || (( 10#$port < 1 || 10#$port > 65535 )); then
                 printf 'Invalid SSH port: %s\n' "$port" >&2
                 exit 1
               fi
@@ -78,7 +97,7 @@
             done
 
             read -r -p "Select the disk to erase [1-''${#disks[@]}]: " disk_selection
-            if [[ ! "$disk_selection" =~ ^[0-9]+$ ]] ||
+            if [[ ! "$disk_selection" =~ ^[1-9][0-9]{0,8}$ ]] ||
               (( disk_selection < 1 || disk_selection > ''${#disks[@]} )); then
               printf 'Invalid disk selection; installation cancelled.\n' >&2
               exit 1

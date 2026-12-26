@@ -18,6 +18,7 @@ let
     ]
     && !(host.wsl.enable or false)
   ) hosts;
+  nonEmptyString = lib.types.addCheck lib.types.str (value: value != "");
 
   deployLibFor =
     system:
@@ -39,10 +40,12 @@ let
   targetsByName =
     let
       names = map (host: lib.defaultTo host.hostName host.settings.deploy.nodeName) deployableHosts;
+      duplicates = builtins.attrNames (
+        lib.filterAttrs (_: group: builtins.length group > 1) (lib.groupBy (name: name) names)
+      );
     in
-    assert lib.assertMsg (
-      builtins.length names == builtins.length (lib.unique names)
-    ) "Duplicate deployment node names; set host.settings.deploy.nodeName explicitly.";
+    assert lib.assertMsg (duplicates == [ ])
+      "Duplicate deployment node names (${lib.concatStringsSep ", " duplicates}); set host.settings.deploy.nodeName explicitly.";
     builtins.listToAttrs (lib.zipListsWith lib.nameValuePair names deployableHosts);
 
   targetMetadata = host: {
@@ -86,11 +89,11 @@ in
 {
   den.aspects.deploy.settings = {
     nodeName = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
+      type = lib.types.nullOr nonEmptyString;
       default = null;
     };
     sshUser = lib.mkOption {
-      type = lib.types.str;
+      type = nonEmptyString;
       default = "root";
     };
     buildUser = lib.mkOption {
@@ -108,7 +111,7 @@ in
     };
     enable = lib.mkEnableOption "deploy-rs deployment for this host";
     hostname = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
+      type = lib.types.nullOr nonEmptyString;
       default = null;
       description = "SSH hostname or address. Defaults to the Den host name.";
     };
