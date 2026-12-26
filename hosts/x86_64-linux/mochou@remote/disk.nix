@@ -1,4 +1,6 @@
 {
+  host.settings.remote-install.enable = true;
+
   nixos =
     {
       config,

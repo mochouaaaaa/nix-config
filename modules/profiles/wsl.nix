@@ -15,10 +15,7 @@
       ssh-agent.enable = true;
     };
 
-    nixos = {
-      networking.resolvconf.enable = false;
-      programs.nix-ld.enable = true;
-    };
+    nixos.networking.resolvconf.enable = false;
   };
 
   den.aspects.profiles.wsl.development.includes = with den.aspects; [

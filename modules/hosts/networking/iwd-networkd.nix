@@ -29,24 +29,27 @@ let
   };
 in
 {
-  den.schema.host.options.networking = {
-    ethernet = interfaceOptions;
 
-    wifi = interfaceOptions // {
-      ssid = lib.mkOption {
-        type = lib.types.nullOr lib.types.str;
-        default = null;
-        description = "Wi-Fi network name used by iwd.";
-      };
-      password = lib.mkOption {
-        type = lib.types.nullOr lib.types.str;
-        default = null;
-        description = "Wi-Fi passphrase.";
+  den.schema.host = {
+    options.networking = {
+      ethernet = interfaceOptions;
+
+      wifi = interfaceOptions // {
+        ssid = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "Wi-Fi network name used by iwd.";
+        };
+        password = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "Wi-Fi passphrase.";
+        };
       };
     };
   };
 
-  den.aspects.host.networking.iwd-networkd.nixos =
+  den.default.nixos =
     {
       config,
       lib,
@@ -73,7 +76,8 @@ in
         }
       '';
     in
-    {
+    # Hosts opting into NetworkManager must not also use the default networkd stack.
+    lib.mkIf (!config.networking.networkmanager.enable) {
       assertions = [
         {
           assertion = !hasWifi || hasWifiCredentials;
@@ -82,7 +86,6 @@ in
       ];
 
       networking = {
-        networkmanager.enable = false;
         wireless = {
           enable = false;
           iwd = {

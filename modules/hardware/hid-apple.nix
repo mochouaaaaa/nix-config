@@ -1,7 +1,5 @@
 {
-  # Optional Apple keyboard and Magic Mouse kernel drivers.
-  # Import explicitly on hosts that use this hardware.
-  den.aspects.hardware.hid-apple.nixos = {
+  den.default.nixos = {
     boot.kernelModules = [
       "hid_apple"
       "hid_magicmouse"

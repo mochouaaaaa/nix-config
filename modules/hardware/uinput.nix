@@ -1,5 +1,5 @@
 {
-  den.aspects.hardware.uinput.nixos = {
+  den.default.nixos = {
     hardware.uinput.enable = true;
   };
 }

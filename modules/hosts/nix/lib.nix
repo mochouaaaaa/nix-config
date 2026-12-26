@@ -9,6 +9,7 @@ in
   den.default.includes = [
     {
       os = mylibModule;
+      hjem = mylibModule;
       homeManager = { config, lib, ... }: {
         _module.args.mylib = import ../../../lib {
           inherit lib;

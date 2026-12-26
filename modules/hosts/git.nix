@@ -1,5 +1,19 @@
 {
   den.aspects.home.git = {
+
+    neovim-settings = {
+      git = {
+        enable = true;
+        gitsigns = {
+          mappings = { };
+          setupOpts = {
+            current_line_blame = true;
+            current_line_blame_formatter = "<author>, <author_time:%Y-%m-%d %H:%M> - <summary>";
+          };
+        };
+      };
+    };
+
     homeManager =
       {
         config,
@@ -134,16 +148,6 @@
               true-color = "always";
             };
           };
-
-          neovim.plugins = with pkgs.vimPlugins; [
-            (nvim-treesitter.withPlugins (p: [
-              p.git_config
-              p.gitcommit
-              p.git_rebase
-              p.gitignore
-              p.gitattributes
-            ]))
-          ];
 
         };
       };

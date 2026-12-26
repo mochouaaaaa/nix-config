@@ -1,32 +1,11 @@
-{ den, lib, ... }:
+{ lib, ... }:
 let
-  kvmModules = {
-    amd = "kvm_amd";
-    intel = "kvm_intel";
-  };
-in
-{
-  den.schema.host = {
-    includes = [ den.aspects.hardware.cpu-virtualisation ];
-
-    options.cpuVendor = lib.mkOption {
-      type = lib.types.nullOr (
-        lib.types.enum [
-          "amd"
-          "intel"
-        ]
-      );
-      default = null;
-      description = "CPU vendor used to select KVM, microcode, and AMDGPU defaults.";
-    };
-  };
-
-  den.aspects.hardware.cpu-virtualisation =
-    { host, ... }:
+  mkCpu =
+    vendor:
     let
-      kvmModule = kvmModules.${host.cpuVendor};
+      kvmModule = "kvm_${vendor}";
     in
-    lib.optionalAttrs (host.cpuVendor != null) {
+    {
       nixos =
         { config, ... }:
         {
@@ -38,8 +17,12 @@ in
             kernelModules = [ kvmModule ];
           };
 
-          hardware.cpu.${host.cpuVendor}.updateMicrocode =
+          hardware.cpu.${vendor}.updateMicrocode =
             lib.mkDefault config.hardware.enableRedistributableFirmware;
         };
     };
+in
+{
+  den.aspects.hardware.cpu.amd = mkCpu "amd";
+  den.aspects.hardware.cpu.intel = mkCpu "intel";
 }

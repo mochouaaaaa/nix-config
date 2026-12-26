@@ -11,13 +11,7 @@
 
     development =
       {
-        languages ? [
-          "nix"
-          "go"
-          "python"
-          "rust"
-          "node"
-        ],
+        languages ? den.lib.defaultLanguages,
         ...
       }:
       {

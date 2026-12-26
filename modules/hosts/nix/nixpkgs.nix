@@ -1,6 +1,7 @@
 {
   den,
   inputs,
+  inputsFor,
   lib,
   ...
 }:
@@ -27,35 +28,16 @@ let
               permittedInsecurePackages = final.config.permittedInsecurePackages or [ ];
             };
           };
-        pinnedDarwin = channel inputs.nixpkgs-darwin;
+        current = channel (inputsFor system).nixpkgs;
       in
-      if system == "x86_64-darwin" then
-        {
-          stable = pinnedDarwin;
-          unstable = pinnedDarwin;
-          master = pinnedDarwin;
-        }
-      else if lib.hasSuffix "-darwin" system then
-        let
-          current = channel inputs.nixpkgs;
-        in
-        {
-          stable = current;
-          unstable = current;
-          master = current;
-        }
-      else
-        {
-          stable = channel inputs.nixpkgs-stable;
-          unstable = channel inputs.nixpkgs-unstable;
-          master = channel inputs.nixpkgs-master;
-        }
+      {
+        stable = if lib.hasSuffix "-darwin" system then current else channel inputs.nixpkgs-stable;
+        unstable = current;
+      }
     )
   ];
 in
 {
-  # Shared with standalone homes (modules/den/default.nix).
-  den.lib.nixpkgs = { inherit config common; };
   den.schema.host.includes = [ den.aspects.nixpkgs ];
 
   den.aspects.nixpkgs = {

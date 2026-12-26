@@ -3,13 +3,7 @@
   # Language aspects collect editor support; editors decide whether a GUI is available.
   den.aspects.profiles.development =
     {
-      languages ? [
-        "nix"
-        "go"
-        "python"
-        "rust"
-        "node"
-      ],
+      languages ? den.lib.defaultLanguages,
       ...
     }:
     {
