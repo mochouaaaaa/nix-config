@@ -1,6 +1,15 @@
 {
   den.aspects = {
     programs.cli.bat = {
+
+      noctalia-templates = {
+        community_ids = [ "bat" ];
+        homeManager = _: {
+          programs.bat.config.theme = "noctalia";
+          xdg.configFile."bat/themes".enable = false;
+        };
+      };
+
       homeManager =
         {
           lib,

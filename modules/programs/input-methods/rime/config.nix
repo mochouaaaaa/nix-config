@@ -1,4 +1,13 @@
 {
+  den.aspects.programs.input-methods.rime.noctalia-templates = {
+    homeManager = _: {
+      profiles.rime.themes = {
+        dark = "noctalia";
+        light = "noctalia";
+      };
+    };
+  };
+
   den.aspects.programs.input-methods.rime.homeManager =
     {
       lib,

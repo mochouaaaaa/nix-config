@@ -2,6 +2,21 @@
 
   den.aspects = {
     programs.cli.fzf = {
+
+      noctalia-templates = {
+        community_ids = [ "fzf" ];
+        homeManager = { config, ... }: {
+          programs.zsh.initContent = ''
+            source ${config.xdg.configHome}/fzf/themes/noctalia.sh
+          '';
+        };
+      };
+
+      neovim-plugins = { pkgs, ... }: with pkgs.vimPlugins;
+        {
+          "fzf-lua" = fzf-lua;
+        };
+
       hmDarwin = {
         programs.fzf = { };
       };

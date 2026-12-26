@@ -1,4 +1,13 @@
 {
+  den.aspects.programs.terminals.kitty.desktop-window-settings = [
+    {
+      hyprland.launch = {
+        workspace = 1;
+        command = "kitty";
+      };
+    }
+  ];
+
   den.aspects.programs.terminals.kitty.hmLinux =
     {
       pkgs,

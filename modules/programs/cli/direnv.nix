@@ -9,6 +9,10 @@
         programs.direnv.enableGitIntegration = true;
       };
 
+      neovim-settings = {
+        utility.direnv.enable = true;
+      };
+
       homeManager =
         {
           pkgs,

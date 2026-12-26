@@ -1,10 +1,6 @@
 { den, ... }:
 {
-  den.aspects = {
-
-    programs.input-methods.selected = { enabled, ... }: {
-      includes = map (inputMethod: den.aspects.programs.input-methods.${inputMethod}) enabled;
-    };
-
+  den.aspects.programs.input-methods.selected = den.lib.mkSelector {
+    path = "programs.input-methods";
   };
 }

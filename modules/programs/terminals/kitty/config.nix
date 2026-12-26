@@ -1,5 +1,13 @@
 {
   den.aspects.programs.terminals.kitty = {
+    noctalia-templates = {
+      builtin_ids = [ "kitty" ];
+      homeManager = { lib, ... }: {
+        programs.kitty.extraConfig = lib.mkAfter ''
+          include themes/noctalia.conf
+        '';
+      };
+    };
     persistHome.directories = [ ".config/kitty" ];
 
     homeManager =
