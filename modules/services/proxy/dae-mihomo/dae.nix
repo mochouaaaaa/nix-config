@@ -13,12 +13,7 @@
       mosdnsDNS = config.profiles.services.dns.listen;
       mihomoDNS = "${cfg.mihomo.address}:${toString cfg.mihomo.dns.listen}";
       customDNS = if hasMosdns then mosdnsDNS else mihomoDNS;
-      mihomoConfig = pkgs.writeText "dae-mihomo.dae" (
-        lib.replaceStrings [ customDNS ] [ mihomoDNS ] config.services.dae.config
-      );
-      mosdnsConfig = pkgs.writeText "dae-mosdns.dae" (
-        lib.replaceStrings [ customDNS ] [ mosdnsDNS ] config.services.dae.config
-      );
+      daeConfig = pkgs.writeText "dae.dae" config.services.dae.config;
     in
     {
 
@@ -119,34 +114,19 @@
         '';
       };
 
-      systemd.services.dae-config =
-        let
-          chooseConfig =
-            if hasMosdns then
-              ''
-                if ${pkgs.systemd}/bin/systemctl is-active --quiet mosdns.service; then
-                  install -m 0600 ${mosdnsConfig} /run/dae/config.dae
-                  echo "MosDNS is active; selecting it as Dae DNS upstream."
-                else
-                  install -m 0600 ${mihomoConfig} /run/dae/config.dae
-                  echo "MosDNS is unavailable; selecting Mihomo as Dae DNS upstream."
-                fi
-              ''
-            else
-              "install -m 0600 ${mihomoConfig} /run/dae/config.dae";
-        in
-        {
-          description = "Select Dae DNS upstream based on MosDNS startup status";
-          wants = lib.optional hasMosdns "mosdns.service";
-          after = [ "mihomo.service" ] ++ lib.optional hasMosdns "mosdns.service";
-          serviceConfig = {
-            Type = "oneshot";
-            RuntimeDirectory = "dae";
-            RuntimeDirectoryMode = "0700";
-            RuntimeDirectoryPreserve = "yes";
-            ExecStart = "${pkgs.writeShellScript "dae-config-generator" chooseConfig}";
-          };
+      systemd.services.dae-config = {
+        description = "Install the declaratively selected Dae configuration";
+        requires = lib.optional hasMosdns "mosdns.service";
+        after = [ "mihomo.service" ] ++ lib.optional hasMosdns "mosdns.service";
+        restartTriggers = [ daeConfig ];
+        serviceConfig = {
+          Type = "oneshot";
+          RuntimeDirectory = "dae";
+          RuntimeDirectoryMode = "0700";
+          RuntimeDirectoryPreserve = "yes";
+          ExecStart = "${pkgs.coreutils}/bin/install -m 0600 ${daeConfig} /run/dae/config.dae";
         };
+      };
 
       systemd.services.dae = {
         requires = [ "dae-config.service" ];
@@ -156,6 +136,7 @@
           "mihomo.service"
         ];
         partOf = [ "mihomo.service" ];
+        restartTriggers = [ daeConfig ];
         serviceConfig.LoadCredential = lib.mkForce "config.dae:/run/dae/config.dae";
       };
 
