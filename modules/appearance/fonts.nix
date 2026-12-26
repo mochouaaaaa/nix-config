@@ -72,6 +72,7 @@
                 source-han-serif
               ])
               ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+                pkgs.maple-mono.CN
                 inputs.mochou_nur.packages.${pkgs.stdenv.hostPlatform.system}.fonts.monaco
                 inputs.apple-emoji-font.packages.${pkgs.stdenv.hostPlatform.system}.apple-emoji-linux
               ];

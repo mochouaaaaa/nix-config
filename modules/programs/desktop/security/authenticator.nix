@@ -1,5 +1,13 @@
 {
   den.aspects.programs.desktop.security.authenticator = {
+    desktop-window-settings = [
+      {
+        id = "com.belmoussaoui.Authenticator";
+        floating = true;
+        hyprland.effects.no_screen_share = true;
+      }
+    ];
+
     persistHome.directories = [
       {
         directory = ".local/share/authenticator";

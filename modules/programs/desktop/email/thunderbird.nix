@@ -1,6 +1,9 @@
 { den, ... }: {
   den.aspects = {
     programs.desktop.email.thunderbird = { user, ... }: {
+      noctalia-templates = {
+        community_ids = [ "thunderbird" ];
+      };
       persistHome.directories = [ ".thunderbird/" ];
 
       includes = [

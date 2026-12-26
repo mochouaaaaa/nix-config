@@ -1,6 +1,23 @@
 {
   den.aspects = {
     programs.desktop.media.mpv = {
+      desktop-window-settings = [
+        {
+          id = "mpv";
+          niri.effects.variable-refresh-rate = true;
+        }
+        {
+          id = [
+            "mpv"
+            "swayimg"
+          ];
+          floating = true;
+          size = {
+            width = 0.86;
+            height = 0.86;
+          };
+        }
+      ];
 
       hmLinux =
         {
@@ -31,27 +48,35 @@
                 pkgs.mpvScripts.mpris
               ];
             };
-            imv = {
+            swayimg = {
               enable = true;
-              settings = {
-                binds = {
-                  "<h>" = "prev";
-                  "<l>" = "next";
-                  "<j>" = "zoom -1";
-                  "<k>" = "zoom 1";
-                  "<Space>" = "next";
+              initLua = ''
+                swayimg.gallery.on_key("Delete", function()
+                  local image = swayimg.gallery.get_image()
+                  os.remove(image.path)
+                  swayimg.text.set_status("已删除: " .. image.path)
+                end)
 
-                  "<0>" = "zoom actual";
+                local function switch_image(delta)
+                  local dir = delta > 0 and "next" or "prev"
+                  swayimg.viewer.open(dir)
+                end
 
-                  "<f>" = "fullscreen";
-                  "<r>" = "rotate by 90";
-                };
-              };
+                swayimg.viewer.default_scale = "fill"
+
+                swayimg.viewer.on_key("j", function()
+                  switch_image(1)
+                end)
+
+                swayimg.viewer.on_key("k", function()
+                  switch_image(-1)
+                end)
+              '';
             };
           };
           xdg.mimeApps.defaultApplicationPackages = [
             config.programs.mpv.package
-            config.programs.imv.package
+            config.programs.swayimg.package
           ];
         };
     };

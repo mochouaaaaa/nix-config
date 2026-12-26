@@ -6,9 +6,14 @@
       ...
     }:
     {
-      includes = [
-        den.aspects.programs.desktop.database.clients
-      ]
-      ++ map (database: den.aspects.programs.desktop.database.${database}) enabled;
+      # The default group already contains the clients; never include them twice.
+      includes = den.lib.selectAspects {
+        path = [
+          "programs"
+          "desktop"
+          "database"
+        ];
+        enabled = [ "clients" ] ++ enabled;
+      };
     };
 }

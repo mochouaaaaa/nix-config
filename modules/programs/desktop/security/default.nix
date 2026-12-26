@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.programs.desktop.security.selected = { enabled, ... }: {
-    includes = map (program: den.aspects.programs.desktop.security.${program}) enabled;
+  den.aspects.programs.desktop.security.selected = den.lib.mkSelector {
+    path = "programs.desktop.security";
   };
 }

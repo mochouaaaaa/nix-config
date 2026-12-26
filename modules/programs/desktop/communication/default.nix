@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.programs.desktop.communication.selected = { enabled, ... }: {
-    includes = map (program: den.aspects.programs.desktop.communication.${program}) enabled;
+  den.aspects.programs.desktop.communication.selected = den.lib.mkSelector {
+    path = "programs.desktop.communication";
   };
 }

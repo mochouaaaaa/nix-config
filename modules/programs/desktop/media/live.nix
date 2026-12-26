@@ -1,5 +1,20 @@
 {
   den.aspects.programs.desktop.media.live = {
+    desktop-window-settings = [
+      {
+        id = "com.obsproject.Studio";
+        floating = true;
+        size = {
+          width = 0.7;
+          height = 0.8;
+        };
+        workspace = 3;
+      }
+    ];
+
+    noctalia-templates = {
+      community_ids = [ "obs" ];
+    };
 
     persistHome.directories = [
       ".config/obs-studio"
