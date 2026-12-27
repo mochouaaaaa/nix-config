@@ -1,9 +1,7 @@
 { userName, ... }:
 {
-  ${userName}.homeManager = { pkgs, ... }: {
+  ${userName}.homeManager = {
     services.ollama = {
-      package = pkgs.ollama-rocm;
-      acceleration = "rocm";
       environmentVariables.HSA_OVERRIDE_GFX_VERSION = "10.3.0";
     };
   };
