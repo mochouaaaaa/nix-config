@@ -13,6 +13,13 @@
         niri.effects.opacity = 0.85;
       }
       {
+        umbriel.window_rule = {
+          match.app_id = "^io[.]github[.]kukuruzka165[.]materialgram$";
+          default_scratchpad = "tg";
+          default_focused = true;
+        };
+      }
+      {
         id = "io.github.kukuruzka165.materialgram";
         title = [
           "媒体查看器"

@@ -6,6 +6,13 @@
         id = "SPlayer";
         hyprland.workspace = "special:music";
       }
+      {
+        umbriel.window_rule = {
+          match.app_id = "^SPlayer$";
+          default_scratchpad = "music";
+          default_focused = true;
+        };
+      }
     ];
 
     persistHome.directories = [ ".config/SPlayer" ];

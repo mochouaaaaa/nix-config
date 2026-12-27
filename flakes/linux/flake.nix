@@ -55,8 +55,7 @@
       inputs.hyprland.follows = "hyprland";
     };
     umbriel = {
-      url = "git+https://gh-proxy.com/https://github.com/noctalia-dev/umbriel.git?ref=refs/tags/v1.1.0&shallow=1";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:noctalia-dev/umbriel";
     };
     luciole.url = "git+https://gh-proxy.com/https://github.com/noctalia-dev/luciole.git?shallow=1";
     zen-browser = {

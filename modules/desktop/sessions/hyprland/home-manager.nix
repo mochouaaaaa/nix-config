@@ -62,6 +62,12 @@
                 bind = [
                   {
                     _args = [
+                      "SUPER+CTRL+2"
+                      (lib.generators.mkLuaInline ''hl.dsp.workspace.toggle_special("tg")'')
+                    ];
+                  }
+                  {
+                    _args = [
                       "SUPER+CTRL+3"
                       (lib.generators.mkLuaInline ''hl.dsp.workspace.toggle_special("wechat")'')
                     ];

@@ -15,6 +15,13 @@
         hyprland.workspace = "special:matrix";
       }
       {
+        umbriel.window_rule = {
+          match.app_id = "^org[.]gnome[.]Fractal$";
+          default_scratchpad = "matrix";
+          default_focused = true;
+        };
+      }
+      {
         id = "com.alibabainc.dingtalk";
         floating = true;
         hyprland.workspace = "special:wechat";
@@ -23,6 +30,13 @@
       {
         id = "dingtalk";
         hyprland.workspace = "special:wechat";
+      }
+      {
+        umbriel.window_rule = {
+          match.app_id = "^(com[.]alibabainc[.]dingtalk|dingtalk)$";
+          default_scratchpad = "wechat";
+          default_focused = true;
+        };
       }
       {
         id = "wechat";

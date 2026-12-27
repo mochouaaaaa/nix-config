@@ -8,6 +8,13 @@
         ];
         hyprland.workspace = "special:wechat";
       }
+      {
+        umbriel.window_rule = {
+          match.app_id = "^(discord|vesktop)$";
+          default_scratchpad = "wechat";
+          default_focused = true;
+        };
+      }
     ];
 
     noctalia-templates = {
