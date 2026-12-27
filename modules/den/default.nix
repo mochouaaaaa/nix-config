@@ -40,7 +40,6 @@ let
       "nixos"
       "darwin"
       "homeManager"
-      "hjem"
       "hmLinux"
       "hmDarwin"
       "microvm"
@@ -161,7 +160,6 @@ in
   den.default = {
     os._module.args = { inherit (config) myvars; };
     homeManager._module.args = { inherit (config) myvars; };
-    hjem._module.args = { inherit (config) myvars; };
   };
 
   # Den #694: disable the transitional user-aspects and mutual-provider defaults.

@@ -61,7 +61,6 @@ in
           [
             "user"
             "homeManager"
-            "hjem"
             (platformClass host)
           ]
           ++ lib.optional (host.class == "darwin") "darwinApplications"

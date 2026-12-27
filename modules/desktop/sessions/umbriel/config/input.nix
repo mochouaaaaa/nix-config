@@ -1,8 +1,8 @@
 {
-  den.aspects.desktop.sessions.umbriel.hjem =
+  den.aspects.desktop.sessions.umbriel.homeManager =
     { config, osConfig, ... }:
     let
-      cursor = osConfig.home-manager.users.${config.user}.home.pointerCursor;
+      cursor = osConfig.home-manager.users.${config.home.username}.home.pointerCursor;
     in
     {
 

@@ -1,11 +1,27 @@
 {
-  den.aspects.desktop.sessions.umbriel.hjem = {
+  den.aspects.desktop.sessions.umbriel.homeManager = {
 
     programs.umbriel.settings = {
       overview = {
         shortcuts = true;
         shortcut_keys = "asdfghjklqwertyuiopzxcvbnm";
       };
+      scratchpad = [
+        {
+          name = "music";
+        }
+        {
+          name = "tg";
+          spawn_when_empty = "materialgram";
+          hide_when_empty = true;
+        }
+        {
+          name = "wechat";
+        }
+        {
+          name = "matrix";
+        }
+      ];
       keybinds = {
         # Leave Mod+R unbound for applications using Super as their accelerator.
 
@@ -86,13 +102,10 @@
         "Mod+Shift+6" = "window-move-to-workspace --index 6";
 
         # Scratchpads
-        # "Mod+U" = "scratchpad-toggle default"
-        # "Mod+Shift+U" = "window-move-to-scratchpad default"
-
-        # "Mod+Ctrl+2" = "scratchpad-toggle tg";
-        # "Mod+Ctrl+3" = "scratchpad-toggle wechat";
-        # "Mod+Ctrl+4" = "scratchpad-toggle matrix";
-        # "Mod+Ctrl+1" = "scratchpad-toggle music";
+        "Mod+Ctrl+2" = "scratchpad-toggle tg";
+        "Mod+Ctrl+3" = "scratchpad-toggle wechat";
+        "Mod+Ctrl+4" = "scratchpad-toggle matrix";
+        "Mod+Ctrl+1" = "scratchpad-toggle music";
 
         # Media and volume
         "XF86AudioRaiseVolume" = {

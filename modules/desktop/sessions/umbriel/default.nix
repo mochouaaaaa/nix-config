@@ -13,8 +13,8 @@
         }
       ];
 
-      hjem = {
-        imports = [ inputs.umbriel.hjemModules.default ];
+      homeManager = {
+        imports = [ inputs.umbriel.homeModules.default ];
         programs.umbriel = {
           enable = true;
           package = null; # Installed by the NixOS module.

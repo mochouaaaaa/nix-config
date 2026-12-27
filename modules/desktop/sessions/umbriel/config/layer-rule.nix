@@ -1,5 +1,5 @@
 {
-  den.aspects.desktop.sessions.umbriel.hjem = {
+  den.aspects.desktop.sessions.umbriel.homeManager = {
 
     programs.umbriel.settings.layer_rule = [
       {

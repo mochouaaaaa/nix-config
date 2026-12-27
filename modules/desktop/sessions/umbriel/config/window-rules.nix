@@ -21,7 +21,7 @@ let
     // lib.optionalAttrs (rule ? size) (floatingSize rule.size);
 in
 {
-  den.aspects.desktop.sessions.umbriel.hjem =
+  den.aspects.desktop.sessions.umbriel.homeManager =
     { desktop-window-settings, ... }:
     let
       inherit (windowRules desktop-window-settings) rules native;

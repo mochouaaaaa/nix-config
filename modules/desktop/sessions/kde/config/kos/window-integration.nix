@@ -1,13 +1,11 @@
+{ pkgs, ... }:
 {
-
-  den.aspects.desktop.sessions.kde.hjem = { pkgs, ... }: {
-    xdg.config.files."kos/window-integration.json" = {
-
-      generator = (pkgs.formats.json { }).generate "rustfmt";
-      value = {
-        originalDecoration = "org.kde.breeze";
-        originaTheme = "Breeze";
-      };
-    };
+  den.aspects.desktop.sessions.kde.homeManager = {
+    xdg.configFile."kos/window-integration.json".source =
+      (pkgs.formats.json { }).generate "window-integration.json"
+        {
+          originalDecoration = "org.kde.breeze";
+          originaTheme = "Breeze";
+        };
   };
 }
