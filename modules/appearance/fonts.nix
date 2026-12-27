@@ -45,37 +45,38 @@
         )
       ];
 
+      hmLinux = { pkgs, ... }: {
+        home.packages = [
+          pkgs.maple-mono.CN
+          inputs.mochou_nur.packages.${pkgs.stdenv.hostPlatform.system}.fonts.monaco
+          inputs.apple-emoji-font.packages.${pkgs.stdenv.hostPlatform.system}.apple-emoji-linux
+        ];
+      };
+
       homeManager =
         {
-          lib,
           pkgs,
           config,
           ...
         }:
         {
           config = {
-            home.packages =
-              (with pkgs; [
-                maple-mono.opentype
-                inter
+            home.packages = with pkgs; [
+              maple-mono.opentype
+              inter
 
-                # Icon fonts
-                fira-code
-                nerd-fonts.symbols-only
+              # Icon fonts
+              fira-code
+              nerd-fonts.symbols-only
 
-                # General purpose fonts from former os/fonts.nix
-                noto-fonts
-                noto-fonts-cjk-sans
-                source-sans
-                source-serif
-                source-han-sans
-                source-han-serif
-              ])
-              ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-                pkgs.maple-mono.CN
-                inputs.mochou_nur.packages.${pkgs.stdenv.hostPlatform.system}.fonts.monaco
-                inputs.apple-emoji-font.packages.${pkgs.stdenv.hostPlatform.system}.apple-emoji-linux
-              ];
+              # General purpose fonts from former os/fonts.nix
+              noto-fonts
+              noto-fonts-cjk-sans
+              source-sans
+              source-serif
+              source-han-sans
+              source-han-serif
+            ];
 
             fonts.fontconfig = {
               enable = true;
