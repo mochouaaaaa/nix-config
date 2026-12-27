@@ -25,11 +25,7 @@
     core.compat.fhs
 
     development.codeing.codex
-    # (services.dns.selected { enabled = [ "mosdns" ]; })
     (services.proxy.selected { enabled = [ "dae-mihomo" ]; })
-    (services.virtualisation.microvm {
-      guest = den.hosts.x86_64-linux.microvm-test;
-    })
     profiles.server.monitoring
     (profiles.server.workloads {
       services = [
