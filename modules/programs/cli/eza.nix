@@ -1,7 +1,7 @@
 {
   den.aspects = {
     programs.cli.eza = {
-      "noctalia-templates" = {
+      noctalia-templates = {
         community_ids = [ "eza" ];
       };
 

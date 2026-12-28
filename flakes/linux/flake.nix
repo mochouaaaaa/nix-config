@@ -5,6 +5,10 @@
     # The root flake supplies the shared inputs via follows.
     nixpkgs = { };
     home-manager = { };
+    deploy-rs = {
+      url = "github:serokell/deploy-rs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
 

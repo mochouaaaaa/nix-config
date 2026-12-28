@@ -1,6 +1,13 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
+let
+  inherit (lib) types;
+
+in
 {
-  den.quirks.flatpak-apps.description = "Flatpak applications and per-application overrides.";
+  den.attributes.flatpak-apps = {
+    description = "Flatpak applications and per-application overrides.";
+    type = types.attrsOf types.anything;
+  };
 
   den.aspects.desktop.flatpak = {
 

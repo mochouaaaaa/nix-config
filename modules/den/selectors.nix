@@ -4,10 +4,10 @@ let
 
   isNameList = names: builtins.isList names && lib.all builtins.isString names;
   isClass = key: (den.classes or { }) ? ${key};
-  isQuirk = key: (den.quirks or { }) ? ${key};
+  isAttribute = key: (den.attributes or { }) ? ${key};
 
   # Validate namespaces as well as selections. Never descend into a class or
-  # quirk payload. Explicit choices may name a class only at the leaf (languages.nix).
+  # attribute payload. Explicit choices may name a class only at the leaf (languages.nix).
   isAspectPath =
     scope: parts: explicit:
     let
@@ -23,7 +23,7 @@ let
         && key != "selected"
         && key != "settings"
         && !isStructuralKey key
-        && !isQuirk key
+        && !isAttribute key
         && (!isClass key || (explicit && tail == [ ]))
         && builtins.isAttrs node
         && node ? ${key}

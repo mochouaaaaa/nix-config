@@ -1,7 +1,7 @@
 {
   den.aspects = {
     programs.cli.lazydocker = {
-      "noctalia-templates" = {
+      noctalia-templates = {
         community_ids = [ "lazydocker" ];
       };
 

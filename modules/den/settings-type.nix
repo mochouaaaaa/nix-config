@@ -3,14 +3,13 @@ let
   inherit (lib) mkOption types;
   inherit (den.lib.aspects.fx.keyClassification) isStructuralKey;
 
-  # Inside an aspect, keys named after a registered class or quirk are that
-  # class's or quirk's data, never child aspects. This doesn't apply at the
+  # Inside an aspect, keys named after a registered class or attribute are that
+  # class's or attribute's data, never child aspects. This doesn't apply at the
   # root: the keys of den.aspects are always aspect names.
-  reserved = k: (den.classes or { }) ? ${k} || (den.quirks or { }) ? ${k};
+  reserved = k: (den.classes or { }) ? ${k} || (den.attributes or { }) ? ${k};
 
   # A reserved key whose `settings` holds real option declarations is an aspect
-  # named like a class or quirk: its settings would otherwise vanish, with only a
-  # "does not exist" error at the definition.
+  # named like a class or attribute: its settings would otherwise vanish, with only a "does not exist" error at the definition.
   hasOptions =
     v:
     builtins.isAttrs v && (v._type or null == "option" || lib.any hasOptions (builtins.attrValues v));
@@ -43,7 +42,7 @@ let
         let
           childPath = path ++ [ name ];
           child = nodeModule childPath value;
-          kind = if (den.quirks or { }) ? ${name} then "quirk" else "class";
+          kind = if (den.attributes or { }) ? ${name} then "attribute" else "class";
         in
         if !isRoot && reserved name then
           if

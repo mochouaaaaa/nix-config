@@ -31,9 +31,9 @@
         }
       ];
 
-      "noctalia-templates" = {
+      noctalia-templates = {
         community_ids = [ "yazi" ];
-        homeManager = _: {
+        homeManager = {
           programs.yazi.theme.flavor = {
             dark = "noctalia";
             light = "noctalia";
@@ -41,32 +41,32 @@
         };
       };
 
+      hmLinux = { pkgs, ... }: {
+        programs.yazi.extraPackages = [
+          pkgs.wl-clipboard
+          pkgs.evince
+        ];
+      };
+
       homeManager =
         {
-          lib,
           pkgs,
           config,
           ...
         }:
         let
-          yaziRuntimeDeps =
-            with pkgs;
-            [
-              # db
-              duckdb
-              sqlite
-              # pdf
-              # zathura
-              # markdown
-              glow
-              # image
-              chafa
-              ueberzugpp
-            ]
-            ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-              wl-clipboard
-              evince
-            ];
+          yaziRuntimeDeps = with pkgs; [
+            # db
+            duckdb
+            sqlite
+            # pdf
+            # zathura
+            # markdown
+            glow
+            # image
+            chafa
+            ueberzugpp
+          ];
         in
         {
 

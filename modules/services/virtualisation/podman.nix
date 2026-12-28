@@ -1,12 +1,7 @@
 {
   den.aspects.services.virtualisation.podman = {
-    includes = [
-      ({ user, ... }: {
-        nixos.users.users.${user.userName} = {
-          extraGroups = [ "podman" ];
-        };
-      })
-    ];
+
+    provides.to-users.user.extraGroups = [ "podman" ];
 
     persist.directories = [
       # Podman 的持久化目录（不是 Docker）

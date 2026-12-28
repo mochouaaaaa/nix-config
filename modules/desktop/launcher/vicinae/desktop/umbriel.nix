@@ -1,4 +1,4 @@
-_: {
+{
   den.aspects.desktop.launcher.vicinae.umbriel.homeManager = {
     programs.umbriel.settings.keybinds."Mod+Space" = "spawn vicinae toggle";
 

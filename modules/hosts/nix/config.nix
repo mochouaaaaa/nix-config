@@ -44,7 +44,7 @@ let
   };
 
   mkNixConfig = pkgs: userName: {
-    package = pkgs.nix;
+    package = lib.mkDefault pkgs.nix;
 
     nixPath = [ "nixpkgs=${toString pkgs.stable.path}" ];
 

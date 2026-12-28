@@ -1,12 +1,10 @@
 {
   den.aspects.programs.desktop.networking.wireshark = {
-    includes = [
-      ({ user, ... }: {
-        nixos.users.users.${user.userName} = {
-          extraGroups = [ "wireshark" ];
-        };
-      })
-    ];
+
+    provides.to-users.nixos = { user, ... }: {
+      users.users.${user.userName}.extraGroups = [ "wireshark" ];
+    };
+
     nixos =
       { pkgs, ... }:
       {

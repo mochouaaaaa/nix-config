@@ -6,6 +6,8 @@
 #   just build           Build the current platform's system
 #   just switch          Switch the current platform's system
 #
+# System recipes call the Den host package: nix run .#<hostname> -- <command>.
+#
 # Select a host by its directory name under hosts/:
 #   NH_HOST=<用户名>@<主机名> just switch
 
@@ -105,11 +107,13 @@ lint:
 [group('quality')]
 check:
     {{NIX_ALLOW}} nix flake check "{{ROOT}}" --no-update-lock-file --no-build --impure --show-trace --all-systems
+    {{NIX_ALLOW}} nix eval "{{ROOT}}#lib.denTests" --json --impure --show-trace
 
 # Run Flake checks and build the derivations required by those checks.
 [group('quality')]
 check-build:
-    {{NIX_ALLOW}} nix flake check "{{ROOT}}" --no-update-lock-file --no-build --impure --show-trace --all-systems
+    {{NIX_ALLOW}} nix flake check "{{ROOT}}" --no-update-lock-file --impure --show-trace --all-systems
+    {{NIX_ALLOW}} nix eval "{{ROOT}}#lib.denTests" --json --impure --show-trace
 
 # Run formatting, lint, and no-build Flake checks in sequence.
 [group('quality')]
@@ -137,41 +141,45 @@ eval:
 eval:
     {{NIX_ALLOW}} nix eval "{{ROOT}}#darwinConfigurations.\"{{HOST}}\".config.system.build.toplevel.drvPath" --impure --show-trace
 
-# Build the selected NixOS system generation without activating it.
+# Build the selected system generation without activating it.
 [group('system')]
 [linux]
 build:
-    {{NIX_ALLOW}} nh os build "{{ROOT}}" -H "{{HOST}}" -- --impure
+    host="{{HOST}}"; host="${host#*@}"; \
+    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#$host" -- build
 
-# Build the selected nix-darwin system generation without activating it.
 [group('system')]
 [macos]
 build:
-    {{NIX_ALLOW}} nh darwin build "{{ROOT}}" -H "{{HOST}}" -o "{{ROOT}}/result" -- --impure
+    host="{{HOST}}"; host="${host#*@}"; \
+    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#$host" -- build
 
-# Build and activate the selected NixOS configuration immediately.
+# Build and activate the selected system configuration immediately.
 [group('system')]
 [linux]
 switch:
-    {{NIX_ALLOW}} nh os switch "{{ROOT}}" -H "{{HOST}}" -- --impure
+    host="{{HOST}}"; host="${host#*@}"; \
+    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#$host" -- switch
 
-# Build and activate the selected nix-darwin configuration immediately.
 [group('system')]
 [macos]
 switch:
-    {{NIX_ALLOW}} nh darwin switch "{{ROOT}}" -H "{{HOST}}" -- --impure
+    host="{{HOST}}"; host="${host#*@}"; \
+    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#$host" -- switch
 
 # Build the selected NixOS generation and make it the default for the next boot.
 [group('system')]
 [linux]
 boot:
-    {{NIX_ALLOW}} nh os boot "{{ROOT}}" -H "{{HOST}}" -- --impure
+    host="{{HOST}}"; host="${host#*@}"; \
+    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#$host" -- boot
 
 # Activate the selected NixOS configuration temporarily for testing; it is not made the boot default.
 [group('system')]
 [linux]
 test:
-    {{NIX_ALLOW}} nh os test "{{ROOT}}" -H "{{HOST}}" -- --impure
+    host="{{HOST}}"; host="${host#*@}"; \
+    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#$host" -- test
 
 # Run the selected host's MicroVM runner. Set NH_VM_HOST to select an independent guest.
 [group('system')]

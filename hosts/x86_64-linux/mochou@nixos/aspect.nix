@@ -41,6 +41,6 @@
     hardware.gpu.amd
   ];
 
-  os.system.stateVersion = "25.05";
+  nixos.system.stateVersion = "25.05";
   homeManager.home.stateVersion = "24.11";
 }

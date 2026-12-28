@@ -40,7 +40,7 @@
   den.aspects.profiles.cli.system = {
     includes = [
       den.aspects.profiles.cli.base
-      den.aspects.programs.cli.nh
+      den.aspects.programs.cli.iets
     ];
   };
 }

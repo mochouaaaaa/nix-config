@@ -1,5 +1,9 @@
 { inputs, ... }: {
   den.aspects.services.proxy.dae-mihomo = {
+    vicinae-extensions = {
+      name = "vicinae-clash";
+      author = "xiaozhuai";
+    };
 
     persist.directories = [ "/var/lib/private/mihomo" ];
     persistHome.directories = [ ".local/state/sub-store" ];

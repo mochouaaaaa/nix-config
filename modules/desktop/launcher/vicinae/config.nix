@@ -1,4 +1,3 @@
-{ inputs, ... }:
 {
   den.aspects.desktop.launcher.vicinae = {
     desktop-window-settings = [
@@ -21,52 +20,13 @@
         };
       };
     };
-    sopsHmLinux.module =
-      { config, ... }:
-      let
-        extensions = config.profiles.vicinae.extensions;
-        githubToken = config.sops.placeholder.github_token;
-      in
-      {
-        sops.secrets.github_token.key = "home/github_token";
-        sops.templates."vicinae-secrets.json".content = builtins.toJSON {
-          providers = {
-            "@knoopx/${extensions.github.name}".preferences.personalAccessToken = githubToken;
-            "@knoopx/${extensions.nix.name}".preferences.githubToken = githubToken;
-          };
-        };
-        programs.vicinae.settings.imports = [ config.sops.templates."vicinae-secrets.json".path ];
-      };
 
     homeManager =
-      {
-        lib,
-        config,
-        ...
-      }:
+      { config, ... }:
       let
-        extensions = config.profiles.vicinae.extensions;
-        firefoxEnabled = config.programs.firefox.enable;
         defaultFont = config.profiles.fonts.default or "Monaco Nerd Font";
       in
       {
-        imports = [
-          (
-            {
-              lib,
-              pkgs,
-              ...
-            }:
-            {
-              options.profiles.vicinae.extensions = lib.mkOption {
-                type = lib.types.attrsOf lib.types.package;
-                default = inputs.vicinae-extensions.packages.${pkgs.stdenv.hostPlatform.system};
-                readOnly = true;
-              };
-            }
-          )
-        ];
-
         programs.vicinae = {
           enable = true;
           systemd = {
@@ -74,7 +34,6 @@
             autoStart = true;
           };
           mutableSettings = true;
-          extensions = [ extensions.bitwarden ] ++ lib.optionals firefoxEnabled [ extensions.firefox ];
           settings = {
             close_on_focus_loss = true;
             consider_preedit = true;
@@ -107,11 +66,6 @@
                   paths = [ ];
                 };
               };
-              "@bl4zee1g/${extensions.bitwarden.name}" = {
-                preferences = {
-                  rbwPath = "rbw";
-                };
-              };
               core = {
                 entrypoints = {
                   oauth-token-store = {
@@ -127,13 +81,6 @@
                   };
                 };
               };
-            }
-            // lib.optionalAttrs firefoxEnabled {
-              "@knoopx/${extensions.firefox.name}" = {
-                preferences = {
-                  profile_dir = config.programs.firefox.configPath or "${config.xdg.configHome}/mozilla/firefox";
-                };
-              };
             };
             launcher_window = {
               opacity = 0.78;
@@ -145,18 +92,6 @@
               };
               layer_shell.enabled = true;
               floating_status_bar = true;
-            };
-          }
-          // lib.optionalAttrs (config.programs.noctalia.enable or false) {
-            theme = {
-              light = {
-                name = "noctalia";
-                icon_theme = "Adwaita";
-              };
-              dark = {
-                name = "noctalia";
-                icon_theme = "Adwaita";
-              };
             };
           };
         };

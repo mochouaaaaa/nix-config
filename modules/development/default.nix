@@ -1,4 +1,7 @@
 { den, lib, ... }:
+let
+  inherit (lib) types;
+in
 {
   den.lib.defaultLanguages = [
     "nix"
@@ -8,14 +11,32 @@
     "node"
   ];
 
-  den.quirks.vscode-extensions.description = "Vscodeextension packages";
-  den.quirks.vscode-settings.description = "Vscode settings attrsets";
+  den.attributes.vscode-extensions = {
+    description = "VS Code extension packages.";
+    type = types.package;
+  };
+  den.attributes.vscode-settings = {
+    description = "VS Code settings fragments.";
+    type = types.attrsOf types.anything;
+  };
 
-  den.quirks.emacs-settings.description = "Emacs settings attrsets";
+  den.attributes.emacs-settings = {
+    description = "Emacs settings fragments.";
+    type = types.attrsOf types.anything;
+  };
 
-  den.quirks.neovim-settings.description = "NVF vim settings contributed by enabled aspects.";
-  den.quirks.neovim-plugins.description = "Nix packages keyed by lazy.nvim plugin name.";
-  den.quirks.jetbrains-pkgs.description = "JetBrains packages";
+  den.attributes.neovim-settings = {
+    description = "NVF settings fragments contributed by enabled aspects.";
+    type = types.attrsOf types.anything;
+  };
+  den.attributes.neovim-plugins = {
+    description = "Nix packages keyed by lazy.nvim plugin name.";
+    type = types.attrsOf types.package;
+  };
+  den.attributes.jetbrains-pkgs = {
+    description = "JetBrains packages.";
+    type = types.package;
+  };
 
   den.aspects.development.languages =
     (lib.genAttrs den.lib.defaultLanguages (_: {

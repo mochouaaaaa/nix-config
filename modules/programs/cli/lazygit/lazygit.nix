@@ -1,7 +1,7 @@
 {
   den.aspects = {
     programs.cli.lazygit = {
-      "noctalia-templates" = {
+      noctalia-templates = {
         community_ids = [ "lazygit" ];
       };
 

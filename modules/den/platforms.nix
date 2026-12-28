@@ -59,8 +59,8 @@ in
       ({ host, ... }: {
         classes = lib.mkDefault (
           [
-            "user"
             "homeManager"
+            "user"
             (platformClass host)
           ]
           ++ lib.optional (host.class == "darwin") "darwinApplications"

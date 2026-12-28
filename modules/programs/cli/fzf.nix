@@ -21,8 +21,8 @@
         programs.fzf = { };
       };
 
-      hmLinux = { lib, options, ... }: {
-        programs.fzf = lib.optionalAttrs (lib.hasAttrByPath [ "programs" "fzf" "historyWidget" ] options) {
+      hmLinux = {
+        programs.fzf = {
           historyWidget = {
             options = [
               "--layout=reverse"

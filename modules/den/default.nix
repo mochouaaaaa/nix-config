@@ -28,7 +28,7 @@ let
       "host"
       "settings"
       "classes"
-      "quirks"
+      "attributes"
       "structural"
       "options"
       "config"

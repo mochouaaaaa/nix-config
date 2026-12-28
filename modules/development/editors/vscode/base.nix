@@ -33,7 +33,7 @@
           profiles.default = {
             enableMcpIntegration = true;
             userSettings = lib.mkMerge vscode-settings;
-            extensions = lib.unique (lib.flatten vscode-extensions);
+            extensions = lib.flatten vscode-extensions;
           };
         };
       };

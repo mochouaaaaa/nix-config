@@ -1,6 +1,9 @@
-{ den, ... }:
+{ den, lib, ... }:
 {
-  den.quirks.gecko-profile.description = "Profile configuration shared by Gecko browsers.";
+  den.attributes.gecko-profile = {
+    description = "Profile configuration shared by Gecko browsers.";
+    type = lib.types.attrsOf lib.types.anything;
+  };
 
   den.aspects.programs.browsers.gecko =
     { browser }:

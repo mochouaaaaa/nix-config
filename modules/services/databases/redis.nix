@@ -9,13 +9,8 @@
           mode = "0700";
         }
       ];
-      includes = [
-        ({ user, ... }: {
-          nixos.users.users.${user.userName} = {
-            extraGroups = [ "redis-main" ];
-          };
-        })
-      ];
+
+      provides.to-users.user.extraGroups = [ "redis-main" ];
 
       hmDarwin =
         {

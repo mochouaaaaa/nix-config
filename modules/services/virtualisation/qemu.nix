@@ -10,11 +10,6 @@
     ];
 
     includes = [
-      ({ user, ... }: {
-        nixos.users.users.${user.userName} = {
-          extraGroups = [ "libvirtd" ];
-        };
-      })
       (den.lib.policy.when ({ hasAspect, ... }: hasAspect den.aspects.profiles.desktop.session) {
         homeManager =
           { lib, pkgs, ... }:
@@ -32,6 +27,8 @@
     ];
 
     persist.directories = [ "/var/lib/libvirt" ];
+
+    provides.to-users.user.extraGroups = [ "libvirtd" ];
 
     nixos =
       {

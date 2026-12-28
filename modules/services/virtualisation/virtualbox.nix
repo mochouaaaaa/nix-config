@@ -7,13 +7,8 @@
       }
     ];
 
-    includes = [
-      ({ user, ... }: {
-        nixos.users.users.${user.userName} = {
-          extraGroups = [ "vboxusers" ];
-        };
-      })
-    ];
+    provides.to-users.user.extraGroups = [ "vboxusers" ];
+
     nixos.virtualisation.virtualbox.host = {
       enable = true;
       enableExtensionPack = true;

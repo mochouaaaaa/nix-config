@@ -1,24 +1,30 @@
-{ inputs, ... }: {
-
-  den.default.homeManager = { lib, ... }: {
-    options.profiles.shortcuts.global = lib.mkOption {
-      type = lib.types.listOf lib.types.attrs;
-      default = [ ];
-      description = "Global shortcuts.";
-    };
+{ inputs, lib, ... }:
+let
+  inherit (lib) types;
+in
+{
+  den.attributes.xremap-shortcuts = {
+    description = "Global xremap key remaps contributed by enabled aspects.";
+    type = types.attrsOf types.str;
   };
 
-  den.aspects = {
+  den.aspects.programs.input-methods.xremap = {
 
-    programs.input-methods.xremap.homeManager =
+    nixos = { user, ... }: {
+      hardware.uinput.enable = true;
+      users.users.${user.userName}.extraGroups = [
+        "input"
+        "uinput"
+      ];
+    };
+
+    homeManager =
       {
         lib,
+        xremap-shortcuts,
         config,
         ...
       }:
-      let
-        cfg = config.profiles.shortcuts;
-      in
       {
         imports = [
           inputs.xremap-flake.homeManagerModules.default
@@ -78,11 +84,11 @@
                     };
                   }
                 ]
-                ++ (lib.optionals ((lib.lists.length cfg.global) > 0) [
+                ++ (lib.optionals (xremap-shortcuts != [ ]) [
                   {
                     name = "Shortcuts";
                     exact_match = true;
-                    remap = lib.mkMerge cfg.global;
+                    remap = lib.mkMerge xremap-shortcuts;
                   }
                 ]);
             };

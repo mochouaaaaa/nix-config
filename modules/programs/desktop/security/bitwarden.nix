@@ -1,6 +1,12 @@
 { lib, ... }:
 {
   den.aspects.programs.desktop.security.bitwarden = {
+    vicinae-extensions = {
+      name = "bitwarden";
+      author = "bl4zee1g";
+      settings.preferences.rbwPath = "rbw";
+    };
+
     desktop-window-settings = [
       {
         hyprland = {

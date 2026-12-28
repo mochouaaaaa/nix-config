@@ -8,6 +8,6 @@
     (profiles.workstation.full { })
   ];
 
-  os.system.stateVersion = 6;
+  darwin.system.stateVersion = 6;
   homeManager.home.stateVersion = "24.11";
 }

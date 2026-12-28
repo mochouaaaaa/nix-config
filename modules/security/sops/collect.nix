@@ -13,7 +13,7 @@ let
   };
 in
 {
-  den.quirks = {
+  den.attributes = {
     sopsNixos = {
       description = "NixOS modules requiring SOPS.";
       type = moduleEntry;

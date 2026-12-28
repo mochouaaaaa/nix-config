@@ -1,5 +1,11 @@
 {
-  den.aspects.programs.browsers.firefox = { user }: {
+  den.aspects.programs.browsers.firefox = {
+    vicinae-extensions = { config, ... }: {
+      name = "firefox";
+      author = "knoopx";
+      settings.preferences.profile_dir = config.programs.firefox.configPath;
+    };
+
     desktop-window-settings = [
       {
         hyprland.launch = {
@@ -34,18 +40,20 @@
       ".cache/mozilla"
     ];
 
-    homeManager =
+    hmLinux =
       {
-        lib,
-        config,
         pkgs,
-
+        user,
+        config,
         ...
       }:
       {
         services.psd.enable = false;
 
         programs.firefox = {
+          package = pkgs.firefox-bin;
+          configPath = "${config.xdg.configHome}/mozilla/firefox";
+
           profiles.${user.userName} = {
             settings = {
               # "ui.key.menuAccessKey" = 0;
@@ -61,13 +69,9 @@
               # "gnomeTheme.hideSingleTab" = true;
             };
           };
-        }
-        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-          package = pkgs.firefox-bin;
-          configPath = "${config.xdg.configHome}/mozilla/firefox";
-        };
 
-        xdg.mimeApps = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+        };
+        xdg.mimeApps = {
           defaultApplicationPackages = [ config.programs.firefox.package ];
           defaultApplications = {
             "text/html" = "firefox.desktop";
@@ -77,8 +81,8 @@
             "x-scheme-handler/ftp" = "firefox.desktop";
           };
         };
-
       };
+
   };
 
 }
