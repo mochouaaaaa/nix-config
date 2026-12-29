@@ -4,6 +4,16 @@
       {
         appId = "com.wps.Office";
         origin = "flathub";
+        overrides = {
+          Context.sockets = [
+            "x11"
+            "!fallback-x11"
+          ];
+          Environment = {
+            QT_QPA_PLATFORM = "xcb";
+            QT_IM_MODULE = "fcitx5";
+          };
+        };
       }
     ];
     homeManager = _: {

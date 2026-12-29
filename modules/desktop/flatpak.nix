@@ -79,9 +79,21 @@ in
             [
               {
                 global = {
-                  # Match Flatpak's --unset-env even when merging an old GTK_THEME override.
-                  Context.unset-environment = [ "GTK_THEME" ];
-                  Environment.GTK_THEME = "";
+                  Context.unset-environment = [
+                    "GTK_THEME"
+                    "GTK_IM_MODULE"
+                    "QT_IM_MODULE"
+                    "GLFW_IM_MODULE"
+                    "SDL_IM_MODULE"
+                    "GTK_PATH"
+                    "QT_QPA_PLATFORMTHEME"
+                    "QT_QPA_PLATFORMTHEME_QT6"
+                  ];
+                  Environment = {
+                    GTK_THEME = "";
+                    XMODIFIERS = "@im=fcitx";
+                  };
+                  "Session Bus Policy"."org.fcitx.Fcitx5" = "talk";
                   Context.filesystems = [
                     "xdg-config/gtk-3.0:ro"
                     "xdg-config/gtk-4.0:ro"

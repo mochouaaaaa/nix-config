@@ -19,6 +19,10 @@
       {
         appId = "org.tabos.stamp";
         origin = "flathub";
+        overrides.Context.filesystems = [
+          "xdg-config/fcitx5/conf/classicui.conf:ro"
+          "xdg-data/fcitx5/themes:ro"
+        ];
       }
     ];
 
