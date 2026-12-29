@@ -255,10 +255,10 @@
     "dotfiles": {
       "flake": false,
       "locked": {
-        "lastModified": 1796483155,
-        "narHash": "sha256-gQuXAB+aWkeeepyZ13zpmkZDKKxmVQju09YAL1+FmB4=",
+        "lastModified": 1798274749,
+        "narHash": "sha256-NiHyQxtjScn6laBaC1gi9sOLwOvLZnNJuuA1zwvVICM=",
         "ref": "master",
-        "rev": "5063be67f79cb77f37e65874baea4ac4adbc548f",
+        "rev": "39f886fc6b8dd184e2e936e31c64283539516224",
         "shallow": true,
         "type": "git",
         "url": "https://gh-proxy.com/https://github.com/mochouaaaaa/dotfile.git"
