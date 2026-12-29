@@ -73,6 +73,73 @@ in
     ]).packages == [ app ];
 
   invalidFlatpak = common.rejects (flatpak [ { origin = "flathub"; } ]).packages;
+
+  flatpakOverrideMerge =
+    let
+      app.appId = "test.app";
+      result = flatpak [
+        (app // { overrides.Context.sockets = [ "x11" ]; })
+        (app // { overrides.Environment.QT_QPA_PLATFORM = "xcb"; })
+      ];
+      merged = lib.evalModules {
+        modules = [
+          {
+            options.overrides = lib.mkOption { type = lib.types.attrsOf lib.types.anything; };
+            config.overrides = result.overrides.settings;
+          }
+        ];
+      };
+    in
+    result.packages == [ app ]
+    &&
+      merged.config.overrides."test.app" == {
+        Context.sockets = [ "x11" ];
+        Environment.QT_QPA_PLATFORM = "xcb";
+      };
+
+  conflictingWindowRules = common.rejects (
+    (import ../../modules/desktop/windows/_rules.nix {
+      inherit lib;
+      session = "umbriel";
+    })
+      [
+        {
+          id = "app";
+          floating = true;
+        }
+        {
+          id = "app";
+          floating = false;
+        }
+      ]
+  );
+
+  windowRulesStayInSession =
+    let
+      rulesFor =
+        session:
+        (import ../../modules/desktop/windows/_rules.nix { inherit lib session; }) [
+          {
+            id = "app";
+            niri.workspace = 2;
+          }
+          { niri.window-rule = { }; }
+        ];
+    in
+    (rulesFor "umbriel") == {
+      rules = [ ];
+      native = [ ];
+    }
+    &&
+      (rulesFor "niri") == {
+        rules = [
+          {
+            match.app-id = "^app$";
+            workspace = 2;
+          }
+        ];
+        native = [ { window-rule = { }; } ];
+      };
   invalidFlatpakAppId = common.rejects (flatpak [ { appId = 7; } ]).packages;
 
   sessionTemplates =
