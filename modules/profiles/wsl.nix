@@ -9,6 +9,7 @@
     ];
 
     wsl = {
+      wslConf.network.generateResolvConf = true;
       useWindowsDriver = true;
       startMenuLaunchers = true;
       usbip.enable = true;

@@ -76,8 +76,8 @@ in
         }
       '';
     in
-    # Hosts opting into NetworkManager must not also use the default networkd stack.
-    lib.mkIf (!config.networking.networkmanager.enable) {
+    # WSL supplies the guest network and resolv.conf.
+    lib.mkIf (!(host.wsl.enable or false) && !config.networking.networkmanager.enable) {
       assertions = [
         {
           assertion = !hasWifi || hasWifiCredentials;
@@ -89,7 +89,7 @@ in
         wireless = {
           enable = false;
           iwd = {
-            enable = true;
+            enable = hasWifi;
             settings.General.EnableNetworkConfiguration = false;
           };
         };
