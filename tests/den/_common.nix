@@ -5,18 +5,21 @@
 }:
 let
   # Exercise the real discovery and option merge, without instantiating a system.
-  discovery = import ../../modules/den {
-    inherit lib den;
-    projectRoot = ./.;
-    inputs = { };
-    config = { };
-  };
-  hosts =
+  discovery =
+    projectRoot:
+    import ../../modules/den {
+      inherit lib den;
+      inherit projectRoot;
+      inputs = { };
+      config = { };
+    };
+  discoverHosts =
+    projectRoot:
     (lib.evalModules {
       modules = [
         {
           options.hosts = lib.mkOption { type = lib.types.attrsOf (lib.types.attrsOf lib.types.anything); };
-          config.hosts = discovery.den.hosts;
+          config.hosts = (discovery projectRoot).den.hosts;
         }
       ];
     }).config.hosts;
@@ -46,6 +49,8 @@ let
         aspects.group = {
           app.name = "app";
           nested.tool.name = "tool";
+          nested.scalar = 42;
+          parametric = { host }: { inherit (host) name; };
           selected = { };
           all = { };
           settings = { };
@@ -123,8 +128,7 @@ let
 in
 {
   inherit
-    discovery
-    hosts
+    discoverHosts
     settings
     flag
     rejects

@@ -22,6 +22,14 @@ in
       enabled = [ "nix" ];
     } == [ { payload = { }; } ];
 
+  functionLeaf =
+    (
+      (builtins.head (selectGroup {
+        enabled = [ "parametric" ];
+      }))
+        { host.name = "box"; }
+    ).name == "box";
+
   invalidGroup = rejects (selectGroup {
     path = [ "missing" ];
   });
@@ -48,6 +56,7 @@ in
       [
         ""
         "nested..tool"
+        "nested.scalar"
         "app.missing"
         "all"
         "selected"
@@ -67,6 +76,7 @@ in
       )
       [
         "missing"
+        "nested.scalar"
         "nix.payload"
         "persist.directories"
         "selected"

@@ -14,13 +14,17 @@ let
     v:
     builtins.isAttrs v && (v._type or null == "option" || lib.any hasOptions (builtins.attrValues v));
 
-  # Check static declarations, not arbitrary config values or imported functions.
+  # An opaque module import can declare options. Never call it in the aspect tree.
   declaresOptions =
     module:
-    builtins.isAttrs module
-    && (
-      hasOptions (module.options or { })
-      || (builtins.isList (module.imports or null) && lib.any declaresOptions module.imports)
+    builtins.isFunction module
+    || builtins.isPath module
+    || (
+      builtins.isAttrs module
+      && (
+        hasOptions (module.options or { })
+        || (builtins.isList (module.imports or null) && lib.any declaresOptions module.imports)
+      )
     );
 
   # `settings` is either a bare attrset of options, or a module with

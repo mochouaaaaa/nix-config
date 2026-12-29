@@ -41,6 +41,13 @@ in
     group.persist.settings.imports = [ { options.ok = flag; } ];
   });
 
+  functionImportConflict = rejects (settings {
+    group.persist.settings.imports = [ (_: { options.ok = flag; }) ];
+  });
+
+  functionImportOutsideReservedKey =
+    (settings { group.app.settings.imports = [ (_: { options.ok = flag; }) ]; }).group.app.ok;
+
   childConflict = rejects (settings {
     group.settings.app = flag;
     group.app.settings.ok = flag;

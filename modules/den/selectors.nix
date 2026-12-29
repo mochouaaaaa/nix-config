@@ -27,7 +27,12 @@ let
         && (!isClass key || (explicit && tail == [ ]))
         && builtins.isAttrs node
         && node ? ${key}
-        && (tail == [ ] || walk node.${key} tail);
+        && (
+          if tail == [ ] then
+            builtins.isAttrs node.${key} || builtins.isFunction node.${key}
+          else
+            walk node.${key} tail
+        );
     in
     parts != [ ] && walk scope parts;
 in
