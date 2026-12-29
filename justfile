@@ -1,16 +1,3 @@
-# Mochou Nix configuration tasks
-# Usage:
-#   just                 Show available recipes
-#   just check           Evaluate flake outputs without building derivations
-#   just eval            Evaluate the current platform's system configuration
-#   just build           Build the current platform's system
-#   just switch          Switch the current platform's system
-#
-# System recipes call the Den host package: nix run .#<hostname> -- <command>.
-#
-# Select a host by its directory name under hosts/:
-#   NH_HOST=<用户名>@<主机名> just switch
-
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Root directory of the Flake is always the directory containing this justfile.
@@ -19,6 +6,8 @@ ROOT := justfile_directory()
 # Default to the current username@hostname; NH_HOST can select another hosts/ entry.
 HOST := env_var_or_default("NH_HOST", `id -un` + "@" + `hostname`)
 VM_HOST := env_var_or_default("NH_VM_HOST", HOST)
+HOST_PACKAGE := replace_regex(HOST, '^[^@]*@', '')
+SYSTEM_CONFIGS := if os() == "macos" { "darwinConfigurations" } else { "nixosConfigurations" }
 
 # These are only needed by configurations that intentionally allow
 # unfree/insecure packages. They are passed to Nix commands with --impure.
@@ -28,21 +17,21 @@ NIX_ALLOW := "NIXPKGS_ALLOW_UNFREE=1 NIXPKGS_ALLOW_INSECURE=1"
 default:
     @just --list
 
-# ---------------------------------------------------------------------------
-# Repository / flake
-# ---------------------------------------------------------------------------
-
 # Display the Flake outputs and their evaluated descriptions.
 [group('flake')]
 show:
     NIX_CONFIG_CHECK=1 {{NIX_ALLOW}} nix flake show "{{ROOT}}" --impure --all-systems
 
-# Re-scan platform Flake inputs without upgrading their existing locked revisions.
-# Nix's lock command reuses the previous input graph for nested Flakes, so target
-# each platform's followed nixpkgs input to make Nix re-read that child Flake.
+# Refresh the selected platform's followed nixpkgs input.
 [group('flake')]
-lock platform="all":
-    case "{{platform}}" in linux) nix flake update --flake "{{ROOT}}" linux/nixpkgs ;; darwin) nix flake update --flake "{{ROOT}}" darwin/nixpkgs ;; all) nix flake update --flake "{{ROOT}}" linux/nixpkgs darwin/nixpkgs ;; *) echo "usage: just lock [all|linux|darwin]" >&2; exit 2 ;; esac
+[script("bash", "-eu")]
+lock $platform="all":
+    case "$platform" in
+        linux|darwin) inputs=("$platform/nixpkgs") ;;
+        all) inputs=(linux/nixpkgs darwin/nixpkgs) ;;
+        *) echo "usage: just lock [all|linux|darwin]" >&2; exit 2 ;;
+    esac
+    nix flake update --flake "{{ROOT}}" "${inputs[@]}"
 
 # Update every Flake input to its latest version allowed by the input declarations.
 [group('flake')]
@@ -82,10 +71,6 @@ host-config:
         if [ -d "$host_dir" ]; then rg --files "$host_dir" -g '*.nix'; fi; \
     done | sort | while IFS= read -r file; do echo "--- $file"; sed -n '1,220p' "$file"; done
 
-# ---------------------------------------------------------------------------
-# Quality checks
-# ---------------------------------------------------------------------------
-
 # Format every Nix file in the repository.
 [group('quality')]
 fmt:
@@ -103,17 +88,20 @@ lint:
     cd "{{ROOT}}" && statix check .
     cd "{{ROOT}}" && deadnix --fail .
 
-# Evaluate Flake checks across all systems without building their derivations.
-[group('quality')]
-check:
-    {{NIX_ALLOW}} nix flake check "{{ROOT}}" --no-update-lock-file --no-build --impure --show-trace --all-systems
+[positional-arguments]
+_flake-check *flags:
+    {{NIX_ALLOW}} nix flake check "{{ROOT}}" --no-update-lock-file --impure --show-trace --all-systems "$@"
+
+_den-tests:
     {{NIX_ALLOW}} nix eval "{{ROOT}}#lib.denTests" --json --impure --show-trace
 
-# Run Flake checks and build the derivations required by those checks.
+# Evaluate all systems and Den tests.
 [group('quality')]
-check-build:
-    {{NIX_ALLOW}} nix flake check "{{ROOT}}" --no-update-lock-file --impure --show-trace --all-systems
-    {{NIX_ALLOW}} nix eval "{{ROOT}}#lib.denTests" --json --impure --show-trace
+check: (_flake-check "--no-build") _den-tests
+
+# Build the flake checks and evaluate Den tests.
+[group('quality')]
+check-build: _flake-check _den-tests
 
 # Run formatting, lint, and no-build Flake checks in sequence.
 [group('quality')]
@@ -125,61 +113,38 @@ validate: fmt-check lint check
 [macos]
 validate-hosts: eval
 
-# ---------------------------------------------------------------------------
-# System configuration
-# ---------------------------------------------------------------------------
-
-# Evaluate the selected NixOS toplevel and print its derivation path; do not build it.
+# Evaluate the selected system toplevel and print its derivation path.
 [group('system')]
 [linux]
-eval:
-    {{NIX_ALLOW}} nix eval "{{ROOT}}#nixosConfigurations.\"{{HOST}}\".config.system.build.toplevel.drvPath" --impure --show-trace
-
-# Evaluate the selected nix-darwin toplevel and print its derivation path; do not build it.
-[group('system')]
 [macos]
 eval:
-    {{NIX_ALLOW}} nix eval "{{ROOT}}#darwinConfigurations.\"{{HOST}}\".config.system.build.toplevel.drvPath" --impure --show-trace
+    {{NIX_ALLOW}} nix eval "{{ROOT}}#{{SYSTEM_CONFIGS}}.\"{{HOST}}\".config.system.build.toplevel.drvPath" --impure --show-trace
 
-# Build the selected system generation without activating it.
+# The Den package is named after the host. nh needs --impure for local dotfiles.
+_system action:
+    {{NIX_ALLOW}} nix run {{quote(ROOT + "#" + HOST_PACKAGE)}} -- {{quote(action)}} --impure
+
+# Build the selected system generation.
 [group('system')]
 [linux]
-build:
-    host="{{HOST}}"; host="${host#*@}"; \
-    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#$host" -- build
-
-[group('system')]
 [macos]
-build:
-    host="{{HOST}}"; host="${host#*@}"; \
-    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#$host" -- build
+build: (_system "build")
 
-# Build and activate the selected system configuration immediately.
+# Build and activate the selected system generation.
 [group('system')]
 [linux]
-switch:
-    host="{{HOST}}"; host="${host#*@}"; \
-    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#$host" -- switch
-
-[group('system')]
 [macos]
-switch:
-    host="{{HOST}}"; host="${host#*@}"; \
-    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#$host" -- switch
+switch: (_system "switch")
 
-# Build the selected NixOS generation and make it the default for the next boot.
+# Make the selected generation the default for the next boot.
 [group('system')]
 [linux]
-boot:
-    host="{{HOST}}"; host="${host#*@}"; \
-    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#$host" -- boot
+boot: (_system "boot")
 
-# Activate the selected NixOS configuration temporarily for testing; it is not made the boot default.
+# Activate the selected configuration temporarily.
 [group('system')]
 [linux]
-test:
-    host="{{HOST}}"; host="${host#*@}"; \
-    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#$host" -- test
+test: (_system "test")
 
 # Run the selected host's MicroVM runner. Set NH_VM_HOST to select an independent guest.
 [group('system')]
@@ -198,10 +163,6 @@ repl:
 [macos]
 repl:
     {{NIX_ALLOW}} nix repl "{{ROOT}}" --impure
-
-# ---------------------------------------------------------------------------
-# Remote deployment
-# ---------------------------------------------------------------------------
 
 # The root flake checks deployment node names across both platforms.
 _deployment-targets:
@@ -321,10 +282,6 @@ remote_install $configuration $ip $port:
 desktop:
     @nix eval --json --impure "{{ROOT}}#lib.desktopProfiles" | jq -r --arg host "{{HOST}}" '(.enabled[$host] // error("Unknown NixOS host: " + $host)) as $enabled | .available[] as $name | $name + (if ($enabled | index($name)) != null then "  (current)" else "" end)'
 
-# ---------------------------------------------------------------------------
-# Home Manager
-# ---------------------------------------------------------------------------
-
 # Home Manager is activated as part of the NixOS switch in this architecture.
 # Restart the current user's Home Manager systemd service.
 [group('home-manager')]
@@ -344,15 +301,9 @@ hm-status:
 hm-logs:
     journalctl -u "home-manager-$(id -un).service" -b --no-pager -n 150
 
-# ---------------------------------------------------------------------------
-# Store maintenance
-# ---------------------------------------------------------------------------
-
 # Collect garbage older than seven days from both the user and system profiles.
 [group('store')]
-gc:
-    nix-collect-garbage --delete-older-than 7d
-    sudo nix-collect-garbage --delete-older-than 7d
+gc: gc-user gc-system
 
 # Collect garbage older than seven days from the current user's profile.
 [group('store')]
@@ -378,10 +329,6 @@ store-verify:
 [group('store')]
 store-optimize:
     nix store optimise
-
-# ---------------------------------------------------------------------------
-# Development / secrets
-# ---------------------------------------------------------------------------
 
 # Enter the general development shell defined by this Flake.
 [group('devShell')]
