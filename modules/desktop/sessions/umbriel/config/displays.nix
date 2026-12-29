@@ -3,11 +3,10 @@
     {
       config,
       lib,
-      osConfig,
       ...
     }:
     let
-      displays = osConfig.home-manager.users.${config.home.username}.profiles.desktop.displays;
+      inherit (config.profiles.desktop) displays;
     in
     {
       programs.umbriel.settings.output = builtins.listToAttrs (
