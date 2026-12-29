@@ -8,6 +8,7 @@
         sops = pkgs.mkShell {
           name = "sops";
           packages = [
+            pkgs.zsh
             pkgs.sops
             pkgs.age
           ];

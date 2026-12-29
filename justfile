@@ -338,5 +338,5 @@ dev:
 # Enter the dedicated SOPS environment with SOPS and age available.
 [group('devShell')]
 sops:
-    nix develop "{{ROOT}}#sops"
+    nix develop "{{ROOT}}#sops" --command env DIRENV_DISABLE=1 zsh -i
 
