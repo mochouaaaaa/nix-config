@@ -18,7 +18,6 @@
           screenshot = {
             confirm_region = true;
             remember_last_region = true;
-            copy_on_close = true;
             freeze_screen = true;
             annotate = true;
             save_to_file = true;

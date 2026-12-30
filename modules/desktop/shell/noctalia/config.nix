@@ -37,9 +37,11 @@
           control_center = {
             sidebar = "full";
             sidebar_section = "full";
-            hide_past_events = true;
-            show_events_location = true;
-            show_week_numbers = true;
+            calendar = {
+              hide_past_events = true;
+              show_events_location = true;
+              show_week_numbers = true;
+            };
           };
           accessibility = {
             high_contrast = false;
