@@ -59,9 +59,9 @@
       inputs.hyprland.follows = "hyprland";
     };
     umbriel = {
-      url = "github:noctalia-dev/umbriel";
+      url = "github:noctalia-dev/umbriel/cachix";
     };
-    luciole.url = "git+https://gh-proxy.com/https://github.com/noctalia-dev/luciole.git?shallow=1";
+    luciole.url = "github:noctalia-dev/luciole/cachix";
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
