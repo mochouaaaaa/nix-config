@@ -17,6 +17,7 @@
         }
         {
           name = "wechat";
+          spawn_when_empty = "flatpak run com.tencent.WeChat";
         }
         {
           name = "matrix";

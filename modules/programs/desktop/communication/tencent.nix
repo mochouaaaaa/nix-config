@@ -39,7 +39,14 @@
         };
       }
       {
+        hyprland.launch = {
+          workspace = "special:wechat";
+          command = "flatpak run com.tencent.WeChat";
+        };
+      }
+      {
         id = "wechat";
+        niri.effects.on-xdg-activate = "set-urgent";
         hyprland.workspace = "special:wechat";
         niri.workspace = 4;
       }
