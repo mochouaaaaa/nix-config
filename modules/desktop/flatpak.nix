@@ -11,6 +11,11 @@ in
 
   den.aspects.desktop.flatpak = {
 
+    vicinae-extensions = {
+      name = "flathub-search";
+      author = "fbosch";
+    };
+
     flatpak-apps = [
       { appId = "com.github.tchx84.Flatseal"; }
       { appId = "io.github.flattool.Warehouse"; }
