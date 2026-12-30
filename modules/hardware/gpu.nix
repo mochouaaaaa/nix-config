@@ -4,8 +4,12 @@
 
     nvidia = {
       nixos = {
+        services.xserver.videoDrivers = lib.mkDefault [ "nvidia" ];
+        hardware.graphics.enable = lib.mkDefault true;
         hardware.nvidia = {
-          enable = true;
+          # The open kernel module supports Turing and newer GPUs.
+          open = lib.mkDefault true;
+          modesetting.enable = lib.mkDefault true;
         };
       };
 
@@ -16,6 +20,16 @@
         };
       };
 
+    };
+
+    intel.nixos = { pkgs, ... }: {
+      hardware.graphics = {
+        enable = lib.mkDefault true;
+        extraPackages = [
+          pkgs.intel-media-driver
+          pkgs.vpl-gpu-rt
+        ];
+      };
     };
 
     amd = {
