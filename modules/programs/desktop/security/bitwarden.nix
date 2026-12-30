@@ -47,6 +47,10 @@
       {
         id = "bitwarden";
         hyprland.effects.no_screen_share = true;
+        niri.effects.block-out-from = {
+          _args = [ "screen-capture" ];
+          _props.kind = "hide";
+        };
       }
       {
         id = "bitwarden";
@@ -57,19 +61,7 @@
           height = 0.7;
         };
       }
-    ]
-    ++
-      map
-        (target: {
-          niri.window-rule._children = [
-            { match._props.app-id = "^bitwarden$"; }
-            { block-out-from = target; }
-          ];
-        })
-        [
-          "screencast"
-          "screen-capture"
-        ];
+    ];
 
     persistHome.directories = [
       {

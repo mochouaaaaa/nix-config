@@ -5,21 +5,6 @@ let
     session = "niri";
   };
   dimension = value: if builtins.isFloat value then { proportion = value; } else { fixed = value; };
-  mkRule = rule: {
-    window-rule._children = [
-      { match._props = rule.match; }
-      (
-        (rule.effects or { })
-        // lib.optionalAttrs (rule ? floating) { open-floating = rule.floating; }
-        // lib.optionalAttrs (rule ? workspace) { open-on-workspace = toString rule.workspace; }
-        // lib.optionalAttrs (rule ? size) {
-          default-column-width = dimension rule.size.width;
-          default-window-height = dimension rule.size.height;
-        }
-      )
-    ];
-  };
-
 in
 {
   den.aspects.desktop.sessions.niri.homeManager =
@@ -50,7 +35,20 @@ in
           ];
         }
       ]
-      ++ map mkRule rules
+      ++ map (rule: {
+        window-rule._children = [
+          { match._props = rule.match; }
+          (
+            (rule.effects or { })
+            // lib.optionalAttrs (rule ? floating) { open-floating = rule.floating; }
+            // lib.optionalAttrs (rule ? workspace) { open-on-workspace = toString rule.workspace; }
+            // lib.optionalAttrs (rule ? size) {
+              default-column-width = dimension rule.size.width;
+              default-window-height = dimension rule.size.height;
+            }
+          )
+        ];
+      }) rules
       ++ native;
     };
 }

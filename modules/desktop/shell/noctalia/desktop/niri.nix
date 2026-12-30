@@ -169,7 +169,12 @@
                 {
                   match._props.namespace = "noctalia-notifications";
                 }
-                { block-out-from = "screencast"; }
+                {
+                  block-out-from = {
+                    _args = [ "screencast" ];
+                    _props.kind = "hide";
+                  };
+                }
               ];
             }
           ];
