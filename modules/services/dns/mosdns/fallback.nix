@@ -1,28 +1,40 @@
 {
-  flake.modules.nixos."services.dns.mosdns" = _: {
-    profiles.services.dns.mosdns = {
-      settings.fallback = [
-        {
-          tag = "dns_nocn";
-          type = "fallback";
-          args = {
-            primary = "nextdns";
-            secondary = "quad9";
-            threshold = 600;
-            always_standby = false; # 并行
-          };
-        }
-        {
-          tag = "dns_cn";
-          type = "fallback";
-          args = {
-            primary = "ali";
-            secondary = "dnspod";
-            threshold = 600;
-            always_standby = false;
-          };
-        }
-      ];
+  den.aspects.services.dns.mosdns.nixos =
+    {
+      config,
+      lib,
+      ...
+    }:
+    let
+      cfg = config.profiles.services.dns;
+      hasEnvironmentFile = cfg.mosdns.environmentFile != null && cfg.mosdns.environmentFile != "";
+      usesMihomoDNS = config.services.mihomo.enable && cfg.mihomoEnable && cfg.mihomoDNSListen != null;
+    in
+    {
+      profiles.services.dns.mosdns.settings.fallback =
+        lib.optionals (!usesMihomoDNS) [
+          {
+            tag = "dns_nocn";
+            type = "fallback";
+            args = {
+              primary = if hasEnvironmentFile then "nextdns" else "google";
+              secondary = "quad9";
+              threshold = 600;
+              always_standby = false; # 并行
+            };
+          }
+        ]
+        ++ [
+          {
+            tag = "dns_cn";
+            type = "fallback";
+            args = {
+              primary = "ali";
+              secondary = "dnspod";
+              threshold = 600;
+              always_standby = false;
+            };
+          }
+        ];
     };
-  };
 }

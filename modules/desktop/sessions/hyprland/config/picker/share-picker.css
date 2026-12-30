@@ -1,0 +1,122 @@
+.window {
+  --picker-bg: var(--window-bg-color, @theme_bg_color);
+  --picker-fg: var(--window-fg-color, @theme_fg_color);
+  --picker-card-bg: var(--card-bg-color, mix(@theme_bg_color, @theme_fg_color, 0.08));
+  --picker-hover-bg: color-mix(in srgb, var(--picker-card-bg), var(--picker-fg) 16%);
+  --picker-muted-fg: color-mix(in srgb, var(--picker-fg) 78%, var(--picker-bg));
+  --picker-accent: var(--accent-bg-color, @theme_selected_bg_color);
+  --picker-accent-fg: var(--accent-fg-color, @theme_selected_fg_color);
+
+  background-color: var(--picker-bg);
+  color: var(--picker-fg);
+  border: 1px solid var(--picker-hover-bg);
+  border-radius: 14px;
+}
+
+.notebook,
+.notebook > stack {
+  background-color: transparent;
+  border: none;
+}
+
+.notebook > header {
+  background-color: var(--headerbar-bg-color, var(--picker-bg));
+  border-bottom: 1px solid var(--picker-card-bg);
+  padding: 8px 12px;
+}
+
+.notebook > header tab {
+  background-color: transparent;
+  border-radius: 8px;
+  box-shadow: none;
+  color: var(--picker-muted-fg);
+  padding: 8px 14px;
+}
+
+.notebook > header tab:hover {
+  background-color: var(--picker-card-bg);
+  color: var(--picker-fg);
+}
+
+.notebook > header tab:checked {
+  background-color: var(--picker-card-bg);
+  color: var(--picker-accent);
+}
+
+.tab-label {
+  font-weight: bold;
+}
+
+.page {
+  padding: 14px;
+}
+
+.page flowboxchild,
+.page button:not(.region-button):not(.restore-button) {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.card {
+  background-color: var(--picker-card-bg);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  color: var(--card-fg-color, var(--picker-fg));
+  padding: 6px;
+}
+
+.card-loading {
+  color: var(--picker-muted-fg);
+}
+
+flowboxchild:hover > .card,
+button:hover > .card {
+  background-color: var(--picker-hover-bg);
+}
+
+flowboxchild:selected > .card,
+flowboxchild:focus-visible > .card,
+button:active > .card,
+button:focus-visible > .card {
+  border-color: var(--picker-accent);
+}
+
+.image {
+  border-radius: 6px;
+}
+
+.image-label {
+  font-size: 13px;
+  padding: 5px 4px 2px;
+}
+
+.region-button {
+  background: var(--picker-accent);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--picker-accent-fg);
+  font-weight: bold;
+  padding: 10px 20px;
+}
+
+.region-button:hover {
+  background-color: color-mix(in srgb, var(--picker-accent), var(--picker-fg) 20%);
+}
+
+.region-button:disabled {
+  background-color: var(--picker-hover-bg);
+  color: var(--picker-muted-fg);
+}
+
+.restore-button {
+  color: var(--picker-muted-fg);
+  padding: 8px 12px;
+}
+
+.region-button:focus-visible,
+.restore-button:focus-visible,
+.notebook > header tab:focus-visible {
+  outline: 2px solid var(--picker-accent);
+  outline-offset: -2px;
+}

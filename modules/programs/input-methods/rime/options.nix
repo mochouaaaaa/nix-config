@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.rime =
+  den.default.homeManager =
     { lib, pkgs, ... }:
     let
       yamkFormats = pkgs.formats.yaml { };

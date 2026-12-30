@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos."desktop.base" = { pkgs, ... }: {
+  den.aspects.desktop.services.xserver.nixos = { pkgs, ... }: {
     services.xserver = {
       enable = true;
       excludePackages = with pkgs; [

@@ -1,29 +1,18 @@
-{
-  flake.modules.nixos."services.dns.mosdns" =
+_: {
+  den.default.nixos =
     {
       lib,
       pkgs,
-      self,
       config,
       ...
     }:
     let
       formatYaml = pkgs.formats.yaml { };
-
       cfg = config.profiles.services.dns.mosdns;
       cfgDNS = config.profiles.services.dns;
     in
     {
-
-      imports = [ self.modules.nixos."services.dns" ];
-
       options.profiles.services.dns.mosdns = {
-
-        webapi = lib.mkOption {
-          type = lib.types.str;
-          default = "127.0.0.1:8338";
-        };
-
         settings = lib.mkOption {
           default = { };
           description = "Structured plugin lists for mosdns.";
@@ -86,86 +75,114 @@
               };
           };
         };
+      };
+    };
 
+  den.aspects = {
+    services.dns.mosdns = {
+
+      sopsNixos.module = { config, ... }: {
+        sops.secrets.next_dns_server.key = "next_dns_server";
+        profiles.services.dns.mosdns.environmentFile = config.sops.secrets.next_dns_server.path;
       };
 
-      config =
+      nixos =
+        {
+          lib,
+          pkgs,
+          config,
+          ...
+        }:
         let
+          formatYaml = pkgs.formats.yaml { };
 
-          mosdnsSettings = {
-            # api = {
-            #   http = "${cfg.webapi}";
-            # };
-            log = {
-              level = "warn";
-              production = false;
-            };
-            plugins = cfg.settings.plugins;
-          };
+          cfg = config.profiles.services.dns.mosdns;
+          usesMihomo = config.profiles.services.dns.mihomoEnable && config.services.mihomo.enable;
+          hasEnvironmentFile = cfg.environmentFile != null && cfg.environmentFile != "";
         in
         {
-
-          networking.firewall.allowedTCPPorts = [ 8335 ];
-
-          systemd.services.mosdns =
+          config =
             let
-              modsndYaml = formatYaml.generate "mosdns.yaml" mosdnsSettings;
-
-              args = lib.concatStringsSep " " [
-                "-d /var/lib/mosdns/"
-                "-c /var/lib/mosdns/config.yaml"
-              ];
+              mosdnsSettings = {
+                log = {
+                  level = "warn";
+                  production = false;
+                };
+                plugins = cfg.settings.plugins;
+              };
             in
             {
-              description = "mosdns: Network-level blocker";
-              unitConfig = {
-                StartLimitIntervalSec = 5;
-                StartLimitBurst = 10;
-              };
+              profiles.services.dns.mosdns.enable = true;
 
-              preStart = "${pkgs.writeScript "config-generator" ''
-                #!${pkgs.python3}/bin/python3
-                import os
-                from pathlib import Path
-                from string import Template
+              systemd.services.mosdns =
+                let
+                  mosdnsYaml = formatYaml.generate "mosdns.yaml" mosdnsSettings;
 
-                envs = os.environ
+                  args = lib.concatStringsSep " " [
+                    "-d /var/lib/mosdns/"
+                    "-c /var/lib/mosdns/config.yaml"
+                  ];
+                in
+                {
+                  enable = true;
+                  description = "mosdns: Network-level blocker";
+                  unitConfig = {
+                    StartLimitIntervalSec = 5;
+                    StartLimitBurst = 10;
+                    ConditionPathExists = lib.optional hasEnvironmentFile cfg.environmentFile;
+                  };
 
-                state_dir = envs.get("STATE_DIRECTORY")
-                if not state_dir:
-                    raise SystemExit("STATE_DIRECTORY is not set")
+                  preStart = "${pkgs.writeScript "config-generator" ''
+                    #!${pkgs.python3}/bin/python3
+                    import os
+                    from pathlib import Path
+                    from string import Template
 
-                template = Path("${modsndYaml}")
-                output = Path(state_dir) / "config.yaml"
+                    envs = os.environ
+                    required = ("DNS_ID", "DNS_V41", "DNS_V61", "DNS_V42") if ${
+                      if hasEnvironmentFile then "True" else "False"
+                    } else ()
+                    missing = [key for key in required if not envs.get(key)]
+                    if missing:
+                        raise SystemExit("Missing MosDNS secret variables: " + ", ".join(missing))
 
-                content = template.read_text()
-                content = Template(content).safe_substitute(**envs)
+                    state_dir = envs.get("STATE_DIRECTORY")
+                    if not state_dir:
+                        raise SystemExit("STATE_DIRECTORY is not set")
 
-                output.write_text(content)
-                output.chmod(0o644)
-              ''}";
+                    template = Path("${mosdnsYaml}")
+                    output = Path(state_dir) / "config.yaml"
 
-              serviceConfig = {
-                DynamicUser = true;
-                ExecStart = "${lib.getExe pkgs.mosdns} start ${args}";
-                AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
-                CapabilityBoundingSet = [ "CAP_NET_BIND_SERVICE" ];
-                Restart = "always";
-                RestartSec = 10;
+                    content = template.read_text()
+                    content = Template(content).safe_substitute(**envs)
 
-                RuntimeDirectory = "mosdns";
-                StateDirectory = "mosdns";
-                StateDirectoryMode = "0700";
-                StandardOutput = "append:/var/log/mosdns.log";
-                StandardError = "inherit";
-              };
-              after = [ "network.target" ];
-              before = [ "nss-lookup.target" ];
-              wants = [ "nss-lookup.target" ];
-              wantedBy = [ "multi-user.target" ];
+                    output.write_text(content)
+                    output.chmod(0o644)
+                  ''}";
+
+                  serviceConfig = {
+                    EnvironmentFile = lib.optional hasEnvironmentFile cfg.environmentFile;
+                    DynamicUser = true;
+                    ExecStart = "${lib.getExe pkgs.mosdns} start ${args}";
+                    AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
+                    CapabilityBoundingSet = [ "CAP_NET_BIND_SERVICE" ];
+                    Restart = "always";
+                    RestartSec = 10;
+
+                    RuntimeDirectory = "mosdns";
+                    StateDirectory = "mosdns";
+                    StateDirectoryMode = "0700";
+                    StandardOutput = "append:/var/log/mosdns.log";
+                    StandardError = "inherit";
+                  };
+                  restartTriggers = [ mosdnsYaml ];
+                  after = [ "network.target" ] ++ lib.optional usesMihomo "mihomo.service";
+                  before = [ "nss-lookup.target" ];
+                  wants = [ "nss-lookup.target" ];
+                  wantedBy = [ "multi-user.target" ];
+                };
             };
-
         };
-
     };
+  };
 }

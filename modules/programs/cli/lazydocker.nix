@@ -1,22 +1,26 @@
 {
-  flake.modules.homeManager.programs =
-    {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
-    {
-
-      programs.lazydocker = {
-        settings = { };
+  den.aspects = {
+    programs.cli.lazydocker = {
+      noctalia-templates = {
+        community_ids = [ "lazydocker" ];
       };
 
-      home.packages = lib.optionals config.programs.lazydocker.enable [
-        # docker
-        pkgs.dockerfile-language-server
-        pkgs.docker-compose-language-service
-      ];
+      homeManager =
+        { pkgs, ... }:
+        {
 
+          programs.lazydocker = {
+            enable = true;
+            settings = { };
+          };
+
+          home.packages = [
+            # docker
+            pkgs.dockerfile-language-server
+            pkgs.docker-compose-language-service
+          ];
+
+        };
     };
+  };
 }

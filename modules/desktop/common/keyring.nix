@@ -1,44 +1,28 @@
-{ self, ... }: {
+{ den, ... }: {
+  den.aspects = {
+    desktop.keyring = {
 
-  flake.modules.nixos.preservation =
-    {
-      lib,
-      config,
-      username,
-      ...
-    }:
-    {
-      profiles.preservation.users.${username}.directories =
-        lib.optionals config.services.gnome.gnome-keyring.enable
-          [
-            {
-              directory = ".local/share/keyrings";
-              mode = "0700"; # 密钥环目录仅用户可访问
-            }
-          ];
-    };
+      persistHome.directories = [
+        {
+          directory = ".local/share/keyrings";
+          mode = "0700";
+        }
+      ];
 
-  flake.modules.nixos.common-keyring = _: {
-
-    services = {
-      gnome = {
-        gnome-keyring.enable = true; # 非 KDE 桌面启用密钥环
-        gcr-ssh-agent.enable = false; # 用独立 ssh-agent，不用 gcr 的
+      nixos = _: {
+        services = {
+          oo7.enable = true;
+          gnome = {
+            gnome-keyring.enable = false;
+            gcr-ssh-agent.enable = false;
+          };
+        };
       };
     };
 
+    desktop.sessions.hyprland.includes = [ den.aspects.desktop.keyring ];
+    desktop.sessions.niri.includes = [ den.aspects.desktop.keyring ];
+    desktop.sessions.umbriel.includes = [ den.aspects.desktop.keyring ];
+    desktop.sessions.kde.includes = [ den.aspects.desktop.keyring ];
   };
-
-  flake.modules.nixos."desktop.hyprland" = {
-    imports = [
-      self.modules.nixos.common-keyring
-    ];
-  };
-
-  flake.modules.nixos."desktop.niri" = {
-    imports = [
-      self.modules.nixos.common-keyring
-    ];
-  };
-
 }

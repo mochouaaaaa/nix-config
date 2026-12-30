@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos."services.virtualisation.vmware" =
+  den.aspects.services.virtualisation.vmware.nixos =
     {
       pkgs,
       ...

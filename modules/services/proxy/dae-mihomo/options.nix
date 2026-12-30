@@ -1,0 +1,41 @@
+{
+  den.default.nixos =
+    { lib, ... }:
+    {
+      options.profiles.services.proxy = {
+        mihomo = {
+          address = lib.mkOption {
+            type = lib.types.str;
+            default = "127.0.0.1";
+            description = "Mihomo address used by local proxy clients; keep it aligned with bind-address in mihomo.yaml.";
+          };
+
+          http.port = lib.mkOption {
+            type = lib.types.port;
+            default = 7890;
+            description = "Mihomo HTTP proxy port.";
+          };
+
+          socks.port = lib.mkOption {
+            type = lib.types.port;
+            default = 7891;
+            description = "Mihomo SOCKS port.";
+          };
+
+          dns = {
+            listen = lib.mkOption {
+              type = lib.types.port;
+              default = 1053;
+              description = "Mihomo DNS listen port.";
+            };
+
+            ipv6 = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "Whether Mihomo DNS resolves IPv6 addresses.";
+            };
+          };
+        };
+      };
+    };
+}

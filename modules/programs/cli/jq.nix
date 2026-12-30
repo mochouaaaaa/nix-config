@@ -1,5 +1,7 @@
 {
-  flake.modules.homeManager.programs = {
-    programs.jq.enable = true;
+  den.aspects = {
+    programs.cli.jq.homeManager = {
+      programs.jq.enable = true;
+    };
   };
 }

@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.modules.homeManager.core =
+  den.default.homeManager =
     {
       lib,
       config,
@@ -16,7 +16,10 @@
             let
               localPath = "${config.xdg.configHome}/${myvars.dotfilePath}";
             in
-            if builtins.pathExists localPath then localPath else inputs.dotfiles;
+            if builtins.pathExists localPath then
+              localPath
+            else
+              builtins.warn "Local dotfiles unavailable at ${localPath}; falling back to flake input dotfiles. Use --impure to access local dotfiles." inputs.dotfiles;
         };
 
         dotfileLink = mkOption {

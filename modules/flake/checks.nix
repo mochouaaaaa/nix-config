@@ -1,81 +1,55 @@
 {
-  inputs,
+  den,
+  config,
+  withSystem,
+  lib,
   ...
 }:
 {
-  perSystem =
-    {
-      config,
-      lib,
-      pkgs,
-      system,
-      ...
-    }:
-    let
-      checkOnly = builtins.getEnv "NIX_CONFIG_CHECK" == "1";
+  flake.lib.denTests = lib.genAttrs config.systems (
+    system: withSystem system ({ pkgs, ... }: import ../../tests/den { inherit den lib pkgs; })
+  );
 
-      # Validate only the lightweight host registry. Evaluating system toplevel
-      # or Home Manager activation derivations would traverse host packages and
-      # unnecessarily force evaluation of external package flakes.
-      hostMetadata = inputs.self.lib.hostMetadata;
-      checkedHostMetadata = builtins.deepSeq hostMetadata hostMetadata;
+  # Host checks are emitted from Den's host scope, so host identity and system
+  # come from the registered host instead of a parallel metadata output.
+  den.default.checks =
+    { host }:
+    _:
+    lib.optionalAttrs (host ? class) (
+      withSystem host.system (
+        { pkgs, ... }:
+        let
+          hostConfig = if host.intoAttr == [ ] then null else lib.getAttrFromPath host.intoAttr config.flake;
+          microvmRunner =
+            if hostConfig != null && hostConfig.config.system.build ? microvmRunner then
+              builtins.unsafeDiscardStringContext hostConfig.config.system.build.microvmRunner.drvPath
+            else
+              null;
+          hostDrvPath =
+            if
+              host.intoAttr == [ ]
+              || !(builtins.elem host.class [
+                "nixos"
+                "darwin"
+              ])
+            then
+              null
+            else
+              builtins.unsafeDiscardStringContext hostConfig.config.system.build.toplevel.drvPath;
+        in
+        {
+          "${host.primaryUser}@${host.hostName}-evaluation" =
+            pkgs.writeText
+              "${lib.replaceStrings [ "@" ] [ "-" ] "${host.primaryUser}@${host.hostName}"}-evaluation.json"
+              (
+                builtins.toJSON {
+                  inherit (host) name system class;
+                  toplevel = hostDrvPath;
+                  inherit microvmRunner;
+                }
+              );
+        }
+      )
+    );
 
-      hostsForSystem = lib.filterAttrs (
-        _name: host:
-        host.system == system
-        && builtins.elem host.class [
-          "nixos"
-          "darwin"
-        ]
-      ) hostMetadata;
-
-      homeHostsForSystem = lib.filterAttrs (
-        _name: host: host.system == system && host.class == "home"
-      ) hostMetadata;
-
-      hostToplevelDrvPaths =
-        if checkOnly then
-          { }
-        else
-          lib.mapAttrs (
-            name: host:
-            let
-              hostConfig =
-                if host.class == "nixos" then
-                  inputs.self.nixosConfigurations.${name}
-                else
-                  inputs.self.darwinConfigurations.${name};
-            in
-            builtins.addErrorContext "while evaluating ${host.class} host '${name}' toplevel" (
-              builtins.unsafeDiscardStringContext hostConfig.config.system.build.toplevel.drvPath
-            )
-          ) hostsForSystem;
-
-      homeActivationDrvPaths =
-        if checkOnly then
-          { }
-        else
-          lib.mapAttrs (
-            name: _host:
-            builtins.addErrorContext "while evaluating standalone Home Manager host '${name}' activation" (
-              builtins.unsafeDiscardStringContext inputs.self.homeConfigurations.${name}.activationPackage.drvPath
-            )
-          ) homeHostsForSystem;
-    in
-    {
-      checks = {
-        # treefmt-nix registers its formatting check automatically.
-        devshell = config.devShells.default;
-
-        host-evaluations = pkgs.writeText "host-evaluations.json" (builtins.toJSON checkedHostMetadata);
-      }
-      // lib.optionalAttrs (!checkOnly && builtins.attrNames hostsForSystem != [ ]) {
-        # Evaluating drvPath checks module options and assertions without building
-        # the system closure. NIX_CONFIG_CHECK=1 keeps the metadata-only path fast.
-        host-toplevels = pkgs.writeText "host-toplevels.json" (builtins.toJSON hostToplevelDrvPaths);
-      }
-      // lib.optionalAttrs (!checkOnly && builtins.attrNames homeHostsForSystem != [ ]) {
-        home-activations = pkgs.writeText "home-activations.json" (builtins.toJSON homeActivationDrvPaths);
-      };
-    };
 }

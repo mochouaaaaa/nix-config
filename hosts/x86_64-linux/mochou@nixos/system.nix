@@ -1,0 +1,16 @@
+{ userName, ... }:
+{
+  ${userName}.homeManager = {
+    services.ollama = {
+      environmentVariables.HSA_OVERRIDE_GFX_VERSION = "10.3.0";
+    };
+  };
+  nixos = {
+    zramSwap = {
+      enable = true;
+      algorithm = "zstd";
+      priority = 50;
+      memoryPercent = 40;
+    };
+  };
+}

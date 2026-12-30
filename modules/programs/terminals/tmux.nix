@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.programs =
+  den.aspects.programs.terminals.tmux.homeManager =
     {
       lib,
       pkgs,

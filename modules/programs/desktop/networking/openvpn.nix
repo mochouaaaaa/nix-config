@@ -1,6 +1,6 @@
 {
   # Tunnelblick is the macOS GUI client for OpenVPN.
-  flake.modules.darwin."desktop.programs.networking" = {
+  den.aspects.programs.desktop.networking.openvpn.darwinApplications = {
     homebrew.casks = [ "tunnelblick" ];
   };
 }

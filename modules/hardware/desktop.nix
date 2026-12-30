@@ -1,12 +1,10 @@
-{ self, ... }:
-{
-  flake.modules.nixos."hardware.desktop" = {
-    imports = [
-      self.modules.nixos."hardware.audio"
-      self.modules.nixos."hardware.bluetooth"
+{ den, ... }: {
+  den.aspects.hardware.desktop = {
+    includes = [
+      den.aspects.hardware.bluetooth
+      den.aspects.hardware.audio
     ];
-    boot.kernelModules = [
-      "hid_multitouch"
-    ];
+
+    nixos.boot.kernelModules = [ "hid_multitouch" ];
   };
 }

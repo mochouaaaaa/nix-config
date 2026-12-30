@@ -1,10 +1,12 @@
 {
-  flake.modules.homeManager.programs = { pkgs, ... }: {
+  den.aspects = {
+    programs.cli.ripgrep.homeManager = { pkgs, ... }: {
 
-    programs.ripgrep = {
-      enable = true;
-      package = pkgs.ripgrep.override { withPCRE2 = true; };
+      programs.ripgrep = {
+        enable = true;
+        package = pkgs.ripgrep.override { withPCRE2 = true; };
+      };
+
     };
-
   };
 }

@@ -1,46 +1,31 @@
-{
-  # Ollama is an optional host service, not part of every desktop environment.
-  flake.modules.homeManager."services.ollama" = { pkgs, ... }: {
+_: {
+  den.aspects = {
     services.ollama = {
-      enable = true;
-      package = pkgs.ollama-rocm;
-      acceleration = "rocm";
-      environmentVariables = {
-        HSA_OVERRIDE_GFX_VERSION = "10.3.0";
+      vicinae-extensions = {
+        name = "ollama-wordsmith";
+        author = "AdityaZxxx";
+        settings = {
+          preferences = {
+            ollamaUrl = "http://localhost:11434";
+            defaultModel = "modelscope.cn/42ailab/TranslateGemma-4B-GGUF:Q8_0";
+            targetLanguage = "Chinese";
+            maxHistorySize = "50";
+          };
+          entrypoints.translate.alias = "ff";
+        };
       };
+
+      hmLinux =
+        { pkgs, lib, ... }:
+        {
+          services.ollama = {
+            enable = true;
+            package = lib.mkDefault pkgs.ollama;
+            acceleration = lib.mkDefault false;
+          };
+        };
+
+      persistHome.directories = [ ".ollama" ];
     };
-  };
-
-  flake.modules.nixos."services.ollama" =
-    {
-      self,
-      username,
-      ...
-    }:
-    {
-      home-manager.users.${username}.imports = [
-        self.modules.homeManager."services.ollama"
-      ];
-
-    };
-
-  flake.modules.nixos.preservation =
-    {
-      lib,
-      config,
-      username,
-      ...
-    }:
-    {
-      profiles.preservation.users.${username}.directories =
-        lib.optionals config.home-manager.users.${username}.services.ollama.enable
-          [
-            ".ollama"
-          ];
-
-    };
-
-  flake.modules.homeManager.darwin = { lib, ... }: {
-    services.ollama.enable = lib.mkForce false;
   };
 }

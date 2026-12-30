@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos."services.dns.mosdns" = _: {
+  den.aspects.services.dns.mosdns.nixos = _: {
     profiles.services.dns.mosdns = {
       settings.sequences = [
         {

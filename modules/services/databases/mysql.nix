@@ -1,58 +1,52 @@
 {
-
-  flake.modules.darwin."services.mysql" = {
-    # SET PASSWORD FOR 'root'@'localhost' = PASSWORD('P@ssw0rd');
-    homebrew.brews = [
+  den.aspects.services.databases.mysql = {
+    persist.directories = [
       {
-        name = "mariadb";
-        link = true;
-        start_service = true;
-        restart_service = true;
-        conflicts_with = [ "mariadb" ];
+        directory = "/var/lib/mysql";
+        user = "mysql";
+        group = "mysql";
+        mode = "0700";
       }
     ];
-  };
+    darwin = {
+      homebrew.brews = [
+        {
+          name = "mariadb";
+          link = true;
+          start_service = true;
+          restart_service = true;
+          conflicts_with = [ "mariadb" ];
+        }
+      ];
+    };
 
-  flake.modules.nixos."services.mysql" =
-    {
-      pkgs,
+    nixos =
+      {
+        pkgs,
+        host,
+        ...
+      }:
+      {
+        # networking.firewall.allowedTCPPorts = [ 3306 ];
+        # networking.firewall.interfaces."enp3s0".allowedTCPPorts = [ 3306 ];
 
-      username,
-      ...
-    }:
-    {
-      # networking.firewall.allowedTCPPorts = [ 3306 ];
-
-      # networking.firewall.interfaces."enp3s0".allowedTCPPorts = [ 3306 ];
-
-      services = {
-        mysql = {
+        services.mysql = {
           enable = true;
           package = pkgs.mariadb;
-          # user = user;
-          # group = user;
           ensureUsers = [
             {
-              name = username;
+              name = host.primaryUser;
               ensurePermissions = {
-                "*.*" = "ALL PRIVILEGES";
+                "`${host.primaryUser}`.*" = "ALL PRIVILEGES";
               };
             }
           ];
-          ensureDatabases = [
-            username
-          ];
-          replication = {
-            role = "master";
-            masterUser = username;
-            masterPassword = "P@ssw0rd";
-            slaveHost = "%";
-          };
+          ensureDatabases = [ host.primaryUser ];
           settings = {
             mysqld = {
-              bind-address = "0.0.0.0";
+              bind-address = "127.0.0.1";
               port = 3306;
-              key_buffer_size = "6G";
+              key_buffer_size = "64M";
               table_cache = 1600;
               log-error = "/var/log/mysql_err.log";
               plugin-load-add = [
@@ -67,6 +61,5 @@
           };
         };
       };
-
-    };
+  };
 }

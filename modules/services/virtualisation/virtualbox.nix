@@ -1,15 +1,17 @@
 {
-  flake.modules.nixos."services.virtualisation.virtualbox" =
-    {
-      username,
-      ...
-    }:
-    {
-      users.users.${username}.extraGroups = [ "vboxusers" ];
+  den.aspects.services.virtualisation.virtualbox = {
+    desktop-window-settings = [
+      {
+        id = "VirtualBox";
+        floating = true;
+      }
+    ];
 
-      virtualisation.virtualbox.host = {
-        enable = true;
-        enableExtensionPack = true; # 需要 USB 直通/VRDP 时开；注意 Oracle 专有许可
-      };
+    provides.to-users.user.extraGroups = [ "vboxusers" ];
+
+    nixos.virtualisation.virtualbox.host = {
+      enable = true;
+      enableExtensionPack = true;
     };
+  };
 }

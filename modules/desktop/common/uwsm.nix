@@ -1,7 +1,3 @@
 {
-  flake.modules.nixos."desktop.base" = {
-    programs.uwsm = {
-      enable = true;
-    };
-  };
+  den.aspects.desktop.uwsm.nixos.programs.uwsm.enable = true;
 }

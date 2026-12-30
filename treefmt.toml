@@ -1,0 +1,3 @@
+[formatter.nixfmt]
+command  = "nixfmt"  # the nixfmt-rs binary is also called `nixfmt`
+includes = ["*.nix"]

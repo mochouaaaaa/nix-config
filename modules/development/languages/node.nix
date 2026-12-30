@@ -1,97 +1,40 @@
 {
+  den.aspects.development.languages.node = {
+    persistHome.directories = [
+      ".npm"
+      ".yarn"
+      ".local/share/pnpm"
+    ];
 
-  flake.modules.homeManager."programs.node.26-11" =
-    { lib, options, ... }:
-    let
-      hasPnpm = lib.hasAttrByPath [
-        "programs"
-        "pnpm"
-      ] options;
-    in
-    {
-      config = lib.optionalAttrs hasPnpm {
-        # npm owns the Node.js package as well as the user-level npmrc.
-        # Use one Node.js version for both the runtime and npm CLI.
-        programs = {
-          pnpm = {
-            enable = true;
-          };
+    neovim-settings = { pkgs, ... }: {
+      withNodeJs = true;
+      treesitter.grammars = with pkgs.vimPlugins.nvim-treesitter.grammarPlugins; [
+        html
+        jsdoc
+        tsx
+      ];
+      globals.lazyvim_ts_lsp = "vtsls";
+      languages = {
+        astro.enable = pkgs.stdenv.hostPlatform.isLinux;
+        typescript.enable = true;
+        vue.enable = true;
+      };
+    };
+
+    hmLinux =
+      {
+        lib,
+        options,
+        ...
+      }:
+      {
+        programs = lib.optionalAttrs (options.programs ? pnpm) {
+          pnpm.enable = true;
         };
-      };
-    };
 
-  flake.modules.homeManager."development.node" =
-    { pkgs, self, ... }:
-    {
-      imports = [ self.modules.homeManager."programs.node.26-11" ];
-
-      programs = {
-        vscode = {
-          profiles = {
-            default = {
-              extensions = with pkgs.vscode-extensions; [
-                # js
-                bradlc.vscode-tailwindcss
-              ];
-            };
-          };
-        };
+        home.file.".npmrc".text = "registry=https://registry.npmmirror.com\n";
       };
 
-      programs.neovim = {
-        withNodeJs = true;
-        plugins = with pkgs.vimPlugins; [
-          (nvim-treesitter.withPlugins (p: [
-            p.javascript
-            p.typescript
-            p.astro
-            p.tsx
-            p.vue
-            p.html
-            p.css
-          ]))
-        ];
-        extraPackages = with pkgs; [
-          # js/ts
-          vtsls
-          typescript
-          astro-language-server
-          vue-language-server
-        ];
-        initLua = ''
-          vim.lsp.config("vtsls", {
-            filetypes = {
-              "javascript",
-              "javascriptreact",
-              "typescript",
-              "typescriptreact",
-            },
-          })
-
-          vim.lsp.enable("vtsls")
-        '';
-      };
-
-    };
-
-  # Preserve global package-manager state only when installed through Home Manager.
-  # Project-local Node.js runtimes are intentionally not inferred here.
-  flake.modules.nixos.preservation =
-    {
-      lib,
-      pkgs,
-      config,
-      username,
-      ...
-    }:
-    let
-      homePackages = config.home-manager.users.${username}.home.packages;
-      pnpm = config.home-manager.users.${username}.programs.pnpm;
-    in
-    {
-      profiles.preservation.users.${username}.directories =
-        lib.optionals (lib.elem pkgs.nodejs homePackages) [ ".npm" ]
-        ++ lib.optionals (lib.elem pkgs.yarn homePackages) [ ".yarn" ]
-        ++ lib.optionals pnpm.enable [ ".local/share/pnpm" ];
-    };
+    vscode-extensions = { pkgs, ... }: [ pkgs.vscode-extensions.bradlc.vscode-tailwindcss ];
+  };
 }

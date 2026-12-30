@@ -1,5 +1,5 @@
 {
-  flake.modules.darwin."system.defaults" = {
+  den.aspects.macos.system.darwin = {
     system = {
       defaults = {
         # customize trackpad

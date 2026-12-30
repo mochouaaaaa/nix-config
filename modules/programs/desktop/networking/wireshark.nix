@@ -1,15 +1,21 @@
 {
-  # Wireshark is temporarily disabled on macOS.
-  flake.modules.darwin."desktop.programs.networking" = {
-    homebrew.casks = [ "wireshark-app" ];
-  };
+  den.aspects.programs.desktop.networking.wireshark = {
 
-  # Keep packet-capture permissions with the optional Wireshark feature.
-  flake.modules.nixos."desktop.programs.networking" =
-    { username, ... }:
-    {
-      programs.wireshark.enable = true;
-      users.groups.wireshark = { };
-      users.users.${username}.extraGroups = [ "wireshark" ];
+    provides.to-users.nixos = { user, ... }: {
+      users.users.${user.userName}.extraGroups = [ "wireshark" ];
     };
+
+    nixos =
+      { pkgs, ... }:
+      {
+        programs.wireshark.enable = true;
+        environment.systemPackages = [ pkgs.wireshark-cli ];
+        users.groups.wireshark = { };
+      };
+
+    # Wireshark's GUI package is temporarily disabled on macOS.
+    darwinApplications = {
+      homebrew.casks = [ "wireshark-app" ];
+    };
+  };
 }

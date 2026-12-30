@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos."desktop.base" = {
+  den.aspects.desktop.base.nixos = {
     services.accounts-daemon.enable = true;
   };
 }
