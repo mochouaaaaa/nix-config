@@ -55,7 +55,7 @@ let
           all = { };
           settings = { };
           includes = [ ];
-          nix.payload = { };
+          nixos.payload = { };
           persist.directories = [ ];
         };
       };

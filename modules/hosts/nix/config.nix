@@ -1,6 +1,16 @@
-{ den, lib, ... }:
+{
+  den,
+  lib,
+  inputs,
+  inputsFor,
+  ...
+}:
 let
-  sharedSettings = {
+  mkSettings = nixCaches: {
+    extra-substituters = lib.unique (map (cache: cache.url) nixCaches);
+    trusted-public-keys = lib.unique (
+      builtins.filter (key: key != null) (map (cache: cache.publicKey) nixCaches)
+    );
     max-jobs = "auto";
     cores = 0;
     keep-outputs = true;
@@ -21,67 +31,77 @@ let
       "ca-derivations"
       "dynamic-derivations"
     ];
-    extra-substituters = [
-      "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
-      "https://mirrors.ustc.edu.cn/nix-channels/store"
-      "https://cache.nixos.org"
-      "https://nix-community.cachix.org"
-    ];
-    extra-trusted-public-keys = [
-      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-    ];
-    trusted-substituters = [
-      "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store?priority=10"
-      "https://mirrors.ustc.edu.cn/nix-channels/store?priority=11"
-      "https://cache.nixos.org?priority=20"
-      "https://nix-community.cachix.org?priority=21"
-    ];
-    trusted-public-keys = [
-      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-    ];
   };
 
-  mkNixConfig = pkgs: userName: {
-    package = lib.mkDefault pkgs.nix;
+  mkNixConfig =
+    pkgs: caches:
+    let
+      nixpkgs =
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          (inputsFor pkgs.stdenv.hostPlatform.system).nixpkgs
+        else
+          inputs.nixpkgs-stable;
+    in
+    {
+      package = lib.mkDefault pkgs.nix;
+      settings = mkSettings caches;
 
-    nixPath = [ "nixpkgs=${toString pkgs.stable.path}" ];
+      nixPath = [ "nixpkgs=${toString nixpkgs}" ];
 
-    registry.nixpkgs.to = {
-      type = "path";
-      path = toString pkgs.stable.path;
+      registry.nixpkgs.to = {
+        type = "path";
+        path = toString nixpkgs;
+      };
+
+      gc = {
+        automatic = true;
+        options = "--delete-older-than 7d";
+      };
+
     };
 
-    channel.enable = false;
-
-    gc = {
-      automatic = true;
-      options = "--delete-older-than 7d";
+  mkHostConfig =
+    pkgs: host: caches:
+    lib.recursiveUpdate (mkNixConfig pkgs caches) {
+      channel.enable = false;
+      optimise.automatic = true;
+      settings.trusted-users = [ host.primaryUser ];
     };
-
-    # 定期优化 Nix Store
-    optimise = {
-      automatic = true;
-    };
-
-    settings.trusted-users = lib.optional (userName != null) userName;
-  };
 
 in
 {
   den.schema.host.includes = [ den.aspects.nix-config ];
-  den.default.nix = sharedSettings;
-  den.default.homeManager =
-    {
-      lib,
-      pkgs,
-      osConfig ? null,
-      ...
-    }:
-    {
-      nix.package = lib.mkDefault (if osConfig == null then pkgs.nix else osConfig.nix.package);
+  den.schema.user.includes = [ den.aspects.nix-config.home ];
+  den.schema.home.includes = [ den.aspects.nix-config.home ];
+  den.attributes.nix-caches = {
+    description = "Binary caches and optional signing public keys for the selected aspects.";
+    type = lib.types.submodule {
+      options = {
+        url = lib.mkOption { type = lib.types.nonEmptyStr; };
+        publicKey = lib.mkOption {
+          type = lib.types.nullOr lib.types.nonEmptyStr;
+          default = null;
+        };
+      };
     };
+  };
+
+  den.default.nix-caches = [
+    {
+      url = "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store?priority=10";
+    }
+    {
+      url = "https://mirrors.ustc.edu.cn/nix-channels/store?priority=11";
+    }
+    {
+      url = "https://cache.nixos.org?priority=20";
+      publicKey = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
+    }
+    {
+      url = "https://nix-community.cachix.org?priority=21";
+      publicKey = "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=";
+    }
+  ];
 
   den.aspects = {
     lix.nixos = { lib, pkgs, ... }: {
@@ -106,24 +126,27 @@ in
       nixos =
         {
           host,
+          nix-caches,
           lib,
           pkgs,
           ...
         }:
         {
-          nix = lib.recursiveUpdate (mkNixConfig pkgs host.primaryUser) {
+          nix = lib.recursiveUpdate (mkHostConfig pkgs host nix-caches) {
             optimise.dates = "weekly";
           };
         };
+
       darwin =
         {
           host,
+          nix-caches,
           lib,
           pkgs,
           ...
         }:
         {
-          nix = lib.recursiveUpdate (mkNixConfig pkgs host.primaryUser) {
+          nix = lib.recursiveUpdate (mkHostConfig pkgs host nix-caches) {
             settings = {
               sandbox = "relaxed";
             }
@@ -132,6 +155,10 @@ in
             };
           };
         };
+
+      home.homeManager = { nix-caches, pkgs, ... }: {
+        nix = mkNixConfig pkgs nix-caches;
+      };
     };
   };
 }

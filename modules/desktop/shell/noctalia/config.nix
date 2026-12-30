@@ -1,5 +1,11 @@
-_: {
+{ den, ... }: {
+  den.aspects.binary-caches.noctalia.nix-caches = {
+    url = "https://noctalia.cachix.org";
+    publicKey = "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=";
+  };
+
   den.aspects.desktop.shell.noctalia = {
+    includes = [ den.aspects.binary-caches.noctalia ];
     desktop-window-settings = [
       {
         id = "dev.noctalia.Noctalia";

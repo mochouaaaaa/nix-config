@@ -36,7 +36,6 @@ let
       "_module"
       "_type"
       "os"
-      "nix"
       "nixos"
       "darwin"
       "homeManager"

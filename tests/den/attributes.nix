@@ -13,6 +13,12 @@ let
           }
         ];
       }).config.value;
+  cacheType =
+    (import ../../modules/hosts/nix/config.nix {
+      inherit den lib;
+      inputs = { };
+      inputsFor = _: { };
+    }).den.attributes.nix-caches.type;
   preservation = import ../../modules/preservation/collect.nix { inherit lib; };
   flatpakModule = import ../../modules/desktop/flatpak.nix {
     inherit lib;
@@ -48,7 +54,14 @@ let
   attrType = module: name: (builtins.getAttr name module.den.attributes).type;
 in
 {
+  cacheAcceptsMirrorWithoutKey = !(rejectsType cacheType { url = "https://cache.example.org"; });
+
   typedAttributesRejectInvalidValues = lib.all (test: test) [
+    (rejectsType cacheType { publicKey = "example"; })
+    (rejectsType cacheType {
+      url = "https://cache.example.org";
+      publicKey = "";
+    })
     (rejectsType (attrType preservation "persist") { directories = [ 7 ]; })
     (rejectsType (attrType preservation "persistHome") { files = "bad"; })
     (rejectsType (attrType flatpakModule "flatpak-apps") [ ])

@@ -1,6 +1,7 @@
-{ inputs, ... }:
+{ den, inputs, ... }:
 {
   den.aspects.desktop.luciole = {
+    includes = [ den.aspects.binary-caches.noctalia ];
     desktop-window-settings = [
       {
         id = "dev.noctalia.luciole";
@@ -22,13 +23,6 @@
 
     homeManager = {
       imports = [ inputs.luciole.homeModules.default ];
-
-      nix.settings = {
-        extra-substituters = [ "https://noctalia.cachix.org" ];
-        extra-trusted-public-keys = [
-          "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-        ];
-      };
 
       programs.luciole = {
         enable = true;

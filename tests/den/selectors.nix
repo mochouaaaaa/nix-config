@@ -18,8 +18,8 @@ in
 
   explicitClass =
     selectGroup {
-      choices = [ "nix" ];
-      enabled = [ "nix" ];
+      choices = [ "nixos" ];
+      enabled = [ "nixos" ];
     } == [ { payload = { }; } ];
 
   functionLeaf =
@@ -37,7 +37,7 @@ in
   classGroup = rejects (selectGroup {
     path = [
       "group"
-      "nix"
+      "nixos"
     ];
   });
 
@@ -62,7 +62,7 @@ in
         "selected"
         "settings"
         "includes"
-        "nix"
+        "nixos"
         "persist"
       ];
 
@@ -77,7 +77,7 @@ in
       [
         "missing"
         "nested.scalar"
-        "nix.payload"
+        "nixos.payload"
         "persist.directories"
         "selected"
       ];

@@ -6,10 +6,10 @@ in
 {
   rootNames =
     (settings {
-      nix.settings.ok = flag;
+      nixos.settings.ok = flag;
       persist.settings.ok = flag;
     }) == {
-      nix.ok = true;
+      nixos.ok = true;
       persist.ok = true;
     };
 
@@ -24,13 +24,13 @@ in
   payloads =
     settings {
       group = {
-        nix.settings.cores = 2;
+        nixos.settings.cores = 2;
         persist.settings.label = "data";
       };
     } == { };
 
   classConflict = rejects (settings {
-    group.nix.settings.ok = flag;
+    group.nixos.settings.ok = flag;
   });
 
   attributeConflict = rejects (settings {
