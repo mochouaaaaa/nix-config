@@ -1,7 +1,7 @@
 { lib, ... }:
 let
   mkCpu =
-    vendor:
+    vendor: sensorModule:
     let
       kvmModule = "kvm_${vendor}";
     in
@@ -14,8 +14,13 @@ let
               options ${kvmModule} nested=1
               options kvm ignore_msrs=1 report_ignored_msrs=0
             '';
-            kernelModules = [ kvmModule ];
+            kernelModules = [
+              kvmModule
+              sensorModule
+            ];
           };
+
+          services.thermald.enable = lib.mkIf (vendor == "intel") (lib.mkDefault true);
 
           hardware.cpu.${vendor}.updateMicrocode =
             lib.mkDefault config.hardware.enableRedistributableFirmware;
@@ -23,6 +28,6 @@ let
     };
 in
 {
-  den.aspects.hardware.cpu.amd = mkCpu "amd";
-  den.aspects.hardware.cpu.intel = mkCpu "intel";
+  den.aspects.hardware.cpu.amd = mkCpu "amd" "k10temp";
+  den.aspects.hardware.cpu.intel = mkCpu "intel" "coretemp";
 }
