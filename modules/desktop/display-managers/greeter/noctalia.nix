@@ -6,12 +6,18 @@
       persist.directories = [ "/var/lib/noctalia-greeter" ];
 
       nixos =
-        { lib, pkgs, ... }:
+        {
+          host,
+          lib,
+          pkgs,
+          ...
+        }:
         {
           services.displayManager = {
             gdm.enable = lib.mkForce false;
             noctalia-greeter = {
               enable = true;
+              passwordlessSyncUsers = [ host.primaryUser ];
               cursorTheme = {
                 name = "Bibata-Modern-Ice";
                 package = pkgs.bibata-cursors;

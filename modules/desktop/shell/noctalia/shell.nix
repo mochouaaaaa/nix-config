@@ -34,7 +34,7 @@
             transparency_mode = "glass";
           };
           greeter_sync = {
-            auto_sync = false;
+            auto_sync = true;
           };
         };
       };
