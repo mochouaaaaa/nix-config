@@ -21,7 +21,7 @@
 
     nixos.services.gvfs.enable = true;
 
-    homeManager = {
+    homeManager = { pkgs, ... }: {
       imports = [ inputs.luciole.homeModules.default ];
 
       programs.luciole = {
@@ -31,6 +31,17 @@
           background_opacity = 0.78;
           chooser_show_preview = true;
           terminal_command = "kitty";
+        };
+      };
+
+      xdg.portal = {
+        extraPortals = [
+          inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
+        ];
+        config.common = {
+          "org.freedesktop.impl.portal.FileChooser" = [
+            "luciole"
+          ];
         };
       };
 
