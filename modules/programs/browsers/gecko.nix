@@ -305,4 +305,15 @@
         };
       }
     ];
+
+  den.aspects.programs.browsers.gecko-defaults.tests =
+    let
+      inherit (den.lib.test) rejects evalAttribute;
+    in
+    {
+      test-rejects-gecko-profile = {
+        expr = rejects (evalAttribute "gecko-profile" [ ]);
+        expected = true;
+      };
+    };
 }
