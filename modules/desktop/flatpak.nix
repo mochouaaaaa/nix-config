@@ -4,6 +4,8 @@ let
 
 in
 {
+  flake-file.inputs.nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
+
   den.attributes.flatpak-apps = {
     description = "Flatpak applications and per-application overrides.";
     type = types.attrsOf types.anything;

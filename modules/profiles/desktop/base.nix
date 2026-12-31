@@ -7,6 +7,8 @@ let
   available = map (session: session.name) den.lib.desktopSessionDefinitions;
 in
 {
+  flake-file.inputs.nix-cachyos-kernel.url = "git+https://gh-proxy.com/https://github.com/xddxdd/nix-cachyos-kernel.git?ref=release&shallow=1";
+
   den.aspects.profiles.desktop.base = {
     includes = [
       den.aspects.profiles.base

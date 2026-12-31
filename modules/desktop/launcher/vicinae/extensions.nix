@@ -31,6 +31,11 @@ let
   };
 in
 {
+  flake-file.inputs.vicinae-extensions = {
+    url = "github:vicinaehq/extensions";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   den.attributes.vicinae-extensions = {
     description = "Vicinae extensions and provider settings from enabled aspects.";
     type = extensionType;

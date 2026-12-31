@@ -1,5 +1,7 @@
 { den, inputs, ... }:
 {
+  flake-file.inputs.luciole.url = "github:noctalia-dev/luciole/cachix";
+
   den.aspects.desktop.luciole = {
     includes = [ den.aspects.binary-caches.noctalia ];
     desktop-window-settings = [

@@ -4,6 +4,11 @@
   ...
 }:
 {
+  flake-file.inputs.microvm = {
+    url = "github:microvm-nix/microvm.nix";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   # Guest defaults are shared by independent hosts; host stateVersion stays explicit.
   den.aspects.profiles.microvm.base = {
     includes = [

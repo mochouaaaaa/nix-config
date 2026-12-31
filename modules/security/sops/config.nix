@@ -12,6 +12,11 @@ let
   };
 in
 {
+  flake-file.inputs.sops-nix = {
+    url = "github:Mic92/sops-nix";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   den.aspects.security.sops = {
     includes = [ den.aspects.security.sops.collect ];
 

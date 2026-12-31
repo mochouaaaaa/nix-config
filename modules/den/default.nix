@@ -154,6 +154,8 @@ let
     ++ lib.concatMap (fragment: fragment.metadata) host.fragments;
 in
 {
+  flake-file.inputs.den.url = "github:denful/den";
+
   imports = [ inputs.den.flakeModule ];
 
   den.default = {

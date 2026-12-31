@@ -5,6 +5,7 @@
   ...
 }:
 {
+  flake-file.inputs.preservation.url = "github:nix-community/preservation";
 
   den.aspects.preservation = {
 

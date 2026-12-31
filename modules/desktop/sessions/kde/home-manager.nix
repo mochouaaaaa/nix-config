@@ -1,5 +1,11 @@
 { den, inputs, ... }:
 {
+  flake-file.inputs.plasma-manager = {
+    url = "github:nix-community/plasma-manager";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.home-manager.follows = "home-manager";
+  };
+
   den.aspects.desktop.sessions.kde = { lib, ... }: {
     includes = [ den.aspects.desktop.default-apps ];
 

@@ -3,6 +3,8 @@ let
   inherit (lib) types;
 in
 {
+  flake-file.inputs.xremap-flake.url = "github:xremap/nix-flake";
+
   den.attributes.xremap-shortcuts = {
     description = "Global xremap key remaps contributed by enabled aspects.";
     type = types.attrsOf types.str;

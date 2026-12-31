@@ -1,5 +1,9 @@
 { den, inputs, ... }:
 {
+  flake-file.inputs.umbriel = {
+    url = "github:noctalia-dev/umbriel/cachix";
+  };
+
   den.aspects = {
     desktop.sessions.umbriel = {
       includes = [

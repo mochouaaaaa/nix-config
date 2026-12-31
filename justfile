@@ -22,31 +22,26 @@ default:
 show:
     NIX_CONFIG_CHECK=1 {{NIX_ALLOW}} nix flake show "{{ROOT}}" --impure --all-systems
 
-# Refresh the selected platform's followed nixpkgs input.
+# Regenerate flake.nix after changing module input declarations.
 [group('flake')]
-[script("bash", "-eu")]
-lock $platform="all":
-    case "$platform" in
-        linux|darwin) inputs=("$platform/nixpkgs") ;;
-        all) inputs=(linux/nixpkgs darwin/nixpkgs) ;;
-        *) echo "usage: just lock [all|linux|darwin]" >&2; exit 2 ;;
-    esac
-    nix flake update --flake "{{ROOT}}" "${inputs[@]}"
+write-flake:
+    cd "{{ROOT}}" && nix run .#write-flake
+
+# Lock new declarations while preserving existing pins.
+[group('flake')]
+lock:
+    nix flake lock "{{ROOT}}"
 
 # Update every Flake input to its latest version allowed by the input declarations.
 [group('flake')]
 update:
     nix flake update --flake "{{ROOT}}"
 
-# Update one or more root or nested inputs, e.g. just update-input den linux/umbriel.
+# Update one or more root or nested inputs, e.g. just update-input den umbriel.
 [group('flake')]
 [positional-arguments]
 update-input +inputs:
     nix flake update --flake "{{ROOT}}" "$@"
-
-# Refresh the current platform's input tree, including added or removed inputs.
-[group('flake')]
-update-platform: (update-input (if os() == "macos" { "darwin" } else { "linux" }))
 
 # Update the shared nixpkgs, Home Manager, and Den inputs.
 [group('flake')]
@@ -55,7 +50,7 @@ update-common: (update-input "nixpkgs" "home-manager" "den")
 # Update the Linux KDE input.
 [group('flake')]
 [linux]
-update-desktop: (update-input "linux/nextxkde")
+update-desktop: (update-input "nextkde")
 
 # List host directories.
 [group('flake')]

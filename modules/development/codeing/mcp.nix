@@ -1,4 +1,7 @@
 { inputs, ... }: {
+
+  flake-file.inputs.mcp-servers-nix.url = "github:natsukium/mcp-servers-nix";
+
   den.aspects.development.codeing.mcp = {
     desktop-window-settings = {
       id = "cc-switch";
