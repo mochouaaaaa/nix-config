@@ -1,5 +1,13 @@
 {
   den.aspects.desktop.shell.noctalia.niri = {
+
+    tests = { homeConfig, ... }: {
+      test-niri-template = {
+        expr = builtins.elem "niri" homeConfig.programs.noctalia.settings.theme.templates.builtin_ids;
+        expected = true;
+      };
+    };
+
     noctalia-templates.builtin_ids = [ "niri" ];
 
     homeManager =

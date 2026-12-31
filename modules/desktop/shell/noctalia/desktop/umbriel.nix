@@ -1,5 +1,13 @@
 {
   den.aspects.desktop.shell.noctalia.umbriel = {
+
+    tests = { homeConfig, ... }: {
+      test-umbriel-template = {
+        expr = builtins.elem "umbriel" homeConfig.programs.noctalia.settings.theme.templates.builtin_ids;
+        expected = true;
+      };
+    };
+
     noctalia-templates.builtin_ids = [ "umbriel" ];
 
     homeManager =
