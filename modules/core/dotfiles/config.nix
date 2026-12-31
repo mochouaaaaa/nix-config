@@ -1,5 +1,10 @@
 { inputs, ... }:
 {
+  flake-file.inputs.dotfiles = {
+    url = "git+https://gh-proxy.com/https://github.com/mochouaaaaa/dotfile.git?ref=master&shallow=1";
+    flake = false;
+  };
+
   den.default.homeManager =
     {
       lib,

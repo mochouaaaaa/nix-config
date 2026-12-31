@@ -11,9 +11,9 @@
 
     includes = [
       (den.lib.policy.when ({ hasAspect, ... }: hasAspect den.aspects.profiles.desktop.session) {
-        homeManager =
-          { lib, pkgs, ... }:
-          lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+        # A path import lets Home Manager deduplicate the desktop settings across routes.
+        hmLinux.imports = [
+          ({ pkgs, ... }: {
             home.packages = [
               pkgs.virt-manager
               pkgs.virt-viewer
@@ -22,7 +22,8 @@
               autoconnect = [ "qemu:///system" ];
               uris = [ "qemu:///system" ];
             };
-          };
+          })
+        ];
       })
     ];
 

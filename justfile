@@ -22,31 +22,26 @@ default:
 show:
     NIX_CONFIG_CHECK=1 {{NIX_ALLOW}} nix flake show "{{ROOT}}" --impure --all-systems
 
-# Refresh the selected platform's followed nixpkgs input.
+# Regenerate flake.nix after changing module input declarations.
 [group('flake')]
-[script("bash", "-eu")]
-lock $platform="all":
-    case "$platform" in
-        linux|darwin) inputs=("$platform/nixpkgs") ;;
-        all) inputs=(linux/nixpkgs darwin/nixpkgs) ;;
-        *) echo "usage: just lock [all|linux|darwin]" >&2; exit 2 ;;
-    esac
-    nix flake update --flake "{{ROOT}}" "${inputs[@]}"
+write-flake:
+    cd "{{ROOT}}" && nix run .#write-flake
+
+# Lock new declarations while preserving existing pins.
+[group('flake')]
+lock:
+    nix flake lock "{{ROOT}}"
 
 # Update every Flake input to its latest version allowed by the input declarations.
 [group('flake')]
 update:
     nix flake update --flake "{{ROOT}}"
 
-# Update one or more root or nested inputs, e.g. just update-input den linux/umbriel.
+# Update one or more root or nested inputs, e.g. just update-input den umbriel.
 [group('flake')]
 [positional-arguments]
 update-input +inputs:
     nix flake update --flake "{{ROOT}}" "$@"
-
-# Refresh the current platform's input tree, including added or removed inputs.
-[group('flake')]
-update-platform: (update-input (if os() == "macos" { "darwin" } else { "linux" }))
 
 # Update the shared nixpkgs, Home Manager, and Den inputs.
 [group('flake')]
@@ -55,7 +50,7 @@ update-common: (update-input "nixpkgs" "home-manager" "den")
 # Update the Linux KDE input.
 [group('flake')]
 [linux]
-update-desktop: (update-input "linux/nextxkde")
+update-desktop: (update-input "nextkde")
 
 # List host directories.
 [group('flake')]
@@ -92,16 +87,18 @@ lint:
 _flake-check *flags:
     {{NIX_ALLOW}} nix flake check "{{ROOT}}" --no-update-lock-file --impure --show-trace --all-systems "$@"
 
-_den-tests:
-    {{NIX_ALLOW}} nix eval "{{ROOT}}#lib.denTests" --json --impure --show-trace
+# Run aspect tests for every configured system.
+[group('quality')]
+den-tests:
+    {{NIX_ALLOW}} nix run "{{ROOT}}#nix-unit" -- --impure --show-trace --flake "{{ROOT}}#tests.systems"
 
 # Evaluate all systems and Den tests.
 [group('quality')]
-check: (_flake-check "--no-build") _den-tests
+check: (_flake-check "--no-build") den-tests
 
 # Build the flake checks and evaluate Den tests.
 [group('quality')]
-check-build: _flake-check _den-tests
+check-build: _flake-check den-tests
 
 # Run formatting, lint, and no-build Flake checks in sequence.
 [group('quality')]
@@ -146,11 +143,12 @@ boot: (_system "boot")
 [linux]
 test: (_system "test")
 
-# Run the selected host's MicroVM runner. Set NH_VM_HOST to select an independent guest.
+# Run a MicroVM, e.g. just vm mochou@microvm-test.
 [group('system')]
 [linux]
-vm:
-    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#nixosConfigurations.\"{{VM_HOST}}\".config.system.build.microvmRunner"
+[positional-arguments]
+vm guest=VM_HOST:
+    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#nixosConfigurations.\"$1\".config.system.build.microvmRunner"
 
 # Open an interactive NixOS REPL for the selected host.
 [group('system')]

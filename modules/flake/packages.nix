@@ -27,7 +27,7 @@ in
         {
           "${host.primaryUser}@${host.hostName}-vm" =
             if system.microvm.guest.enable or false then
-              system.system.build.microvmRunner
+              system.microvm.declaredRunner
             else
               system.system.build.vm;
         }

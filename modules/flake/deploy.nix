@@ -80,6 +80,15 @@ let
   deploymentTargets = builtins.mapAttrs (_: targetMetadata) targetsByName;
 in
 {
+  flake-file.inputs.deploy-rs-linux = {
+    url = "github:serokell/deploy-rs";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+  flake-file.inputs.deploy-rs-darwin = {
+    url = "github:serokell/deploy-rs";
+    inputs.nixpkgs.follows = "nixpkgs-darwin";
+  };
+
   den.aspects.deploy.settings = {
     nodeName = lib.mkOption {
       type = lib.types.nullOr nonEmptyString;

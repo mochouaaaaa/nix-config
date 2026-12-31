@@ -5,27 +5,15 @@
   ...
 }:
 {
+  flake-file.inputs.treefmt-nix = {
+    url = "github:numtide/treefmt-nix";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+  flake-file.inputs.git-hooks-nix.url = "github:cachix/git-hooks.nix";
+
   imports = [
     inputs.treefmt-nix.flakeModule
     inputs.git-hooks-nix.flakeModule
-  ];
-
-  den.classes.treefmt = { };
-  den.classes.pre-commit = { };
-
-  den.policies.formatter-to-flake-parts = _: [
-    (den.lib.policy.route {
-      fromClass = "treefmt";
-      intoClass = "flake-parts";
-      path = [ "treefmt" ];
-      adaptArgs = args: args.config.allModuleArgs;
-    })
-    (den.lib.policy.route {
-      fromClass = "pre-commit";
-      intoClass = "flake-parts";
-      path = [ "pre-commit" ];
-      adaptArgs = args: args.config.allModuleArgs;
-    })
   ];
 
   den.aspects.formatter = {
@@ -64,7 +52,6 @@
   };
 
   den.schema.flake-parts.includes = [
-    den.policies.formatter-to-flake-parts
     den.aspects.formatter
   ];
 }

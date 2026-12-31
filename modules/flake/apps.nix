@@ -7,6 +7,15 @@
   ...
 }:
 {
+  flake-file.inputs.nixos-anywhere = {
+    url = "github:nix-community/nixos-anywhere";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+  flake-file.inputs.disko = {
+    url = "github:nix-community/disko/348768c1b765fa1b781e72f46e133c6dad1af597";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   den.aspects.remote-install.settings.enable =
     lib.mkEnableOption "destructive installation with nixos-anywhere";
 

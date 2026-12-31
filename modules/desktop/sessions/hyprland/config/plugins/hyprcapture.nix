@@ -1,5 +1,10 @@
 { inputs, ... }:
 {
+  flake-file.inputs.hyprcapture = {
+    url = "github:gfhdhytghd/HyprCapture";
+    inputs.hyprland.follows = "hyprland";
+  };
+
   den.aspects.desktop.sessions.hyprland.homeManager =
     {
       lib,

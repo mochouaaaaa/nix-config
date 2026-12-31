@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ den, lib, ... }:
 let
   inherit (lib) types;
   template = types.submodule {
@@ -83,4 +83,32 @@ in
         };
       };
   };
+
+  den.aspects.desktop.shell.noctalia.tests =
+    { homeConfig, ... }:
+    let
+      inherit (den.lib.test) rejects evalAttribute;
+      inherit (homeConfig.programs.noctalia.settings.theme) templates;
+    in
+    {
+      test-templateIdsUnique = {
+        expr = lib.all (ids: ids == lib.unique ids) [
+          templates.builtin_ids
+          templates.community_ids
+        ];
+        expected = true;
+      };
+      test-templateHomeModule = {
+        expr = homeConfig.programs.helix.settings.theme;
+        expected = "noctalia";
+      };
+      test-rejects-noctalia-templates = {
+        expr = rejects (
+          evalAttribute "noctalia-templates" {
+            builtin_ids = [ false ];
+          }
+        );
+        expected = true;
+      };
+    };
 }

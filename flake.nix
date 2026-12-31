@@ -1,5 +1,9 @@
+# DO-NOT-EDIT. This file was auto-generated using github:denful/flake-file.
+# Use `nix run .#write-flake` to regenerate it.
 {
   description = "Mochou's NixOS and Darwin configurations";
+
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 
   nixConfig = {
     extra-substituters = [
@@ -17,86 +21,137 @@
   };
 
   inputs = {
-    # Official NixOS package source, using nixos's unstable branch by default
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    systems.url = "github:nix-systems/default";
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    import-tree.url = "github:vic/import-tree";
-    treefmt-nix.url = "github:numtide/treefmt-nix";
-    git-hooks-nix.url = "github:cachix/git-hooks.nix";
-    iets.url = "github:numtide/iets";
-
-    # Let Den use the matching gen libraries it pins.
+    apple-emoji-font.url = "github:zhdsmy/apple-emoji";
+    darwin = {
+      url = "github:lnl7/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     den.url = "github:denful/den";
-
-    nix-effects = {
-      url = "github:denful/nix-effects/c3c68a45deb892d028711eeff8b80937e30a90dd";
+    deploy-rs-darwin = {
+      url = "github:serokell/deploy-rs";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
+    deploy-rs-linux = {
+      url = "github:serokell/deploy-rs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    home-manager = {
-      url = "github:nix-community/home-manager/master";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nvf = {
-      url = "github:notashelf/nvf";
+    disko = {
+      url = "github:nix-community/disko/348768c1b765fa1b781e72f46e133c6dad1af597";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dotfiles = {
       url = "git+https://gh-proxy.com/https://github.com/mochouaaaaa/dotfile.git?ref=master&shallow=1";
       flake = false;
     };
+    flake-file.url = "github:denful/flake-file";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    git-hooks-nix.url = "github:cachix/git-hooks.nix";
+    home-manager = {
+      url = "github:nix-community/home-manager/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    home-manager-darwin = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
+    hyprcapture = {
+      url = "github:gfhdhytghd/HyprCapture";
+      inputs.hyprland.follows = "hyprland";
+    };
+    hyprland.url = "git+https://gh-proxy.com/https://github.com/hyprwm/Hyprland.git?rev=11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947&shallow=1";
+    iets.url = "github:numtide/iets";
+    import-tree.url = "github:vic/import-tree";
+    luciole.url = "github:noctalia-dev/luciole/cachix";
+    mcp-servers-nix.url = "github:natsukium/mcp-servers-nix";
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    mochou_nur = {
+      url = "git+https://gh-proxy.com/https://github.com/mochouaaaaa/nur-packages?shallow=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nextkde = {
+      url = "github:NextKde/NextKde?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nix-cachyos-kernel.url = "git+https://gh-proxy.com/https://github.com/xddxdd/nix-cachyos-kernel.git?ref=release&shallow=1";
+    nix-darwin = {
+      url = "github:lnl7/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
+    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
+    nix-unit = {
+      url = "github:nix-community/nix-unit";
+      inputs = {
+        nix-github-actions.follows = "";
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+      };
+    };
+    nixos-anywhere = {
+      url = "github:nix-community/nixos-anywhere";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nixos-generators = {
+      url = "github:nix-community/nixos-generators";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nixos-wsl = {
+      url = "github:nix-community/NixOS-WSL/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
     nur = {
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    mcp-servers-nix.url = "github:natsukium/mcp-servers-nix";
+    nur-packages = {
+      url = "github:so1ve/nur-packages/ef49b81595f84a5c73eab7ccf5312d27958ecaac";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nvf = {
+      url = "github:notashelf/nvf";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    plasma-manager = {
+      url = "github:nix-community/plasma-manager";
+      inputs = {
+        home-manager.follows = "home-manager";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
+    preservation.url = "github:nix-community/preservation";
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    systems.url = "github:nix-systems/default";
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
+    vicinae-extensions = {
+      url = "github:vicinaehq/extensions";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    linux = {
-      url = "path:./flakes/linux";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-    };
-    darwin = {
-      url = "path:./flakes/darwin";
-      inputs.nixpkgs.follows = "nixpkgs";
+    xremap-flake.url = "github:xremap/nix-flake";
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs = {
+        home-manager.follows = "home-manager";
+        nixpkgs.follows = "nixpkgs";
+      };
     };
   };
-
-  outputs =
-    inputs@{
-      self,
-      linux,
-      darwin,
-      ...
-    }:
-    let
-      # Keep the existing module input names, including darwin for nix-darwin.
-      moduleInputs =
-        linux.inputs
-        // darwin.inputs
-        // (removeAttrs inputs [
-          "linux"
-          "darwin"
-        ])
-        // {
-          deploy-rs-linux = linux.inputs.deploy-rs;
-          deploy-rs-darwin = darwin.inputs.deploy-rs;
-          inherit self;
-        };
-    in
-    inputs.flake-parts.lib.mkFlake { inputs = moduleInputs; } {
-      systems = linux.systems ++ darwin.systems;
-      _module.args.projectRoot = ./.;
-      imports = [
-        (inputs.import-tree ./modules)
-      ];
-    };
 }

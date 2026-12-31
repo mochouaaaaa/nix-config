@@ -1,4 +1,10 @@
 {
+
+  flake-file.inputs.nextkde = {
+    url = "github:NextKde/NextKde?ref=main";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   den.aspects = {
     desktop.sessions.kde = {
 

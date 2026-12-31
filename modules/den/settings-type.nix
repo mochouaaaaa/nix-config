@@ -81,10 +81,9 @@ let
           ownOptions // childOptions;
       };
 
-  settingsType = types.submodule (nodeModule [ ] (den.aspects or { }));
-  settingsModule = {
+  settingsModule = aspects: {
     options.settings = lib.mkOption {
-      type = settingsType;
+      type = types.submodule (nodeModule [ ] aspects);
       default = { };
       description = "Per-aspect typed settings";
     };
@@ -93,5 +92,88 @@ in
 {
   den.reservedKeys = [ "settings" ];
 
-  den.schema.host.imports = [ settingsModule ];
+  den.schema.host.imports = [ (settingsModule den.aspects) ];
+
+  den.aspects.host-infrastructure.tests =
+    let
+      inherit (den.lib.test) rejects;
+      settings = aspects: (lib.evalModules { modules = [ (settingsModule aspects) ]; }).config.settings;
+      flag = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+      };
+
+    in
+    {
+      test-rootNames = {
+        expr = settings {
+          nixos.settings.ok = flag;
+          persist.settings.ok = flag;
+        };
+        expected = {
+          nixos.ok = true;
+          persist.ok = true;
+        };
+      };
+      test-nested = {
+        expr =
+          (settings {
+            group.app.settings = {
+              options.ok = flag;
+              config.ok = false;
+            };
+          }).group.app.ok;
+        expected = false;
+      };
+      test-payloads = {
+        expr = settings {
+          group = {
+            nixos.settings.cores = 2;
+            persist.settings.label = "data";
+          };
+        };
+        expected = { };
+      };
+      test-classConflict = {
+        expr = rejects (settings {
+          group.nixos.settings.ok = flag;
+        });
+        expected = true;
+      };
+      test-attributeConflict = {
+        expr = rejects (settings {
+          group.persist.settings.options.ok = flag;
+        });
+        expected = true;
+      };
+      test-importConflict = {
+        expr = rejects (settings {
+          group.persist.settings.imports = [ { options.ok = flag; } ];
+        });
+        expected = true;
+      };
+      test-functionImportConflict = {
+        expr = rejects (settings {
+          group.persist.settings.imports = [ (_: { options.ok = flag; }) ];
+        });
+        expected = true;
+      };
+      test-functionImportOutsideReservedKey = {
+        expr = (settings { group.app.settings.imports = [ (_: { options.ok = flag; }) ]; }).group.app.ok;
+        expected = true;
+      };
+      test-childConflict = {
+        expr = rejects (settings {
+          group.settings.app = flag;
+          group.app.settings.ok = flag;
+        });
+        expected = true;
+      };
+      test-invalidSettings = {
+        expr = rejects (settings {
+          group.settings = false;
+        });
+        expected = true;
+      };
+    };
 }

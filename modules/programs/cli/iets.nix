@@ -1,4 +1,6 @@
 { inputs, ... }: {
+  flake-file.inputs.iets.url = "github:numtide/iets";
+
   den.aspects.programs.cli.iets = {
     nix-caches = {
       url = "https://cache.numtide.com";

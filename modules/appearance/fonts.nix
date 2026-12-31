@@ -1,4 +1,5 @@
 { inputs, den, ... }: {
+  flake-file.inputs.apple-emoji-font.url = "github:zhdsmy/apple-emoji";
 
   den.default.homeManager = { lib, pkgs, ... }: {
     options.profiles.fonts = {

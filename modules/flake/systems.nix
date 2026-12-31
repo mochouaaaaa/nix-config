@@ -25,6 +25,20 @@ in
   };
 
   config = {
+
+    flake-file.inputs.darwin = {
+      url = "github:lnl7/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    flake-file.inputs.nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    flake-file.inputs.home-manager-darwin = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
+    flake-file.inputs.nix-darwin = {
+      url = "github:lnl7/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
     _module.args = { inherit inputsFor; };
 
     # Keep flake-parts' third-party modules on the matching package set.

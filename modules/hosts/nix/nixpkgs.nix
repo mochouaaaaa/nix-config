@@ -38,6 +38,24 @@ let
   ];
 in
 {
+  flake-file.inputs.nur = {
+    url = "github:nix-community/NUR";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+  flake-file.inputs.vscode-extensions = {
+    url = "github:nix-community/nix-vscode-extensions";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+  flake-file.inputs.nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
+  flake-file.inputs.nur-packages = {
+    url = "github:so1ve/nur-packages/ef49b81595f84a5c73eab7ccf5312d27958ecaac";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+  flake-file.inputs.mochou_nur = {
+    url = "git+https://gh-proxy.com/https://github.com/mochouaaaaa/nur-packages?shallow=1";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   den.schema.host.includes = [ den.aspects.nixpkgs ];
 
   den.aspects.nixpkgs = {
