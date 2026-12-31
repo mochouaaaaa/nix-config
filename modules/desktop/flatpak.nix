@@ -1,4 +1,9 @@
-{ inputs, lib, ... }:
+{
+  den,
+  inputs,
+  lib,
+  ...
+}:
 let
   inherit (lib) types;
 
@@ -8,7 +13,9 @@ in
 
   den.attributes.flatpak-apps = {
     description = "Flatpak applications and per-application overrides.";
-    type = types.attrsOf types.anything;
+    type = types.addCheck (types.attrsOf types.anything) (
+      app: builtins.isString (app.appId or null) && app.appId != ""
+    );
   };
 
   den.aspects.desktop.flatpak = {
@@ -33,17 +40,8 @@ in
         ...
       }:
       let
-        # Providers declare apps, never services.flatpak. Keep distinct overrides
-        # for the same package and let Home Manager merge their definitions.
-        apps = lib.unique (
-          map (
-            app:
-            assert lib.assertMsg (
-              builtins.isAttrs app && builtins.isString (app.appId or null) && app.appId != ""
-            ) "flatpak-apps: expected an application with a non-empty appId.";
-            app
-          ) (lib.flatten flatpak-apps)
-        );
+        # Keep distinct overrides for an app until Home Manager merges them.
+        apps = lib.unique (lib.flatten flatpak-apps);
         flathub = {
           name = "flathub";
           location = "https://flathub.org/repo/flathub.flatpakrepo";
@@ -81,6 +79,7 @@ in
           flatpak-managed-install-timer = lib.mkIf config.services.flatpak.update.auto.enable selectRemote;
         };
         services.flatpak = {
+          packages = lib.unique (map (app: removeAttrs app [ "overrides" ]) apps);
           enable = true;
           overrides.settings = lib.mkMerge (
             [
@@ -134,7 +133,6 @@ in
               onCalendar = "weekly"; # Default value
             };
           };
-          packages = lib.unique (map (app: removeAttrs app [ "overrides" ]) apps);
         };
       };
 
@@ -145,4 +143,42 @@ in
     ];
     persist.directories = [ "/var/lib/flatpak" ];
   };
+
+  den.aspects.desktop.flatpak.tests =
+    { homeConfig, ... }:
+    let
+      inherit (den.lib.test) rejects evalAttribute;
+    in
+    {
+      test-flatpak-home-packages = {
+        expr = lib.intersectLists (map (app: app.appId) homeConfig.services.flatpak.packages) [
+          "com.github.tchx84.Flatseal"
+          "io.github.flattool.Warehouse"
+        ];
+        expected = [
+          "com.github.tchx84.Flatseal"
+          "io.github.flattool.Warehouse"
+        ];
+      };
+      test-flatpak-unique-packages = {
+        expr = homeConfig.services.flatpak.packages;
+        expected = lib.unique homeConfig.services.flatpak.packages;
+      };
+      test-flatpak-global-overrides = {
+        expr = homeConfig.services.flatpak.overrides.settings.global.Environment.XMODIFIERS;
+        expected = "@im=fcitx";
+      };
+      test-invalidFlatpak = {
+        expr = rejects (evalAttribute "flatpak-apps" { origin = "flathub"; });
+        expected = true;
+      };
+      test-invalidFlatpakAppId = {
+        expr = rejects (evalAttribute "flatpak-apps" { appId = 7; });
+        expected = true;
+      };
+      test-rejects-flatpak-apps = {
+        expr = rejects (evalAttribute "flatpak-apps" [ ]);
+        expected = true;
+      };
+    };
 }
