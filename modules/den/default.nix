@@ -164,7 +164,7 @@ in
 
   # Den #694: disable the transitional user-aspects and mutual-provider defaults.
   # Only mutual-provider is opted back in (modules/hosts/default.nix). User roles
-  # do not implicitly install host modules; see platforms.nix for Darwin apps.
+  # do not implicitly install host modules; see policies/darwin-applications.nix.
   den.migrations.user-host-content.acknowledged = true;
 
   # Merge host fragments through Den's option type; do not pre-evaluate or overwrite metadata.

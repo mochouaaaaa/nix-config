@@ -13,7 +13,6 @@ in
   den.classes = {
     hmDarwin.description = "Darwin Home Manager configuration";
     hmLinux.description = "Linux Home Manager configuration";
-    darwinApplications.description = "Applications requested by a user and installed by their Darwin host";
   };
 
   den.policies.hm-platforms = { host, ... }: [
@@ -24,22 +23,9 @@ in
     })
   ];
 
-  den.policies.darwin-applications =
-    { host, user, ... }:
-    lib.optional (host.class == "darwin") (
-      den.lib.policy.route {
-        fromClass = "darwinApplications";
-        intoClass = "darwin";
-        receiver = host;
-        adaptArgs = args: args // { inherit user; };
-        path = [ ];
-      }
-    );
-
   den.schema.user = {
     includes = [
       den.policies.hm-platforms
-      den.policies.darwin-applications
     ];
 
     imports = [
