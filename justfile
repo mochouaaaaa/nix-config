@@ -87,16 +87,18 @@ lint:
 _flake-check *flags:
     {{NIX_ALLOW}} nix flake check "{{ROOT}}" --no-update-lock-file --impure --show-trace --all-systems "$@"
 
-_den-tests:
-    {{NIX_ALLOW}} nix eval "{{ROOT}}#lib.denTests" --json --impure --show-trace
+# Run aspect tests for every configured system.
+[group('quality')]
+den-tests:
+    {{NIX_ALLOW}} nix run "{{ROOT}}#nix-unit" -- --impure --show-trace --flake "{{ROOT}}#tests.systems"
 
 # Evaluate all systems and Den tests.
 [group('quality')]
-check: (_flake-check "--no-build") _den-tests
+check: (_flake-check "--no-build") den-tests
 
 # Build the flake checks and evaluate Den tests.
 [group('quality')]
-check-build: _flake-check _den-tests
+check-build: _flake-check den-tests
 
 # Run formatting, lint, and no-build Flake checks in sequence.
 [group('quality')]

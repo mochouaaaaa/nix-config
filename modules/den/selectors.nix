@@ -35,18 +35,17 @@ let
         );
     in
     parts != [ ] && walk scope parts;
-in
-{
   # Only simple, self-contained aspects are selectable by name. Groups with
   # helpers or parameterised aspects declare their public choices explicitly.
-  den.lib.selectAspects =
+  selectFrom =
+    aspects:
     {
       path,
       enabled,
       choices ? null,
     }:
     let
-      scope = lib.getAttrFromPath path den.aspects;
+      scope = lib.getAttrFromPath path aspects;
       label = lib.concatStringsSep "." path;
       available =
         if choices != null then
@@ -69,7 +68,7 @@ in
       isNameList path && path != [ ]
     ) "selectAspects: path must be a non-empty list of aspect names.";
     assert lib.assertMsg (
-      isAspectPath den.aspects path false && builtins.isAttrs scope
+      isAspectPath aspects path false && builtins.isAttrs scope
     ) "selectAspects: invalid aspect group '${label}'.";
     assert lib.assertMsg (isNameList enabled) "${label}: enabled must be a list of aspect names.";
     assert lib.assertMsg (
@@ -81,6 +80,10 @@ in
     assert lib.assertMsg (unknown == [ ])
       "Unknown ${label} aspect '${builtins.head unknown}'. Available: ${lib.concatStringsSep ", " available}.";
     map (name: lib.getAttrFromPath (lib.splitString "." name) scope) selected;
+
+in
+{
+  den.lib.selectAspects = selectFrom den.aspects;
 
   den.lib.mkSelector =
     {
@@ -95,6 +98,137 @@ in
       includes = den.lib.selectAspects {
         path = lib.splitString "." path;
         inherit choices enabled;
+      };
+    };
+
+  den.aspects.host-infrastructure.tests =
+    let
+      inherit (den.lib.test) rejects;
+      # Use the registered Den classifier but a finite tree, not the host graph.
+      select = selectFrom {
+        group = {
+          app.name = "app";
+          nested.tool.name = "tool";
+          nested.scalar = 42;
+          parametric = { host }: { inherit (host) name; };
+          selected = { };
+          all = { };
+          settings = { };
+          includes = [ ];
+          nixos.payload = { };
+          persist.directories = [ ];
+        };
+      };
+      selectGroup =
+        args:
+        select (
+          {
+            path = [ "group" ];
+            enabled = [ ];
+          }
+          // args
+        );
+
+    in
+    {
+      test-selections = {
+        expr = map (a: a.name) (selectGroup {
+          enabled = [
+            "nested.tool"
+            "app"
+            "nested.tool"
+          ];
+        });
+        expected = [
+          "tool"
+          "app"
+        ];
+      };
+      test-explicitClass = {
+        expr = selectGroup {
+          choices = [ "nixos" ];
+          enabled = [ "nixos" ];
+        };
+        expected = [ { payload = { }; } ];
+      };
+      test-functionLeaf = {
+        expr =
+          (
+            (builtins.head (selectGroup {
+              enabled = [ "parametric" ];
+            }))
+              { host.name = "box"; }
+          ).name;
+        expected = "box";
+      };
+      test-invalidGroup = {
+        expr = rejects (selectGroup {
+          path = [ "missing" ];
+        });
+        expected = true;
+      };
+      test-classGroup = {
+        expr = rejects (selectGroup {
+          path = [
+            "group"
+            "nixos"
+          ];
+        });
+        expected = true;
+      };
+      test-emptyGroup = {
+        expr = rejects (selectGroup {
+          path = [ ];
+        });
+        expected = true;
+      };
+      test-invalidNames = {
+        expr =
+          lib.all
+            (
+              name:
+              rejects (selectGroup {
+                enabled = [ name ];
+              })
+            )
+            [
+              ""
+              "nested..tool"
+              "nested.scalar"
+              "app.missing"
+              "all"
+              "selected"
+              "settings"
+              "includes"
+              "nixos"
+              "persist"
+            ];
+        expected = true;
+      };
+      test-invalidChoices = {
+        expr =
+          lib.all
+            (
+              name:
+              rejects (selectGroup {
+                choices = [ name ];
+              })
+            )
+            [
+              "missing"
+              "nested.scalar"
+              "nixos.payload"
+              "persist.directories"
+              "selected"
+            ];
+        expected = true;
+      };
+      test-notAllowed = {
+        expr = rejects (selectGroup {
+          choices = [ "app" ];
+          enabled = [ "nested.tool" ];
+        });
+        expected = true;
       };
     };
 }

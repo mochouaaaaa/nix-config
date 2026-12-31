@@ -168,5 +168,6 @@ in
   den.migrations.user-host-content.acknowledged = true;
 
   # Merge host fragments through Den's option type; do not pre-evaluate or overwrite metadata.
+  den.schema.host.includes = [ den.aspects.host-infrastructure ];
   den.hosts = lib.mkMerge (lib.concatMap hostDefinitions (uniqueHosts hosts));
 }
