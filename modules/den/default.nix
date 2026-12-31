@@ -41,7 +41,6 @@ let
       "homeManager"
       "hmLinux"
       "hmDarwin"
-      "microvm"
       "darwinApplications"
     ];
 

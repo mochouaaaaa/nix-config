@@ -141,11 +141,12 @@ boot: (_system "boot")
 [linux]
 test: (_system "test")
 
-# Run the selected host's MicroVM runner. Set NH_VM_HOST to select an independent guest.
+# Run a MicroVM, e.g. just vm mochou@microvm-test.
 [group('system')]
 [linux]
-vm:
-    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#nixosConfigurations.\"{{VM_HOST}}\".config.system.build.microvmRunner"
+[positional-arguments]
+vm guest=VM_HOST:
+    {{NIX_ALLOW}} nix run --impure "{{ROOT}}#nixosConfigurations.\"$1\".config.system.build.microvmRunner"
 
 # Open an interactive NixOS REPL for the selected host.
 [group('system')]
