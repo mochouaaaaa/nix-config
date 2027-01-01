@@ -89,16 +89,16 @@ _flake-check *flags:
 
 # Run aspect tests for every configured system.
 [group('quality')]
-den-tests:
+tests:
     {{NIX_ALLOW}} nix run "{{ROOT}}#nix-unit" -- --impure --show-trace --flake "{{ROOT}}#tests.systems"
 
 # Evaluate all systems and Den tests.
 [group('quality')]
-check: (_flake-check "--no-build") den-tests
+check: (_flake-check "--no-build") tests
 
 # Build the flake checks and evaluate Den tests.
 [group('quality')]
-check-build: _flake-check den-tests
+check-build: _flake-check tests
 
 # Run formatting, lint, and no-build Flake checks in sequence.
 [group('quality')]
