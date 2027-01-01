@@ -49,23 +49,33 @@ If decryption fails, check the key file path and confirm that the private identi
 To authorize another machine or maintainer, generate a separate identity on that machine:
 
 ```bash
+new_key="$HOME/new-machine-age-identity.txt"
+age-keygen -o "$new_key"
+chmod 0600 "$new_key"
+age-keygen -y "$new_key"
+
 key_file="${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/keys.txt"
 install -d -m 0700 "$(dirname "$key_file")"
-age-keygen -o "$key_file"
+if [ -e "$key_file" ]; then
+  cat "$new_key" >> "$key_file"
+else
+  install -m 0600 "$new_key" "$key_file"
+fi
 chmod 0600 "$key_file"
-age-keygen -y "$key_file"
 ```
 
 Share only the resulting **public recipient** with the repository maintainer. Add it to the encrypted file from the repository root:
 
 ```bash
-sops -r -i --add-age <age-recipient> modules/security/sops/secrets.yaml
+recipient="age1..." # Replace with the public recipient printed by age-keygen.
+sops -r -i --add-age "$recipient" modules/security/sops/secrets.yaml
 ```
 
 Keep the old recipient until the new identity has been provisioned and tested. To revoke a recipient later, first ensure another authorized identity works, then remove the old recipient:
 
 ```bash
-sops -r -i --rm-age <old-age-recipient> modules/security/sops/secrets.yaml
+old_recipient="age1..." # Replace with the recipient to revoke.
+sops -r -i --rm-age "$old_recipient" modules/security/sops/secrets.yaml
 ```
 
 This repository currently has no `.sops.yaml` creation-rules file, so use the explicit `--add-age` / `--rm-age` flags for recipient changes rather than relying on `sops updatekeys`.
